@@ -6,6 +6,8 @@
 
 A page that isn't in `platform/db/lesson_ids.json` yet keeps today's address and is marked "no lesson ID yet", so a new lesson can always be checked here. The workflow's run shows a warning too.
 
+**The design system's sample page** is at `/design/` (30 Dec 2026): every colour and part, from `platform/design`. A change there shows here after the next deploy. The workflow doesn't start by itself for that folder yet, so run it by hand: GitHub, **Actions → Deploy lessons to the testing site → Run workflow**.
+
 ## Checklist: restrict the web API key (J)
 Do this once the web app is registered in Firebase for `ks-learn-dev`. The key is public by design, because it's in every lesson page. Restricting it means it only works for our sites and for signing in.
 

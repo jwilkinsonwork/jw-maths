@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Design system (sample)</title>
+<link rel="stylesheet" href="design.css?v=166eeb2d5a">
+<style>
+/* This page's own layout only. Everything else comes from design.css */
+.s-wrap{max-width:78rem;margin:0 auto;padding:2rem 1.25rem}
+.s-wrap>h2{margin:2.5rem 0 .75rem}
+.s-bar{position:sticky;top:0;z-index:100;padding:.5rem 1.25rem;background:var(--ds-card);border-bottom:1px solid var(--ds-border)}
+.s-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.25rem;align-items:start}
+.s-grid .ds-row{margin-top:.75rem}
+.s-swatch{display:inline-flex;gap:.5rem;align-items:center;white-space:nowrap}
+.s-swatch i{width:2.25rem;height:1.5rem;border-radius:.375rem;box-shadow:inset 0 0 0 1px var(--ds-edge)}
+.s-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.25rem}
+.s-mode{display:flex;flex-direction:column;gap:.625rem;padding:1.375rem;border-radius:1.25rem;background:var(--ds-card);color:var(--ds-text);box-shadow:inset 0 0 0 1px var(--ds-border)}
+.s-level{display:grid;grid-template-columns:7rem 7rem 5rem auto;gap:.625rem;align-items:center}
+.s-fill{padding:.375rem .75rem;border-radius:.625rem;font-size:.875rem;font-weight:700;text-align:center}
+.s-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.25rem}
+.s-icon{display:flex;gap:.5rem;align-items:center;padding:.375rem 0;font-size:.75rem;color:var(--ds-muted);overflow-wrap:anywhere}
+.s-icon .ds-icon{color:var(--ds-text)}
+.s-size{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:baseline;padding:.25rem 0}
+.s-size code{flex:none;width:9rem;color:var(--ds-muted);font-size:.75rem}
+.s-frame{overflow:hidden;border:1px solid var(--ds-border);border-radius:1.25rem;background:var(--ds-ground)}
+.s-phone{display:block;width:24.375rem;max-width:100%;height:52.75rem;margin:0 auto;border:1px solid var(--ds-edge);border-radius:1.5rem;background:var(--ds-ground)}
+.s-space{display:inline-block;height:1rem;background:var(--ds-button);border-radius:2px}
+.s-frame .ds-shell{min-height:0}
+.s-still{position:static;transform:none}
+.s-below{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem;padding:1.25rem var(--ds-pad-page) var(--ds-pad-page)}
+.s-below>:first-child{grid-column:span 3}
+.s-side{display:flex;flex-direction:column;gap:1.25rem}
+@media(max-width:64em){.s-below{grid-template-columns:minmax(0,1fr)}.s-below>:first-child{grid-column:auto}}
+@media(max-width:47.99em){.s-bar{position:static}}
+@media(max-width:30em){.s-level{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body class="ds">
+
+<div class="s-bar ds-row">
+  <div class="ds-tabs" role="group" aria-label="Light or dark"><button type="button" class="ds-tab" data-set="mode" data-to="" aria-pressed="true">Light</button><button type="button" class="ds-tab" data-set="mode" data-to="jw-dark" aria-pressed="false">Dark</button></div>
+  <div class="ds-tabs" role="group" aria-label="Font"><button type="button" class="ds-tab" data-set="font" data-to="" aria-pressed="true">Lexend</button><button type="button" class="ds-tab" data-set="font" data-to="a11y-font" aria-pressed="false">Easy-read</button></div>
+  <div class="ds-tabs" role="group" aria-label="Text size"><button type="button" class="ds-tab" data-set="size" data-to="" aria-pressed="true">Normal</button><button type="button" class="ds-tab" data-set="size" data-to="a11y-l" aria-pressed="false">Large</button><button type="button" class="ds-tab" data-set="size" data-to="a11y-xl" aria-pressed="false">Extra large</button></div>
+  <label class="ds-row"><span class="ds-label">Overlay</span><select class="ds-input" data-set="overlay" style="width:auto"><option value="">None</option><option value="ov-cream">Cream</option><option value="ov-blue">Blue</option><option value="ov-green">Green</option><option value="ov-pink">Pink</option><option value="ov-yellow">Yellow</option></select></label>
+</div>
+
+<main class="s-wrap">
+<h1 class="ds-h1">Design system</h1>
+<p>Every colour and part, for J to check. Use the bar above to switch between light and dark, Lexend and the easy-read font. All names are made up.</p>
+
+<h2 class="ds-h2">Question levels beside the statuses</h2>
+<div class="ds-msg ds-msg--due"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><b>Proposed: J to agree.</b> Nothing uses the level colours until then. A level always has its name with it, never the colour alone. The three numbers are the contrast of the text on the strong colour, on the pale one and on a card: each needs 4.5 or more.</span></div>
+<div class="s-modes" style="margin-top:1.25rem"><div class="s-mode" style="--ds-ground:#F5F6FC;--ds-card:#FFFFFF;--ds-subtle:#E9EBF7;--ds-border:#DADDF0;--ds-text:#111633;--ds-muted:#4B5174;--ds-menu:#2F3A8F;--ds-button:#2F3A8F;--ds-on-button:#FFFFFF;--ds-accent:#3DD9A4;--ds-on-accent:#0D1B2A;--ds-done:#1A7656;--ds-done-tint:#DCF3EA;--ds-due:#8F5A00;--ds-due-tint:#FBEFD9;--ds-info:#2F5FB3;--ds-info-tint:#E4ECFA;--ds-extra:#6246A8;--ds-extra-tint:#EDE8FA;--ds-band:#2F3A8F;--ds-on-band:#FFFFFF;--ds-on-band-soft:rgb(255 255 255 / .85);--ds-band-lift:rgb(255 255 255 / .14);--ds-on-done:#FFFFFF;--ds-missed:#8F5A00;--ds-on-missed:#FFFFFF;--ds-live:#3DD9A4;--ds-on-live:#0D1B2A;--ds-upcoming:#E9EBF7;--ds-on-upcoming:#111633;--ds-not-yet:#111633;--ds-problem:#111633;--ds-correct:#1A7656;--ds-edge:#4B5174;--ds-focus:#2F3A8F;--ds-scrim:rgb(14 16 34 / .6);--ds-level-green:#557F00;--ds-level-green-on:#FFFFFF;--ds-level-green-text:#446700;--ds-level-green-tint:#E3F4B8;--ds-level-yellow:#978C00;--ds-level-yellow-on:#111633;--ds-level-yellow-text:#686400;--ds-level-yellow-tint:#FFF27A;--ds-level-red:#D22F45;--ds-level-red-on:#FFFFFF;--ds-level-red-text:#B4203A;--ds-level-red-tint:#FFDCE1;--ds-level-bronze:#B55A33;--ds-level-bronze-on:#FFFFFF;--ds-level-bronze-text:#8A4022;--ds-level-bronze-tint:#F4D3C1;--ds-level-silver:#6B7583;--ds-level-silver-on:#FFFFFF;--ds-level-silver-text:#4B535F;--ds-level-silver-tint:#CBCDD2;--ds-level-gold:#B78200;--ds-level-gold-on:#111633;--ds-level-gold-text:#684E00;--ds-level-gold-tint:#FBD77E"><h3 class="ds-h3">Light</h3><p class="ds-muted">Statuses (agreed)</p><div class="ds-row"><span class="ds-chip ds-chip--done">Done</span><span class="ds-chip ds-chip--missed">Missed</span><span class="ds-chip ds-chip--live">Live now</span><span class="ds-chip ds-chip--upcoming">Coming up</span><span class="ds-chip ds-chip--due">Due Friday</span></div><p class="ds-muted">Activity questions (proposed)</p><div class="s-level"><span class="s-fill" style="background:var(--ds-level-green);color:var(--ds-level-green-on)">Green 3</span><span class="s-fill" style="background:var(--ds-level-green-tint);color:var(--ds-level-green-text)">Green</span><b style="color:var(--ds-level-green-text)">Green</b><span class="ds-muted">4.7, 5.6, 6.6</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-yellow);color:var(--ds-level-yellow-on)">Yellow 3</span><span class="s-fill" style="background:var(--ds-level-yellow-tint);color:var(--ds-level-yellow-text)">Yellow</span><b style="color:var(--ds-level-yellow-text)">Yellow</b><span class="ds-muted">5.1, 5.3, 6.2</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-red);color:var(--ds-level-red-on)">Red 3</span><span class="s-fill" style="background:var(--ds-level-red-tint);color:var(--ds-level-red-text)">Red</span><b style="color:var(--ds-level-red-text)">Red</b><span class="ds-muted">5.0, 5.2, 6.5</span></div><p class="ds-muted">Practice (proposed)</p><div class="s-level"><span class="s-fill" style="background:var(--ds-level-bronze);color:var(--ds-level-bronze-on)">Bronze 3</span><span class="s-fill" style="background:var(--ds-level-bronze-tint);color:var(--ds-level-bronze-text)">Bronze</span><b style="color:var(--ds-level-bronze-text)">Bronze</b><span class="ds-muted">4.7, 5.3, 7.4</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-silver);color:var(--ds-level-silver-on)">Silver 3</span><span class="s-fill" style="background:var(--ds-level-silver-tint);color:var(--ds-level-silver-text)">Silver</span><b style="color:var(--ds-level-silver-text)">Silver</b><span class="ds-muted">4.7, 4.9, 7.8</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-gold);color:var(--ds-level-gold-on)">Gold 3</span><span class="s-fill" style="background:var(--ds-level-gold-tint);color:var(--ds-level-gold-text)">Gold</span><b style="color:var(--ds-level-gold-text)">Gold</b><span class="ds-muted">5.2, 5.6, 7.8</span></div></div><div class="s-mode" style="--ds-ground:#0E1022;--ds-card:#161A33;--ds-subtle:#22274A;--ds-border:#2D3360;--ds-text:#E8EAF7;--ds-muted:#A7ACCB;--ds-menu:#0B0D1C;--ds-button:#9AA6FF;--ds-on-button:#0E1022;--ds-accent:#4BE3B0;--ds-on-accent:#0D1B2A;--ds-done:#6FD3A8;--ds-done-tint:#163629;--ds-due:#F0B85A;--ds-due-tint:#3A2C12;--ds-info:#8AB4F8;--ds-info-tint:#1A2B4D;--ds-extra:#C4BBF6;--ds-extra-tint:#262245;--ds-band:#0B0D1C;--ds-on-band:#FFFFFF;--ds-on-band-soft:rgb(255 255 255 / .85);--ds-band-lift:rgb(255 255 255 / .14);--ds-on-done:#161A33;--ds-missed:#F0B85A;--ds-on-missed:#161A33;--ds-live:#4BE3B0;--ds-on-live:#0D1B2A;--ds-upcoming:#22274A;--ds-on-upcoming:#E8EAF7;--ds-not-yet:#E8EAF7;--ds-problem:#E8EAF7;--ds-correct:#6FD3A8;--ds-edge:#A7ACCB;--ds-focus:#9AA6FF;--ds-scrim:rgb(14 16 34 / .6);--ds-level-green:#A6D84A;--ds-level-green-on:#0E1022;--ds-level-green-text:#B5E162;--ds-level-green-tint:#2F400D;--ds-level-yellow:#FFF06A;--ds-level-yellow-on:#0E1022;--ds-level-yellow-text:#FFF06A;--ds-level-yellow-tint:#4A4600;--ds-level-red:#FF7D8C;--ds-level-red-on:#0E1022;--ds-level-red-text:#FF97A3;--ds-level-red-tint:#4F1822;--ds-level-bronze:#D07A4E;--ds-level-bronze-on:#0E1022;--ds-level-bronze-text:#E89F7A;--ds-level-bronze-tint:#4D2717;--ds-level-silver:#AEB6C2;--ds-level-silver-on:#0E1022;--ds-level-silver-text:#CBD1DA;--ds-level-silver-tint:#3B414C;--ds-level-gold:#BE8E00;--ds-level-gold-on:#0E1022;--ds-level-gold-text:#DDB800;--ds-level-gold-tint:#5C4400"><h3 class="ds-h3">Dark</h3><p class="ds-muted">Statuses (agreed)</p><div class="ds-row"><span class="ds-chip ds-chip--done">Done</span><span class="ds-chip ds-chip--missed">Missed</span><span class="ds-chip ds-chip--live">Live now</span><span class="ds-chip ds-chip--upcoming">Coming up</span><span class="ds-chip ds-chip--due">Due Friday</span></div><p class="ds-muted">Activity questions (proposed)</p><div class="s-level"><span class="s-fill" style="background:var(--ds-level-green);color:var(--ds-level-green-on)">Green 3</span><span class="s-fill" style="background:var(--ds-level-green-tint);color:var(--ds-level-green-text)">Green</span><b style="color:var(--ds-level-green-text)">Green</b><span class="ds-muted">11.2, 7.5, 11.3</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-yellow);color:var(--ds-level-yellow-on)">Yellow 3</span><span class="s-fill" style="background:var(--ds-level-yellow-tint);color:var(--ds-level-yellow-text)">Yellow</span><b style="color:var(--ds-level-yellow-text)">Yellow</b><span class="ds-muted">16.1, 8.3, 14.6</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-red);color:var(--ds-level-red-on)">Red 3</span><span class="s-fill" style="background:var(--ds-level-red-tint);color:var(--ds-level-red-text)">Red</span><b style="color:var(--ds-level-red-text)">Red</b><span class="ds-muted">7.7, 6.9, 8.3</span></div><p class="ds-muted">Practice (proposed)</p><div class="s-level"><span class="s-fill" style="background:var(--ds-level-bronze);color:var(--ds-level-bronze-on)">Bronze 3</span><span class="s-fill" style="background:var(--ds-level-bronze-tint);color:var(--ds-level-bronze-text)">Bronze</span><b style="color:var(--ds-level-bronze-text)">Bronze</b><span class="ds-muted">5.9, 6.0, 7.9</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-silver);color:var(--ds-level-silver-on)">Silver 3</span><span class="s-fill" style="background:var(--ds-level-silver-tint);color:var(--ds-level-silver-text)">Silver</span><b style="color:var(--ds-level-silver-text)">Silver</b><span class="ds-muted">9.2, 6.7, 11.1</span></div><div class="s-level"><span class="s-fill" style="background:var(--ds-level-gold);color:var(--ds-level-gold-on)">Gold 3</span><span class="s-fill" style="background:var(--ds-level-gold-tint);color:var(--ds-level-gold-text)">Gold</span><b style="color:var(--ds-level-gold-text)">Gold</b><span class="ds-muted">6.3, 4.8, 8.9</span></div></div></div>
+
+<h2 class="ds-h2">Colours</h2>
+<div class="ds-card"><div class="ds-table-wrap" tabindex="0" role="region" aria-label="Colours"><table class="ds-table">
+<thead><tr><th scope="col">Used for</th><th scope="col">Name</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
+<tbody>
+<tr><th scope="row">Page background</th><td><code>--ds-ground</code></td><td><span class="s-swatch"><i style="background:#F5F6FC"></i>#F5F6FC</span></td><td><span class="s-swatch"><i style="background:#0E1022"></i>#0E1022</span></td></tr>
+<tr><th scope="row">Cards</th><td><code>--ds-card</code></td><td><span class="s-swatch"><i style="background:#FFFFFF"></i>#FFFFFF</span></td><td><span class="s-swatch"><i style="background:#161A33"></i>#161A33</span></td></tr>
+<tr><th scope="row">Quiet areas, coming up</th><td><code>--ds-subtle</code></td><td><span class="s-swatch"><i style="background:#E9EBF7"></i>#E9EBF7</span></td><td><span class="s-swatch"><i style="background:#22274A"></i>#22274A</span></td></tr>
+<tr><th scope="row">Decorative lines</th><td><code>--ds-border</code></td><td><span class="s-swatch"><i style="background:#DADDF0"></i>#DADDF0</span></td><td><span class="s-swatch"><i style="background:#2D3360"></i>#2D3360</span></td></tr>
+<tr><th scope="row">Text</th><td><code>--ds-text</code></td><td><span class="s-swatch"><i style="background:#111633"></i>#111633</span></td><td><span class="s-swatch"><i style="background:#E8EAF7"></i>#E8EAF7</span></td></tr>
+<tr><th scope="row">Muted text, field edges</th><td><code>--ds-muted</code></td><td><span class="s-swatch"><i style="background:#4B5174"></i>#4B5174</span></td><td><span class="s-swatch"><i style="background:#A7ACCB"></i>#A7ACCB</span></td></tr>
+<tr><th scope="row">Top menu and band</th><td><code>--ds-menu</code></td><td><span class="s-swatch"><i style="background:#2F3A8F"></i>#2F3A8F</span></td><td><span class="s-swatch"><i style="background:#0B0D1C"></i>#0B0D1C</span></td></tr>
+<tr><th scope="row">Buttons and links</th><td><code>--ds-button</code></td><td><span class="s-swatch"><i style="background:#2F3A8F"></i>#2F3A8F</span></td><td><span class="s-swatch"><i style="background:#9AA6FF"></i>#9AA6FF</span></td></tr>
+<tr><th scope="row">Accent, live now</th><td><code>--ds-accent</code></td><td><span class="s-swatch"><i style="background:#3DD9A4"></i>#3DD9A4</span></td><td><span class="s-swatch"><i style="background:#4BE3B0"></i>#4BE3B0</span></td></tr>
+<tr><th scope="row">Done, correct</th><td><code>--ds-done</code></td><td><span class="s-swatch"><i style="background:#1A7656"></i>#1A7656</span></td><td><span class="s-swatch"><i style="background:#6FD3A8"></i>#6FD3A8</span></td></tr>
+<tr><th scope="row">Done, tint</th><td><code>--ds-done-tint</code></td><td><span class="s-swatch"><i style="background:#DCF3EA"></i>#DCF3EA</span></td><td><span class="s-swatch"><i style="background:#163629"></i>#163629</span></td></tr>
+<tr><th scope="row">Due, overdue, missed</th><td><code>--ds-due</code></td><td><span class="s-swatch"><i style="background:#8F5A00"></i>#8F5A00</span></td><td><span class="s-swatch"><i style="background:#F0B85A"></i>#F0B85A</span></td></tr>
+<tr><th scope="row">Due, tint</th><td><code>--ds-due-tint</code></td><td><span class="s-swatch"><i style="background:#FBEFD9"></i>#FBEFD9</span></td><td><span class="s-swatch"><i style="background:#3A2C12"></i>#3A2C12</span></td></tr>
+<tr><th scope="row">Info</th><td><code>--ds-info</code></td><td><span class="s-swatch"><i style="background:#2F5FB3"></i>#2F5FB3</span></td><td><span class="s-swatch"><i style="background:#8AB4F8"></i>#8AB4F8</span></td></tr>
+<tr><th scope="row">Info, tint</th><td><code>--ds-info-tint</code></td><td><span class="s-swatch"><i style="background:#E4ECFA"></i>#E4ECFA</span></td><td><span class="s-swatch"><i style="background:#1A2B4D"></i>#1A2B4D</span></td></tr>
+<tr><th scope="row">Extra</th><td><code>--ds-extra</code></td><td><span class="s-swatch"><i style="background:#6246A8"></i>#6246A8</span></td><td><span class="s-swatch"><i style="background:#C4BBF6"></i>#C4BBF6</span></td></tr>
+<tr><th scope="row">Extra, tint</th><td><code>--ds-extra-tint</code></td><td><span class="s-swatch"><i style="background:#EDE8FA"></i>#EDE8FA</span></td><td><span class="s-swatch"><i style="background:#262245"></i>#262245</span></td></tr>
+</tbody></table></div></div>
+
+<h2 class="ds-h2">Type, spaces and corners</h2>
+<div class="s-grid">
+  <div class="ds-card">
+    <div class="s-size"><code>number</code><span style="font-size:var(--ds-size-number);font-weight:700;line-height:1">6</span></div>
+    <div class="s-size"><code>hero</code><span style="font-size:var(--ds-size-hero);font-weight:700;line-height:1.2">Lesson title</span></div>
+    <div class="s-size"><code>h1</code><span class="ds-h1">Good afternoon</span></div>
+    <div class="s-size"><code>h2</code><span class="ds-h2">Also to do</span></div>
+    <div class="s-size"><code>h3</code><span class="ds-h3">To mark</span></div>
+    <div class="s-size"><code>body</code><span>Reading text, 0.04682 ≈ 0.05</span></div>
+    <div class="s-size"><code>base</code><span style="font-size:var(--ds-size-base)">Buttons and to-do titles</span></div>
+    <div class="s-size"><code>label</code><span style="font-size:var(--ds-size-label)">Menus and tabs</span></div>
+    <div class="s-size"><code>detail</code><span style="font-size:var(--ds-size-detail)">Second lines</span></div>
+    <div class="s-size"><code>small</code><span style="font-size:var(--ds-size-small)">Chips and keys</span></div>
+    <div class="s-size"><code>tiny</code><span style="font-size:var(--ds-size-tiny)">Bottom bar only</span></div>
+  </div>
+  <div class="ds-card ds-stack">
+    <h3 class="ds-h3">Letters and signs</h3>
+    <p class="ds-text">Il1 O0 rn m, 3 × 4 ÷ 2 − 1, √16 = 4, π, ≤ ≥ ≠ ≈ ∞, x² + y³, 25%, £5</p>
+    <p class="ds-text">Łukasz, Zoë, Şeyma, Nguyễn, Adébáyọ̀, Čapek</p>
+    <h3 class="ds-h3">Spaces, 1 to 11</h3>
+    <div class="ds-row"><i class="s-space" style="width:var(--ds-space-1)"></i><i class="s-space" style="width:var(--ds-space-2)"></i><i class="s-space" style="width:var(--ds-space-3)"></i><i class="s-space" style="width:var(--ds-space-4)"></i><i class="s-space" style="width:var(--ds-space-5)"></i><i class="s-space" style="width:var(--ds-space-6)"></i><i class="s-space" style="width:var(--ds-space-7)"></i><i class="s-space" style="width:var(--ds-space-8)"></i><i class="s-space" style="width:var(--ds-space-9)"></i><i class="s-space" style="width:var(--ds-space-10)"></i><i class="s-space" style="width:var(--ds-space-11)"></i></div>
+    <h3 class="ds-h3">Corners</h3>
+    <div class="ds-row"><span class="ds-iconbox" style="border-radius:var(--ds-radius-small)">8</span><span class="ds-iconbox" style="border-radius:var(--ds-radius-block)">10</span><span class="ds-iconbox" style="border-radius:var(--ds-radius-button)">12</span><span class="ds-iconbox" style="border-radius:var(--ds-radius-panel)">14</span><span class="ds-iconbox" style="border-radius:var(--ds-radius-card)">20</span><span class="ds-iconbox" style="border-radius:var(--ds-radius-tile)">24</span></div>
+  </div>
+</div>
+
+<h2 class="ds-h2">Student Home</h2>
+<div class="s-frame" id="student">
+<header class="ds-band">
+  <div class="ds-topnav">
+    <span class="ds-topnav-brand">[Name]</span>
+    <nav class="ds-topnav-links" aria-label="Menu">
+      <a href="#student" aria-current="page"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Lessons</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>My book</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>My progress</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Mind the Gap</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Unit tests</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg>My key words</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>Certificates</a>
+      <a href="#student"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg>Help and updates</a>
+    </nav>
+    <button type="button" class="ds-topnav-bell" aria-label="Notifications, 1 new"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><i class="ds-dot"></i></button>
+    <span class="ds-avatar ds-avatar--accent" role="img" aria-label="Alex T.">AT</span>
+  </div>
+  <div class="ds-band-body">
+    <div class="ds-band-words">
+      <p class="ds-band-greeting">Good afternoon, Alex</p>
+      <span class="ds-band-now"><i class="ds-dot"></i>Do next: your class is live</span>
+      <h3 class="ds-band-title">Unit 5, Lesson 6: Rounding to one significant figure</h3>
+      <a class="ds-btn ds-btn--accent ds-btn--large" href="#student">Join the lesson<svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+    </div>
+    <svg class="ds-band-picture" viewBox="0 0 300 210" aria-hidden="true"><circle cx="170" cy="120" r="96" fill="var(--ds-band-lift)"/><path d="M40 210a110 110 0 0 1 220 0Z" fill="var(--ds-accent)"/><path d="M104 210a46 46 0 0 1 92 0Z" fill="var(--ds-band)"/><path d="M150 106v16M78 132l11 10M222 132l-11 10M50 172l15 4M250 172l-15 4" stroke="var(--ds-band)" stroke-width="3" stroke-linecap="round"/></svg>
+  </div>
+</header>
+<div class="ds-bento">
+  <section class="ds-tile" aria-label="Learning streak">
+    <span class="ds-iconbox ds-iconbox--due"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></span>
+    <div class="ds-stat"><b>6</b> school days</div>
+    <div class="ds-days" role="img" aria-label="Monday to Wednesday done, today not yet"><i class="ds-on"></i><i class="ds-on"></i><i class="ds-on"></i><i></i><i></i></div>
+    <p class="ds-muted">Answer one question today to keep it going</p>
+  </section>
+  <section class="ds-tile" aria-label="Mind the Gap">
+    <div class="ds-row ds-row--apart" style="flex-wrap:nowrap"><h4 class="ds-h3">Mind the Gap</h4><svg class="ds-ring" viewBox="0 0 64 64" role="img" aria-label="1 of 3 topics at your target"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="33 100"/><text x="32" y="37">1/3</text></svg></div>
+    <p class="ds-muted">1 of 3 topics at your target. Next: Estimation</p>
+    <a class="ds-btn ds-btn--done ds-btn--small" href="#student">Practise</a>
+  </section>
+  <section class="ds-tile ds-tile--wide" aria-label="Unit 5">
+    <div class="ds-row ds-row--apart"><h4 class="ds-h3">Unit 5: Accuracy and estimation</h4><span class="ds-muted">4 of 8 done. Level: Expected</span></div>
+    <ol class="ds-blocks">
+      <li><a class="ds-block ds-block--done" href="#student" aria-label="Lesson 1, done">1</a></li><li><a class="ds-block ds-block--done" href="#student" aria-label="Lesson 2, done">2</a></li><li><a class="ds-block ds-block--missed" href="#student" aria-label="Lesson 3, missed">3</a></li><li><a class="ds-block ds-block--done" href="#student" aria-label="Lesson 4, done">4</a></li><li><a class="ds-block ds-block--done" href="#student" aria-label="Lesson 5, done">5</a></li><li><a class="ds-block ds-block--live" href="#student" aria-label="Lesson 6, live now">6</a></li><li><span class="ds-block ds-block--upcoming" role="img" aria-label="Lesson 7, coming up">7</span></li><li><span class="ds-block ds-block--upcoming" role="img" aria-label="Lesson 8, coming up">8</span></li>
+    </ol>
+    <div class="ds-key"><span><i class="ds-block--done"></i>Done</span><span><i class="ds-block--missed"></i>Missed</span><span><i class="ds-block--live"></i>Live now</span><span><i class="ds-block--upcoming"></i>Coming up</span></div>
+    <a class="ds-link ds-link--small" href="#student">My progress</a>
+  </section>
+</div>
+<div class="s-below">
+  <div class="s-side">
+    <div class="ds-notes"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><div class="ds-notes-words"><b>1 new note from your teacher</b></div><a class="ds-btn ds-btn--small" href="#student">Read it</a></div>
+    <section class="ds-card">
+      <div class="ds-row ds-row--apart"><h4 class="ds-h2">Also to do</h4><span class="ds-muted">4 things</span></div>
+      <ul class="ds-todo">
+        <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--due"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span class="ds-todo-words"><span class="ds-todo-title">Unit 5, Lesson 5: Rounding to decimal places</span><span class="ds-todo-detail"><b class="ds-ink--due">Due tomorrow</b>. 6 questions left</span></span><a class="ds-btn ds-btn--due ds-btn--small" href="#student">Finish</a></li>
+        <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--extra"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span><span class="ds-todo-words"><span class="ds-todo-title">Unit 4, Lesson 12: Area of a trapezium</span><span class="ds-todo-detail"><b class="ds-ink--extra">To redo</b>. 2 questions</span></span><a class="ds-btn ds-btn--extra ds-btn--small" href="#student">Redo</a></li>
+        <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--info"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="ds-todo-words"><span class="ds-todo-title">Unit 5, Lesson 3: Rounding whole numbers</span><span class="ds-todo-detail"><b class="ds-ink--info">Lesson missed</b></span></span><a class="ds-btn ds-btn--info ds-btn--small" href="#student">Catch up</a></li>
+        <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--done"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="ds-todo-words"><span class="ds-todo-title">Estimation</span><span class="ds-todo-detail"><b class="ds-ink--done">Mind the Gap</b></span></span><a class="ds-btn ds-btn--done ds-btn--small" href="#student">Practise</a></li>
+      </ul>
+    </section>
+  </div>
+  <div class="s-side">
+    <section class="ds-card ds-card--info ds-stack"><span class="ds-iconbox ds-iconbox--info" style="background:var(--ds-card)"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg></span><h4 class="ds-h3">Feedback from your teacher</h4><p class="ds-text">Clear working in question 4. Next, check your units.</p><p class="ds-muted">Unit 4, Lesson 12</p></section>
+    <section class="ds-card ds-card--extra ds-stack"><span class="ds-iconbox ds-iconbox--extra" style="background:var(--ds-card)"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg></span><h4 class="ds-h3">Unit 4 certificate</h4><a class="ds-link ds-link--small" href="#student">Certificates</a></section>
+  </div>
+</div>
+</div>
+
+<h2 class="ds-h2">Student Home on a phone</h2>
+<iframe class="s-phone" id="phone" title="Student Home on a phone"></iframe>
+<template id="phone-bar"><nav class="ds-bottombar" aria-label="Menu"><a href="#" aria-current="page"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a><a href="#"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Lessons</a><a href="#"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Mind the Gap</a><a href="#"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>My book</a><a href="#"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>More</a></nav></template>
+
+<h2 class="ds-h2">Staff Home</h2>
+<div class="s-frame" id="staff"><div class="ds-shell">
+<nav class="ds-side" aria-label="Staff menu">
+  <div class="ds-side-brand">[Name]<div class="ds-muted" style="font-weight:400">Staff</div></div>
+  <a class="ds-side-link" href="#staff" aria-current="page"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Home</span></a>
+  <a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg><span>Teach a lesson</span></a>
+  <a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>To mark</span><b class="ds-count">14</b></a>
+  <a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Notes to students</span></a>
+  <button type="button" class="ds-side-link" aria-expanded="true"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Classes</span><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <a class="ds-side-link ds-side-link--under" href="#staff">Class 8A</a>
+  <a class="ds-side-link ds-side-link--under" href="#staff">Class 7B</a>
+  <a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>Reporting</span></a>
+  <a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><span>Student demo view</span></a>
+  <a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg><span>Help and updates</span></a>
+  <div class="ds-side-group">School admin</div>
+  <a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 4.933V21"/><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"/><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"/><path d="M6 4.933V21"/><circle cx="12" cy="9" r="2"/></svg><span>Settings</span></a>
+  <div class="ds-side-foot"><span class="ds-avatar">ST</span><div style="flex:1"><b>Staff member</b><div class="ds-muted">Teacher</div></div><button type="button" class="ds-btn ds-btn--icon" aria-label="My settings"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+</nav>
+<div style="flex:999 1 35rem;min-width:0">
+  <div class="ds-softband"><div><span class="ds-muted">Thursday 8 January</span><h3 class="ds-h1">Good afternoon</h3></div><label class="ds-search" style="flex:0 1 27rem"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="ds-sr">Search</span><input type="search" placeholder="Search students, classes and lessons"></label></div>
+  <div class="ds-split">
+    <div class="ds-pairs">
+      <article class="ds-card ds-stack">
+        <div class="ds-row ds-row--apart"><h4 class="ds-h2">8A</h4><a class="ds-link ds-link--small" href="#staff">Open class</a></div>
+        <div><span class="ds-muted">Next lesson</span><div><b>Lesson 6: Rounding to one significant figure</b></div></div>
+        <div class="ds-halves"><div class="ds-panel ds-stack"><span class="ds-muted">Lesson 5 set</span><div class="ds-progress"><i style="width:64%"></i></div><b class="ds-todo-detail">18 of 28 finished</b><b class="ds-todo-detail ds-ink--due">Due tomorrow</b></div><div class="ds-panel ds-stack"><span class="ds-muted">Students to support</span><b class="ds-h2">4</b><a class="ds-link ds-link--small" href="#staff">Class analysis</a></div></div>
+        <div class="ds-halves"><a class="ds-btn ds-btn--primary" href="#staff">Teach</a><a class="ds-btn ds-btn--quiet" href="#staff">Set work</a></div>
+      </article>
+      <article class="ds-card ds-stack">
+        <div class="ds-row ds-row--apart"><h4 class="ds-h2">7B</h4><a class="ds-link ds-link--small" href="#staff">Open class</a></div>
+        <div><span class="ds-muted">Next lesson</span><div><b>Lesson 2: Adding decimals</b></div></div>
+        <div class="ds-halves"><div class="ds-panel ds-stack"><span class="ds-muted">Lesson 1 set</span><div class="ds-progress"><i style="width:100%"></i></div><b class="ds-todo-detail">27 of 27 finished</b></div><div class="ds-panel ds-stack"><span class="ds-muted">Students to support</span><b class="ds-h2">0</b><a class="ds-link ds-link--small" href="#staff">Class analysis</a></div></div>
+        <div class="ds-halves"><a class="ds-btn ds-btn--primary" href="#staff">Teach</a><a class="ds-btn ds-btn--quiet" href="#staff">Set work</a></div>
+      </article>
+    </div>
+    <div class="s-side">
+      <section class="ds-card ds-stack"><div class="ds-row ds-row--apart"><h4 class="ds-h3">To mark</h4><b class="ds-h1">14</b></div>
+        <div class="ds-row"><span class="ds-iconbox ds-iconbox--info">9</span>Exit tickets</div><div class="ds-row"><span class="ds-iconbox ds-iconbox--due">3</span>Stuck on practice</div><div class="ds-row"><span class="ds-iconbox ds-iconbox--extra">2</span>Redos</div>
+        <a class="ds-btn ds-btn--primary ds-btn--wide" href="#staff">Start marking</a></section>
+      <section class="ds-card ds-stack"><div class="ds-row"><span class="ds-iconbox ds-iconbox--info"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg></span><h4 class="ds-h3">Replies from students</h4></div><p class="ds-muted">2 new</p><a class="ds-link ds-link--small" href="#staff">Notes to students</a></section>
+    </div>
+  </div>
+</div>
+</div></div>
+
+<h2 class="ds-h2">Buttons, tabs and chips</h2>
+<div class="s-grid">
+  <div class="ds-card"><h3 class="ds-h3">Buttons</h3>
+    <div class="ds-row"><button type="button" class="ds-btn ds-btn--primary">Main</button><button type="button" class="ds-btn ds-btn--quiet">Second</button><button type="button" class="ds-btn"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>Tool</button><button type="button" class="ds-btn" aria-pressed="true"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Switched on</button></div>
+    <div class="ds-row"><button type="button" class="ds-btn ds-btn--accent">Main on a band</button><button type="button" class="ds-btn ds-btn--problem"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button><button type="button" class="ds-btn ds-btn--primary" disabled>Can't press yet</button></div>
+    <div class="ds-row"><button type="button" class="ds-btn ds-btn--icon" aria-label="Previous"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="ds-btn ds-btn--icon" aria-label="Next"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" class="ds-btn ds-btn--small">Small</button><button type="button" class="ds-btn ds-btn--small" aria-pressed="true">Filter on</button><button type="button" class="ds-link">Like a link</button></div></div>
+  <div class="ds-card"><h3 class="ds-h3">Tabs</h3>
+    <div class="ds-row"><div class="ds-tabs" role="tablist" aria-label="View"><button type="button" class="ds-tab" role="tab" aria-selected="true">Live screens</button><button type="button" class="ds-tab" role="tab" aria-selected="false">Board</button><button type="button" class="ds-tab" role="tab" aria-selected="false">Class answers</button></div></div>
+    <div class="ds-row"><div class="ds-tabs" role="group" aria-label="Board mode"><button type="button" class="ds-tab" aria-pressed="true">I do, you do</button><button type="button" class="ds-tab" aria-pressed="false">Work together</button></div></div></div>
+  <div class="ds-card"><h3 class="ds-h3">Chips, counts and dots</h3>
+    <div class="ds-row"><span class="ds-chip ds-chip--done">Done</span><span class="ds-chip ds-chip--missed">Missed</span><span class="ds-chip ds-chip--live">Live now</span><span class="ds-chip ds-chip--upcoming">Coming up</span></div>
+    <div class="ds-row"><span class="ds-chip ds-chip--due">Due Friday</span><span class="ds-chip ds-chip--info">New</span><span class="ds-chip ds-chip--extra">To redo</span><span class="ds-chip ds-chip--on">On the class's screens</span></div>
+    <div class="ds-row"><b class="ds-count">3</b><span class="ds-avatar">AT</span><span class="ds-avatar ds-avatar--accent">AT</span></div></div>
+</div>
+
+<h2 class="ds-h2">Form fields</h2>
+<div class="s-grid">
+  <div class="ds-card ds-stack">
+    <label class="ds-field"><span class="ds-label">Text</span><input class="ds-input" type="text" value="Student 3"><span class="ds-hint">A line of help</span></label>
+    <label class="ds-field"><span class="ds-label">With something wrong</span><input class="ds-input" type="text" value="31 February" aria-invalid="true" aria-describedby="err"><span class="ds-error" id="err"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>There's no 31 February</span></label>
+    <label class="ds-field"><span class="ds-label">A menu</span><select class="ds-input"><option>8A</option><option>7B</option></select></label>
+    <label class="ds-field"><span class="ds-label">Can't change</span><input class="ds-input" type="text" value="Student 3" disabled></label></div>
+  <div class="ds-card ds-stack">
+    <label class="ds-field"><span class="ds-label">A longer answer</span><textarea class="ds-input" placeholder="Type here"></textarea></label>
+    <label class="ds-check"><input type="checkbox" checked>A tick box</label>
+    <label class="ds-check"><input type="radio" name="r" checked>One of these</label>
+    <label class="ds-check"><input type="radio" name="r">Or this</label>
+    <label class="ds-check"><input type="checkbox" class="ds-switch" role="switch" checked>On</label>
+    <label class="ds-check"><input type="checkbox" class="ds-switch" role="switch">Off</label></div>
+  <div class="ds-card ds-stack">
+    <div><span class="ds-label">A code</span><div class="ds-code" role="group" aria-label="Code"><input type="text" maxlength="1" aria-label="Letter 1" value="K"><input type="text" maxlength="1" aria-label="Letter 2" value="7"><input type="text" maxlength="1" aria-label="Letter 3"><input type="text" maxlength="1" aria-label="Letter 4"></div></div>
+    <div><span class="ds-label">A code in a list</span><div class="ds-code-text">K7QX-4M</div></div>
+    <label class="ds-search"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="ds-sr">Search</span><input type="search" placeholder="Search students, classes and lessons"></label></div>
+</div>
+
+<h2 class="ds-h2">Table</h2>
+<div class="ds-card"><div class="ds-table-wrap" tabindex="0" role="region" aria-label="Students"><table class="ds-table">
+<thead><tr><th scope="col" aria-sort="descending"><button type="button" class="ds-sort">Student<svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></th><th scope="col">Lesson 5</th><th scope="col">Level</th><th scope="col" class="ds-num"><button type="button" class="ds-sort">Right first time</button></th></tr></thead>
+<tbody><tr><th scope="row">Alex T.</th><td><span class="ds-chip ds-chip--done">Done</span></td><td>Expected</td><td class="ds-num">82%</td></tr><tr><th scope="row">Student 3</th><td><span class="ds-chip ds-chip--due">Due tomorrow</span></td><td>Emerging</td><td class="ds-num">56%</td></tr><tr><th scope="row">Student 4</th><td><span class="ds-chip ds-chip--missed">Missed</span></td><td>Exceeding</td><td class="ds-num">91%</td></tr></tbody></table></div></div>
+
+<h2 class="ds-h2">Messages, marks and clocks</h2>
+<div class="s-grid">
+  <div class="ds-card ds-stack">
+    <div class="ds-msg" role="status"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>A plain message</span></div>
+    <div class="ds-msg ds-msg--done" role="status"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg><span>Saved</span></div>
+    <div class="ds-msg ds-msg--info" role="status"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>A hint or something to know</span></div>
+    <div class="ds-msg ds-msg--due" role="status"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Something to check</span></div>
+    <div class="ds-msg ds-msg--problem" role="alert"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>That didn't save. Try again</span></div></div>
+  <div class="ds-card ds-stack">
+    <div class="ds-row"><span class="ds-mark ds-mark--correct">✓ Correct</span><span class="ds-mark ds-mark--not-yet">✗ Not yet</span></div>
+    <p class="ds-muted">"✗ Not yet" has no colour of its own until J chooses one.</p>
+    <div class="ds-row"><span class="ds-timer"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>4:32</span><span class="ds-timer ds-timer--over"><svg class="ds-icon ds-icon--small" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>0:00 Time's up</span></div>
+    <div class="ds-loading" role="status">Loading</div>
+    <div class="ds-empty">Nothing here yet</div>
+    <div class="ds-toast s-still" role="status"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Set for 8A</div></div>
+  <div class="ds-card ds-stack">
+    <button type="button" class="ds-btn" id="ask">Open a pop-up</button>
+    <div class="ds-popover"><label class="ds-check"><input type="checkbox" class="ds-switch" role="switch" checked>Dark mode</label><label class="ds-check"><input type="checkbox" class="ds-switch" role="switch">Easy-read font</label></div>
+    <details class="ds-details" open><summary>A section that opens<svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="ds-details-body">What's inside it</div></details></div>
+</div>
+<dialog class="ds-popup" id="popup" aria-labelledby="pt"><h2 class="ds-h2" id="pt">Clear your working?</h2><p>This can't be undone.</p><form method="dialog" class="ds-row"><button class="ds-btn ds-btn--problem">Clear it</button><button class="ds-btn ds-btn--primary" autofocus>Keep it</button></form></dialog>
+
+<h2 class="ds-h2">Icons</h2>
+<div class="ds-card s-icons">
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg><span>activity</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 4v4"/><path d="M18 4v4"/><path d="M2 8h20"/></svg><span>app-window</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><span>arrow-left-right</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>arrow-right</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><span>award</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>bell</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg><span>book-a</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>book-open</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg><span>building-2</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg><span>calendar</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>chart-column</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>chart-line</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>check</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>chevron-down</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>chevron-left</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>chevron-right</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg><span>chevron-up</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg><span>circle-check</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg><span>circle-question-mark</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>clipboard-check</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>clipboard-list</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>clock</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg><span>compass</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>download</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></svg><span>eraser</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><span>eye</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg><span>eye-off</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg><span>flag</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg><span>flame</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg><span>grip-vertical</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>hand</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg><span>hourglass</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>house</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>image</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>info</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>key-round</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg><span>keyboard</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span>languages</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg><span>library</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>lightbulb</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg><span>list</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>lock</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>lock-open</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>log-out</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg><span>mail</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>map-pin</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>maximize</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg><span>menu</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>message-square</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg><span>minimize</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><span>monitor</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><span>moon</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/></svg><span>move</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg><span>notebook-pen</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><span>pause</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>pen-line</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>pencil</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span>pin</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg><span>play</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>plus</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg><span>presentation</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span>printer</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg><span>radio</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>refresh-cw</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>repeat</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>rotate-ccw</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg><span>ruler</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg><span>save</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 4.933V21"/><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"/><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"/><path d="M6 4.933V21"/><circle cx="12" cy="9" r="2"/></svg><span>school</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span>search</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg><span>send</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span>settings</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg><span>shuffle</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg><span>signal</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span>sliders-horizontal</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg><span>smartphone</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg><span>star</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>tag</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>target</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg><span>ticket</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><span>timer</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>trash-2</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>triangle-alert</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg><span>type</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg><span>undo-2</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>user-round</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>users</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span>volume-2</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5z"/><path d="M22 19H2"/></svg><span>vote</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg><span>wifi-off</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>x</span></span>
+<span class="s-icon"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg><span>zap</span></span>
+</div>
+<p class="ds-muted" style="margin-top:2rem">Icons: Lucide. Fonts: Lexend and Atkinson Hyperlegible. Their licences: <a class="ds-link" href="icons/LICENSE">Lucide</a>, <a class="ds-link" href="fonts/OFL-Lexend.txt">Lexend</a>, <a class="ds-link" href="fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a>.</p>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement, on = {}, phone = document.getElementById("phone");
+  const apply = () => { root.className = Object.values(on).filter(Boolean).join(" "); try { phone.contentDocument.documentElement.className = root.className; } catch (e) { /* not loaded yet */ } };
+  const set = (k, v) => { on[k] = v; document.querySelectorAll(`button[data-set="${k}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.to === v))); apply(); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("button[data-set]"); if (b) set(b.dataset.set, b.dataset.to); });
+  document.querySelector("select[data-set]").addEventListener("change", (e) => set("overlay", e.target.value));
+  document.getElementById("ask").addEventListener("click", () => document.getElementById("popup").showModal());
+  // the phone shows the same Home as above, in a narrow window, with the bottom bar
+  phone.addEventListener("load", apply);
+  phone.srcdoc = `<!DOCTYPE html><html lang="en"><head>${document.querySelector("link[rel=stylesheet]").outerHTML}<style>${document.querySelector("style").textContent}body{padding-bottom:5rem}</style></head><body class="ds">${document.getElementById("student").innerHTML}${document.getElementById("phone-bar").innerHTML}<script>document.addEventListener("click",(e)=>{if(e.target.closest("a"))e.preventDefault()})<\/script></body></html>`;
+})();
+</script>
+</body>
+</html>

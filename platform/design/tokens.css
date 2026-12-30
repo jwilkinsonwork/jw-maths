@@ -1,0 +1,253 @@
+/*!
+ * The design system (platform/design). Built into design.css: edit tokens.css and components.css, never design.css.
+ * Fonts, both under the SIL Open Font License 1.1 (fonts/OFL-*.txt, https://openfontlicense.org):
+ *   Lexend: Copyright 2018 The Lexend Project Authors, with Reserved Font Name "RevReading Lexend".
+ *   Atkinson Hyperlegible: Copyright 2020 Braille Institute of America, Inc.
+ */
+
+/* ---------- Fonts: our own files, never Google's. A browser only fetches the ones a page needs. ---------- */
+@font-face { font-family: "Lexend"; font-weight: 100 900; font-display: swap; src: url("fonts/lexend-latin.woff2") format("woff2");
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+/* Names and words with accents: Polish, Turkish, Czech, Yoruba and so on */
+@font-face { font-family: "Lexend"; font-weight: 100 900; font-display: swap; src: url("fonts/lexend-latin-ext.woff2") format("woff2");
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+19D, U+1A0-1A1, U+1AF-1B0, U+1C4-1D4, U+1E6-1E7, U+1EA-1EB, U+1F1-1F2, U+1FC-21B, U+230-233, U+237, U+259, U+272, U+2BE-2BF, U+2C7-2C8, U+2CC, U+2DD, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E50-1E53, U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF3, U+2020, U+20A1, U+20A3-20A4, U+20A6-20A7, U+20A9, U+20AD, U+20B1-20B2, U+20B5, U+20B9-20BA, U+20BC-20BD, U+2113; }
+@font-face { font-family: "Lexend"; font-weight: 100 900; font-display: swap; src: url("fonts/lexend-vietnamese.woff2") format("woff2");
+  unicode-range: U+306, U+31B, U+1EA2-1EA3, U+1EAE-1EB7, U+1EBA-1EBD, U+1EC8-1ECB, U+1ECE-1ECF, U+1EDA-1EF1, U+1EF4-1EF9, U+20AB; }
+/* Signs: pi, square root, not equal, less than or equal, raised and lowered numbers */
+@font-face { font-family: "Lexend"; font-weight: 100 900; font-display: swap; src: url("fonts/lexend-extra.woff2") format("woff2");
+  unicode-range: U+2D8-2D9, U+2DB, U+307, U+30B-30C, U+30F, U+311-312, U+324, U+326, U+328, U+32E, U+331, U+335, U+394, U+3A9, U+3BC, U+3C0, U+2007-2008, U+200A, U+2010, U+2012, U+2015, U+2021, U+2030, U+2070, U+2074-2079, U+2080-2089, U+2116, U+2126, U+212E, U+215B-215E, U+2202, U+2205-2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/atkinson-latin-400.woff2") format("woff2");
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/atkinson-latin-700.woff2") format("woff2");
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/atkinson-latin-ext-400.woff2") format("woff2");
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-12F, U+136-137, U+13B-13E, U+141-148, U+150-151, U+154-155, U+158-15B, U+15E-165, U+16A-16B, U+16E-173, U+178-17E, U+192, U+218-21B, U+2C7, U+2DD, U+2020, U+2113; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/atkinson-latin-ext-700.woff2") format("woff2");
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-12F, U+136-137, U+13B-13E, U+141-148, U+150-151, U+154-155, U+158-15B, U+15E-165, U+16A-16B, U+16E-173, U+178-17E, U+192, U+218-21B, U+2C7, U+2DD, U+2020, U+2113; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/atkinson-extra-400.woff2") format("woff2");
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+326-328, U+394, U+3A9, U+3BC, U+3C0, U+2021, U+2030, U+2074, U+212E, U+2202, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/atkinson-extra-700.woff2") format("woff2");
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+326-328, U+394, U+3A9, U+3BC, U+3C0, U+2021, U+2030, U+2074, U+212E, U+2202, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA; }
+
+:root {
+  /* ---------- Colours, named by meaning. The values are J's palette "E. Indigo and mint" (DECISIONS.md, "Design direction") ---------- */
+  --ds-ground: #F5F6FC;
+  --ds-card: #FFFFFF;
+  --ds-subtle: #E9EBF7;
+  --ds-border: #DADDF0;      /* a decorative line only: 1.4:1 on a card, so never the only sign of something */
+  --ds-text: #111633;
+  --ds-muted: #4B5174;
+  --ds-menu: #2F3A8F;
+  --ds-button: #2F3A8F;      /* buttons, and the text of links and quiet buttons */
+  --ds-on-button: #FFFFFF;
+  --ds-accent: #3DD9A4;      /* the one main action on a band, counts, "live now" */
+  --ds-on-accent: #0D1B2A;
+  --ds-done: #1A7656;
+  --ds-done-tint: #DCF3EA;
+  --ds-due: #8F5A00;         /* due, and overdue */
+  --ds-due-tint: #FBEFD9;
+  --ds-info: #2F5FB3;
+  --ds-info-tint: #E4ECFA;
+  --ds-extra: #6246A8;
+  --ds-extra-tint: #EDE8FA;
+
+  /* The unit's colour. Only the student band and its picture use it. No unit colours are chosen yet (Open in
+     DECISIONS.md), so it's the menu colour. A page sets --ds-band on the band itself, and white text must stay 4.5:1 on it */
+  --ds-band: var(--ds-menu);
+  --ds-on-band: #FFFFFF;
+  --ds-on-band-soft: rgb(255 255 255 / .85);  /* the greeting and second lines */
+  --ds-band-lift: rgb(255 255 255 / .14);     /* the "Do next" pill, the bell, the menu item you're on */
+
+  /* Statuses. The same everywhere; never used for a question's level */
+  --ds-on-done: var(--ds-card);
+  --ds-missed: var(--ds-due);
+  --ds-on-missed: var(--ds-card);
+  --ds-live: var(--ds-accent);
+  --ds-on-live: var(--ds-on-accent);
+  --ds-upcoming: var(--ds-subtle);
+  --ds-on-upcoming: var(--ds-text);
+
+  /* Waiting for J (INVENTORY.md, question 1): the normal text colour until a colour is chosen */
+  --ds-not-yet: var(--ds-text);
+  --ds-problem: var(--ds-text);
+  --ds-correct: var(--ds-done);
+
+  --ds-edge: var(--ds-muted);                 /* the edge of a form field, and of pale squares and dots: 3:1 or better */
+  --ds-focus: var(--ds-button);
+  --ds-scrim: rgb(14 16 34 / .6);             /* behind a pop-up */
+  --ds-shadow-tile: 0 12px 32px rgb(15 27 45 / .1);
+  --ds-shadow-card: 0 10px 28px rgb(15 27 45 / .06);
+  --ds-shadow-pop: 0 18px 48px rgb(15 27 45 / .24);
+
+  /* ---------- Question levels. PROPOSED: J TO AGREE. Don't use these anywhere until J has ----------
+     Green, Yellow and Red for activity questions; Bronze, Silver and Gold for practice. Always with the level's
+     name, never the colour alone. For each: the fill, the text on it, the level's name on a card, and its tint */
+  --ds-level-green: #557F00;
+  --ds-level-green-on: #FFFFFF;
+  --ds-level-green-text: #446700;
+  --ds-level-green-tint: #E3F4B8;
+  --ds-level-yellow: #978C00;
+  --ds-level-yellow-on: #111633;
+  --ds-level-yellow-text: #686400;
+  --ds-level-yellow-tint: #FFF27A;
+  --ds-level-red: #D22F45;
+  --ds-level-red-on: #FFFFFF;
+  --ds-level-red-text: #B4203A;
+  --ds-level-red-tint: #FFDCE1;
+  --ds-level-bronze: #B55A33;
+  --ds-level-bronze-on: #FFFFFF;
+  --ds-level-bronze-text: #8A4022;
+  --ds-level-bronze-tint: #F4D3C1;
+  --ds-level-silver: #6B7583;
+  --ds-level-silver-on: #FFFFFF;
+  --ds-level-silver-text: #4B535F;
+  --ds-level-silver-tint: #CBCDD2;
+  --ds-level-gold: #B78200;
+  --ds-level-gold-on: #111633;
+  --ds-level-gold-text: #684E00;
+  --ds-level-gold-tint: #FBD77E;
+
+  /* ---------- Type. Sizes are in rem, so the text size setting changes all of them ---------- */
+  --ds-font: "Lexend", system-ui, sans-serif;
+  --ds-size-tiny: .6875rem;   /* 11: the phone's bottom bar only */
+  --ds-size-small: .75rem;    /* 12: keys, chips, counts */
+  --ds-size-detail: .8125rem; /* 13: second lines */
+  --ds-size-label: .875rem;   /* 14: menus, tabs, small buttons, table text */
+  --ds-size-base: .9375rem;   /* 15: buttons, to-do titles, staff menu */
+  --ds-size-body: 1rem;       /* 16: reading text */
+  --ds-size-h3: 1.125rem;     /* 18 */
+  --ds-size-h2: 1.25rem;      /* 20 */
+  --ds-size-h1: 1.875rem;     /* 30 */
+  --ds-size-hero: 2.125rem;   /* 34: the lesson title in the student band */
+  --ds-size-number: 2.5rem;   /* 40: the streak and other large numbers */
+  --ds-weight-text: 400;
+  --ds-weight-medium: 500;
+  --ds-weight-strong: 600;
+  --ds-weight-heading: 700;
+  --ds-line: 1.5;
+  --ds-line-tight: 1.2;
+  --ds-letter: normal;
+  --ds-word: normal;
+
+  /* ---------- Spacing ---------- */
+  --ds-space-1: .25rem;   /* 4 */
+  --ds-space-2: .375rem;  /* 6 */
+  --ds-space-3: .5rem;    /* 8 */
+  --ds-space-4: .625rem;  /* 10 */
+  --ds-space-5: .75rem;   /* 12 */
+  --ds-space-6: .875rem;  /* 14 */
+  --ds-space-7: 1rem;     /* 16 */
+  --ds-space-8: 1.25rem;  /* 20 */
+  --ds-space-9: 1.5rem;   /* 24 */
+  --ds-space-10: 2rem;    /* 32 */
+  --ds-space-11: 2.5rem;  /* 40 */
+  --ds-pad-card: 1.375rem;  /* 22: inside cards and tiles */
+  --ds-pad-page: 2.5rem;    /* 40: at the sides of a page */
+  --ds-overlap: 6.25rem;    /* 100: how far the student's cards rise into the band */
+  --ds-touch: 2.75rem;      /* 44: the smallest button or link to tap */
+
+  /* ---------- Corners ---------- */
+  --ds-radius-small: .5rem;    /* 8 */
+  --ds-radius-block: .625rem;  /* 10: lesson blocks, menu items */
+  --ds-radius-button: .75rem;  /* 12: buttons, fields, tabs */
+  --ds-radius-panel: .875rem;  /* 14: inner panels, icon squares, the large button */
+  --ds-radius-card: 1.25rem;   /* 20 */
+  --ds-radius-tile: 1.5rem;    /* 24 */
+  --ds-radius-round: 999px;
+
+  --ds-speed: .15s;
+}
+
+/* Phones, as drawn */
+@media (max-width: 47.99em) {
+  :root {
+    --ds-size-h2: 1.0625rem;
+    --ds-size-h1: 1.5rem;
+    --ds-size-hero: 1.3125rem;
+    --ds-size-number: 1.75rem;
+    --ds-pad-card: .875rem;
+    --ds-pad-page: 1rem;
+    --ds-overlap: 2.75rem;
+    --ds-radius-tile: 1.25rem;
+  }
+}
+
+/* ---------- Dark mode: the user's own setting, as today. The page puts class "jw-dark" on <html> when
+   localStorage "jw-dark" is "1". It doesn't follow the device, and it's off when printing ---------- */
+@media screen {
+  html.jw-dark {
+    --ds-ground: #0E1022;
+    --ds-card: #161A33;
+    --ds-subtle: #22274A;
+    --ds-border: #2D3360;
+    --ds-text: #E8EAF7;
+    --ds-muted: #A7ACCB;
+    --ds-menu: #0B0D1C;
+    --ds-button: #9AA6FF;
+    --ds-on-button: #0E1022;
+    --ds-accent: #4BE3B0;
+    --ds-on-accent: #0D1B2A;
+    --ds-done: #6FD3A8;
+    --ds-done-tint: #163629;
+    --ds-due: #F0B85A;
+    --ds-due-tint: #3A2C12;
+    --ds-info: #8AB4F8;
+    --ds-info-tint: #1A2B4D;
+    --ds-extra: #C4BBF6;
+    --ds-extra-tint: #262245;
+
+    /* Question levels. PROPOSED: J TO AGREE */
+    --ds-level-green: #A6D84A;
+    --ds-level-green-on: #0E1022;
+    --ds-level-green-text: #B5E162;
+    --ds-level-green-tint: #2F400D;
+    --ds-level-yellow: #FFF06A;
+    --ds-level-yellow-on: #0E1022;
+    --ds-level-yellow-text: #FFF06A;
+    --ds-level-yellow-tint: #4A4600;
+    --ds-level-red: #FF7D8C;
+    --ds-level-red-on: #0E1022;
+    --ds-level-red-text: #FF97A3;
+    --ds-level-red-tint: #4F1822;
+    --ds-level-bronze: #D07A4E;
+    --ds-level-bronze-on: #0E1022;
+    --ds-level-bronze-text: #E89F7A;
+    --ds-level-bronze-tint: #4D2717;
+    --ds-level-silver: #AEB6C2;
+    --ds-level-silver-on: #0E1022;
+    --ds-level-silver-text: #CBD1DA;
+    --ds-level-silver-tint: #3B414C;
+    --ds-level-gold: #BE8E00;
+    --ds-level-gold-on: #0E1022;
+    --ds-level-gold-text: #DDB800;
+    --ds-level-gold-tint: #5C4400;
+  }
+}
+
+/* ---------- Reading settings, also classes on <html> ---------- */
+/* The easy-read font, with today's wider letters, words and lines */
+html.a11y-font {
+  --ds-font: "Atkinson Hyperlegible", Verdana, sans-serif;
+  --ds-letter: .02em;
+  --ds-word: .1em;
+  --ds-line: 1.65;
+}
+/* Text size: Large and Extra large */
+html.a11y-l { font-size: 115%; }
+html.a11y-xl { font-size: 132%; }
+
+/* A colour over the whole page: today's five. In dark mode the same tints lighten the page instead of darkening it */
+@media screen {
+  html:is(.ov-cream, .ov-blue, .ov-green, .ov-pink, .ov-yellow)::after { content: ""; position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: var(--ds-overlay); mix-blend-mode: multiply; }
+  html.ov-cream { --ds-overlay: #FFF1CC; }
+  html.ov-blue { --ds-overlay: #D6E6FF; }
+  html.ov-green { --ds-overlay: #D6F2DF; }
+  html.ov-pink { --ds-overlay: #FFDCE8; }
+  html.ov-yellow { --ds-overlay: #FFF59E; }
+  html.jw-dark:is(.ov-cream, .ov-blue, .ov-green, .ov-pink, .ov-yellow)::after { mix-blend-mode: screen; }
+  html.jw-dark.ov-cream { --ds-overlay: #1B0D00; }
+  html.jw-dark.ov-blue { --ds-overlay: #0C1C35; }
+  html.jw-dark.ov-green { --ds-overlay: #001C09; }
+  html.jw-dark.ov-pink { --ds-overlay: #35121E; }
+  html.jw-dark.ov-yellow { --ds-overlay: #1C1200; }
+}

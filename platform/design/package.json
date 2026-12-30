@@ -1,0 +1,14 @@
+{
+  "name": "platform-design",
+  "private": true,
+  "type": "module",
+  "description": "The one design system: colours, type, icons and base styles, with its contrast check.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "contrast": "node scripts/contrast.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+  }
+}
