@@ -30,7 +30,7 @@ Source: `CLAUDE.md`, `src/u1lib/STATE.md`, the "SucceedEd platform move: databas
 - Live lessons: Firebase Realtime Database only (Belgium). Each school has its own path so schools can be spread across several databases. Pen strokes batched every 1–2 s (**replaced 27 Dec 2026:** two speeds, under "Pen strokes use two speeds").
 - Server code: Cloud Functions (2nd gen) / Cloud Run, London.
 - Sign-in: Firebase Auth. Students use codes; staff use school Google or Microsoft sign-in; the company console uses two-step sign-in.
-- Sites from one codebase: student site, staff site, company console (J only). One front door with Student / Staff login. Lesson pages built into both student and staff sites. Hosting deploys from GitHub on push.
+- Sites from one codebase: student site, staff site, company console (J only). One front door with Student / Staff login. (30 Dec 2026: the front door adds a Parent button. See "Parents" in "Pathway map: who goes where".) Lesson pages built into both student and staff sites. Hosting deploys from GitHub on push.
 - Firebase is fine for 50 schools on the paid plan (18 Dec). Load test with simulated schools before onboarding a second school.
 - The repo goes private before selling, but only once lessons are served from Firebase Hosting.
 - Moving the data: nightly copy → checks after each copy → parallel run → switch-over → 2-week read-only fallback → retire.
@@ -177,7 +177,7 @@ Agreed in chat with J (plan approved, with answers to six questions).
 Agreed in chat with J (plan approved with every recommendation accepted, plus J's additions, marked).
 
 **Who signs in how**
-- Students type their sign-in code and parents their parent code, in the same box. The code alone finds the school, the student, and whether it's the student or the parent.
+- Students type their sign-in code and parents their parent code, in the same box. (30 Dec 2026: the Parent button opens this code box, and a device can keep several parent sign-ins. See "Parents" in "Pathway map: who goes where".) The code alone finds the school, the student, and whether it's the student or the parent.
 - Parents are in step 3: sign-in only, and only while the school's parent access setting is on. What they see comes in steps 4 and 6.
 - Staff sign in with their school's Google or Microsoft account. **Every school can use either (or both); both are built and tested equally** (J). J's own school uses Google, so Google is tried first on ks-learn-dev.
 - A staff sign-in gets in only if the email matches one of that school's staff rows **and** the account belongs to that school's own Google Workspace domain or Microsoft tenant. The company records the domain or tenant when it sets the school up (the school's IT gives the tenant ID). Personal Gmail or Outlook accounts are refused even when the email matches. An email domain alone never lets anyone in.
@@ -766,7 +766,7 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - **Built on a design system:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles). The whole platform can then be restyled later by changing the design system, not by editing every screen.
   - **The lesson pages must use the same design system.** It's on the lessons chat's list in `platform/auth/README.md`.
   - **A professional designer may refine the look later.** The design system must make that straightforward.
-- **The "groups" permission** defaults to the class's teachers and the school admin, and PP, SEND and EAL get a school switch, off until the school admin turns it on. Until step 6, the server keeps today's rule. (J, 30 Dec 2026)
+- **The "groups" permission** is split into seeing and changing (labels to agree with J in step 6). Seeing defaults to the class's teachers and the school admin; changing stays with the school admin and staff they grant it to. PP, SEND and EAL get a school switch, off until the school admin turns it on, and the import skips them while it's off. `student_groups` holds SEND's status: SEN support, EHCP or not set. Until step 6, the server keeps today's rule. (J, 30 Dec 2026)
 
 **Step 7: the company console**
 - **A school can export everything held about one student,** on request, as well as delete it. Families can ask for either under data protection law.
@@ -789,7 +789,7 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
 
 **Student site**
-- One "Do next" list on Home. A live or today's lesson goes at the top. Then work due, soonest and overdue first. A lesson the teacher has asked them to finish ("Ask them to finish this") sits with work due, with a line saying their teacher asked them to finish it, and keeps the set work's deadline, as today. It doesn't go in To redo (unfinished work doesn't: 15–16 Dec 2026). The lesson page shows exactly what's left, as today. Then To redo / Relearn. Then Mind the Gap. Unread notes from the teacher show as a banner above the list.
+- One "Do next" list on Home. A live or today's lesson goes at the top. Then work due, soonest and overdue first. A lesson the teacher has asked them to finish ("Ask them to finish this") sits with work due, with a line saying their teacher asked them to finish it, and keeps the set work's deadline, as today. The ask covers only what's unfinished. Wrong answers follow Relearn and Redo, so a student is never asked twice for the same thing. It doesn't go in To redo (unfinished work doesn't: 15–16 Dec 2026). The lesson page shows exactly what's left, as today. Then To redo / Relearn. Then Mind the Gap. Unread notes from the teacher show as a banner above the list.
 - When the student's class is live, Home shows a Join button.
 - One page per lesson: the lesson, the student's work on it and its feedback, together. "My book" stays on the menu.
 - "Mind the Gap" is always on the student menu, including the phone's bottom bar (J, 30 Dec 2026).
@@ -840,9 +840,9 @@ Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
 
 **Student groups: PP, SEND, EAL, HA and Rest breaks** (J, 30 Dec 2026)
 - One table for all five: step 1's `student_groups`. No second set of tables. It stays separate from the student record, so a group can be switched off for a school or removed.
-- SEND is held as a status only (SEN support or EHCP), never the need or diagnosis.
-- Who sees the groups: by default, teachers for their own classes and the school admin. Leaders only if granted (for example a SENCo). The school admin can change this by role or by person. This changes the default of step 1's "groups" permission.
-- PP, SEND and EAL stay off for each school until its school admin turns them on, once that school's DPIA covers them. HA and Rest breaks don't need that switch.
+- SEND is held as a status only (SEN support or EHCP), never the need or diagnosis. Today's data only says SEND, so current students come across as SEND with the status not set. The school admin fills in SEN support or EHCP by hand or through the CSV import's SEND column.
+- Who sees the groups: by default, teachers for their own classes and the school admin. Leaders only if granted (for example a SENCo). The school admin can change this by role or by person. This changes the default of step 1's "groups" permission. Teachers see their classes' groups but don't change them. Changing groups stays with the school admin and staff they grant it to, since the groups come from the school's own records.
+- PP, SEND and EAL stay off for each school until its school admin turns them on, once that school's DPIA covers them. HA and Rest breaks don't need that switch. While a school's switch is off, the import skips PP, SEND and EAL, so nothing is held that its DPIA doesn't cover. They come in once the school admin turns it on.
 - Rest breaks keeps working in unit tests either way, and staff are still never told that a test is paused rather than running.
 - The groups can be compared within a class and across classes.
 - They never appear on anything shown to a class: Live screens, the board or "Show name". Students and parents never see them.
@@ -904,7 +904,7 @@ Today's `src/outstanding.js` holds all of these:
 - Set work (lesson, deadline as a date, "Next Monday" or none, unset): the Set work button and the class page's Set work tab.
 - "Lessons counted" (lessons set, taught live, or handed in by more than half the class; "Don't count it"): **OPEN.** Show these in the class page's Set work tab, with "Don't count it"? J to decide.
 - Students who still need to do something (status, still to do, level): the lesson status grid (step 9) and the student page.
-- "Ask them to finish this", "Ask all", "Excuse": kept, in the grid and on the student page. The student sees it in Do next, with work due (see Student site).
+- "Ask them to finish this", "Ask all", "Excuse": kept, in the grid and on the student page. The student sees it in Do next, with work due (see Student site). It covers only what's unfinished.
 - The "Mark questions" link: To mark.
 - "Auto-set unfinished work": retired (daily auto-set, 21 Dec 2026).
 - The Relearn class setting and the Do Now class setting: the class page's Settings tab.
@@ -967,7 +967,4 @@ Open questions for J:
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
-- **While a school's PP, SEND and EAL switch is off, does the import skip those groups?** (30 Dec 2026) Suggested: yes, so nothing is held that the school's DPIA doesn't cover. J to decide.
-- **"Ask them to finish this"** (30 Dec 2026):
-  - (a) The wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
-  - (b) Today it also asks for "another go at the ones that weren't right". In the new system wrong practice answers go to Relearn and Redo is only for questions the teacher picks. Should the ask cover only what's unfinished? Suggested: yes. J to decide.
+- **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
