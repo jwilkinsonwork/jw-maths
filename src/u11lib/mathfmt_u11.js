@@ -1,27 +1,33 @@
-// LaTeX-style maths in editable text: splits a string into runs so that maths is set in
-// STIX Two Text (a Times-like maths face, free on Google Fonts), variables are italic,
-// and fractions are built from superscript numerator, fraction slash and subscript denominator.
+// Finds the maths in a line of text: pieces() splits a string into [{text, math}] runs. Every lesson uses this one
+// version (30 Dec 2026), and so do the student and staff sites. Lesson pages draw each maths run with KaTeX (toTex in
+// src/shared/totex.js); mathSpanRuns/mathify are for slides made in other formats, where maths is set in STIX Two Text.
 const MATHFONT = "STIX Two Text";
-const VARS = new Set("xymchtdvkwns");
+const VARS = new Set("xymchtdvkwnsr");
 const OPS = "=+−×÷<>≤≥≠";
 const FRAC = { "½": "12", "⅓": "13", "⅔": "23", "¼": "14", "¾": "34", "⅕": "15", "⅖": "25", "⅗": "35", "⅘": "45", "⅙": "16", "⅚": "56", "⅛": "18" };
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
-const isLetter = (c) => !!c && /[A-Za-z]/.test(c);
+const isLetter = (c) => !!c && /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]/u.test(c); // so "precisión" and "sınır" are words; y in "y轴" is still a variable
 const isQuote = (c) => c === "'" || c === "’";
 
+// does the string use s as a variable somewhere ("a staircase has s steps")? Then "360s" is algebra, not a plural.
+const usesS = (str) => [...str].some((c, k) => c === "s" && !isLetter(str[k - 1]) && !/[0-9'’]/.test(str[k - 1] || "") && !isLetter(str[k + 1]) && !isQuote(str[k + 1]) && !(str[k + 1] === "." && isLetter(str[k + 2])));
 function classify(str) {
-  const cls = [];
+  const cls = [], sVar = usesS(str);
   for (let i = 0; i < str.length; i++) {
     const ch = str[i], prev = str[i - 1], next = str[i + 1];
     const alone = !isLetter(prev) && !isQuote(prev) && !isLetter(next) && !isQuote(next);
-    // "d.p." (decimal places) is an abbreviation, not the variable d
-    if (ch === "d" && next === "." && str[i + 2] === "p" && !isLetter(prev)) { cls.push("T"); continue; }
+    // abbreviations such as "d.p.", "s.f." and "e.g." are words, not variables
+    if (next === "." && isLetter(str[i + 2]) && !isLetter(prev)) { cls.push("T"); continue; }
+    // a plural after a number ("10s", "1000s", "Year 7s") is a word; "2s + 3" is still algebra
+    if (ch === "s" && !sVar && /[0-9]/.test(prev || "") && !isLetter(next) && !(next && SUP.includes(next)) && !/^\s*[=+−\-×÷<>≤≥≠]/.test(str.slice(i + 1))) { cls.push("T"); continue; }
+    // a power on a unit word ("15 m²", "cm³") stays with the word
+    if (SUP.includes(ch) && isLetter(prev) && cls[i - 1] === "T") { cls.push("T"); continue; }
     // "(c)" as a question label (after a space or at the start, followed by a space or the end) is text, not the variable c
     if (prev === "(" && next === ")" && /[a-z]/.test(ch) && (i < 2 || /\s/.test(str[i - 2])) && (i + 2 >= str.length || /[\s.,:;?]/.test(str[i + 2]))) { cls.push("T"); continue; }
     // units such as m/s and km/h are words, not algebra
     if (/[A-Za-z\/]/.test(ch)) { let a = i, b = i; while (a > 0 && /[A-Za-z\/]/.test(str[a - 1])) a--; while (b < str.length - 1 && /[A-Za-z\/]/.test(str[b + 1])) b++; if (/^(m\/s|km\/h|cm\/s|m\/min|km\/min|mm\/s|m\/h)$/.test(str.slice(a, b + 1))) { cls.push("T"); continue; } }
-    // a unit letter after a number ("12 m", "5 s", "2 h") is a word, not a variable
-    if (alone && "msh".includes(ch) && /\d\s$/.test(str.slice(Math.max(0, i - 8), i)) && !/^\s*[=+−\-×÷]/.test(str.slice(i + 1))) { cls.push("T"); continue; }
+    // a unit letter after a number and a space ("12 m", "60 s = 1 min", "2 h") is a word, not a variable (algebra writes 2s, not 2 s)
+    if (alone && "msh".includes(ch) && /\d\s$/.test(str.slice(Math.max(0, i - 8), i))) { cls.push("T"); continue; }
     if (alone && VARS.has(ch)) { cls.push("V"); continue; }
     // "mx" in y = mx + c: both letters are variables
     if (ch === "m" && next === "x" && !isLetter(prev) && !isLetter(str[i + 2])) { cls.push("V"); continue; }
