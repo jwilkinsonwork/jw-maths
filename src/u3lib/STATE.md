@@ -1,0 +1,16 @@
+# Year 8 Unit 3: Forming and solving inequalities — STATE
+
+## 30 Dec 2026 — U3-L1 Describing sets of numbers released
+- make_u3l1.py, u3-l1.lesson.js, u3-l1.checks.js. u3lib/common.py and u3.common.js are copies of the U2 ones plus number lines for sets; u3lib/kw.py holds the Unit 3 key words (inequality, integer, set, open circle, filled circle; 11 languages).
+- L.O.1 inequality notation (symbols and words, read it from x, list and count integers). L.O.2 inequalities on a number line (draw and read single and double inequalities). Problem: the ride sign (120 ≤ h < 190, count whole-cm heights). "Experience comparing equivalent inequalities" is folded into L.O.1 (3 < x is x > 3) and Red/Gold (x > 3 and x ≥ 4 for integers only).
+- NEW DIAGRAM `inl` (u3.common.js, Python `inl()` in u3lib/common.py): a number line with one or more sets stacked above it. Python: `inl(lo, hi, gt(a), ge(a), lt(b), le(b), btw(a, a_open, b, b_open), step=, minor=, dots=[...], marks=[(v, "t")])`, each set can take `label="A"`. JS: `INL(from, to, [GT(a), LE(b), BTW(a, ao, b, bo, { label })], { dots, marks })`. Helpers: `INEQ3(s)` writes a set as "−2 < x ≤ 3", `INTS3(s)` lists its integers, `NEG3(v)` writes a proper minus sign. Python `ints(s)` lists integers (used for every answer check in make_u3l1.py).
+- Number lines are wide: u3.common.js adds CSS (`.svgwrap:has(> svg[data-inl])`) so they use the slide or card width instead of the 430/300 px box made for square diagrams. Inside activity columns (`.tier`) the engine's own sizing is kept.
+- Answer boxes for inequalities: a four-button symbol choice (< ≤ > ≥) then a number box (C3 + N3 in the lesson code, SC1 + NC1 in checks). Double inequalities are a choice of the four end-symbol combinations in a shuffled order (DOPTS3), because typed inequalities can't be marked yet. In test_rules, symbol + number questions are marked "all" (the symbol alone is guessable).
+- Answers that list integers are written "4 (they are −1, 0, 1 and 2)": "4 (−1, 0 …" sets the whole thing as maths and loses the space (CNT3 in the generators).
+- Activity diagram: one shared set of lines A, B and C per green tier (GRAPHQ "1-green": 2), shown under green 3–5 in the student view with U11ACT. Generators make a fresh A/B/C diagram for every retry.
+- Follow-along (BUILDUP key 1): read a number line: open or filled, which way, the symbol, the number.
+- Tests texC1 / tkwC1 / tsimC1 / tuC1: all pass (tuC1 needs gassrv.js on 8787 and a build with LIVE_URL=http://127.0.0.1:8787/exec NO_FIREBASE=1; rebuild normally afterwards). 42 slides, no page errors. tsimC1 flags 1-yellow-1 "a≠parts" only because its digit check can't read decimals (2.5).
+- pmap.json u3-l1 added. test_rules U3-L1 (o() rules); make_tests.py now knows the `inl` diagram. Unit test bank u3: U3-L1 only (easy 78, medium 288, hard 144).
+- Drive: u3-l1 9682b450e913, u3-test a8ac44e3b115, home 51a306295464, recap 80f16242071c, manifest 149n6qePK1frwmVXF4zebpO2NYepkFa4v. Superseded home 63c2db6c8228, recap e84ccf4cc9c3 and the 21 Dec manifest trashed.
+- Not done here (platform side): platform/db/lesson_ids.json and units.json have no Unit 3 entries, so the testing site lists U3-L1 as "no lesson ID yet".
+- Next: U3-L2 Inequalities and substitution (programme text in /home/claude/pos.txt from line 1567).
