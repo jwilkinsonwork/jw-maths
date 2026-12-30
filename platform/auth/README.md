@@ -727,7 +727,7 @@ Decisions: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 20
 - **No styles of a page's own for anything the design system covers.** The whole platform must be able to be restyled by changing the design system alone, for example by a professional designer later.
 - **Question levels:** `ds-chip--level-green` and the other five, always with the level's name. Only for levels (J, 30 Dec 2026).
 - **The small red** is only for "✗ Not yet", error messages and delete confirmations, never a fill (J, 30 Dec 2026).
-- **Fonts** (J, 30 Dec 2026): STIX Two Text stays for maths (`--ds-font-maths`), and Kalam stays for handwriting. Nunito and Patrick Hand are retired. Diagram labels move from Nunito to Lexend, which is about 6% wider in words, so check they still fit.
+- **Fonts** (J, 30 Dec 2026): maths stays with KaTeX 0.16.9, in KaTeX's own fonts. The sites use the same version (`platform/design/katex/`), so tell J before changing it. STIX Two Text stays only as the fallback when KaTeX can't draw something (`--ds-font-maths`). Kalam stays for handwriting. Nunito and Patrick Hand are retired. Diagram labels move from Nunito to Lexend, which is about 6% wider in words, so check they still fit.
 - **Dark mode:** turn colours inside out only inside lesson content (J, 30 Dec 2026).
 
 ## Minified pages, copyright and terms (for the lessons chat)

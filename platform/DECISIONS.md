@@ -767,6 +767,9 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
   - **The lesson pages must use the same design system.** It's on the lessons chat's list in `platform/auth/README.md`.
   - **A professional designer may refine the look later.** The design system must make that straightforward.
   - *Built 30 Dec 2026 (step 6a):* see "Design system".
+- **Step 6b: maths on the sites uses the lessons' formatter and KaTeX** (J, 30 Dec 2026). How the formatter is shared between `src/` and `platform/` is settled in 6b. Platform sessions read `src/` files but don't edit them.
+  - *Found 30 Dec 2026 (facts for 6b):* the formatter has two parts. `MF.pieces` finds the maths, and `toTex` (in `src/lesson.html`) turns it into what KaTeX draws.
+  - *There are three versions of `MF.pieces`,* and `src/build.py` picks one by unit: `src/u11lib/mathfmt_u11.js` for units 1–4 and 11–14, `src/u7lib/mathfmt_u7.js` for units 7–10, and `src/shared/mathfmt.js` for the rest. They don't always agree: in "3n + 2", only the first draws the n as maths. So the sites need to use the version that question's lesson uses, or the lessons move to one version.
 - **The "groups" permission** is split into seeing and changing (labels to agree with J in step 6). Seeing defaults to the class's teachers and the school admin; changing stays with the school admin and staff they grant it to. PP, SEND and EAL get a school switch, off until the school admin turns it on, and the import skips them while it's off. Turning the switch off deletes the PP, SEND and EAL groups held, after a warning, asked twice and logged for the company. `student_groups` holds SEND's status: SEN support, EHCP or not set. Until step 6, the server keeps today's rule. (J, 30 Dec 2026)
 
 **Step 7: the company console**
@@ -862,10 +865,13 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
 
 - Calm and professional. The same brand on both sites with a different tone: the student site is bolder, the staff site quieter. Light mode, with a dark mode option.
 - Palette "E. Indigo and mint":
-  - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #1A7656 (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
-  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF (text on them #0E1022), accent #4BE3B0 (text on accent #0D1B2A), done #5AAA87 (tint #163629), due #F0B85A (tint #3A2C12), info #8AB4F8 (tint #1A2B4D), extra #C4BBF6 (tint #262245).
+  - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #197354 (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
+  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF (text on them #0E1022), accent #4BE3B0 (text on accent #0D1B2A), done #66BC97 (tint #163629), due #F0B85A (tint #3A2C12), info #8AB4F8 (tint #1A2B4D), extra #C4BBF6 (tint #262245).
   - *Changed 30 Dec 2026:* light "done" was #1C7C5B, 4.42:1 on its tint. #1A7656 is 4.79:1 on the tint, and 5.57:1 for white text on it.
   - *Changed 30 Dec 2026:* dark "done" was #6FD3A8, 1.12:1 against "live now", so the two looked the same. #5AAA87 is 6.13:1 on the dark card and 4.73:1 on its tint.
+  - *Changed again 30 Dec 2026,* so that "done" passes under every reading overlay. With an overlay on, #1A7656 fell to 4.43:1 on its tint and #5AAA87 to 3.81:1. The tints stay.
+    - Light "done" is #197354 (was #1A7656): 4.98:1 on its tint, and 5.8:1 for white text on it.
+    - Dark "done" is #66BC97 (was #5AAA87, which replaced #6FD3A8 earlier the same day): 5.78:1 on its tint, 7.49:1 for dark card text on it, and 1.4:1 against "live now" (status chips always show their words).
 - Lesson blocks and status chips, as drawn on the canvas (J, 30 Dec 2026):
   - done: the done colour with white text (dark mode: card-colour text);
   - missed: the due and overdue amber with white text (dark mode: card-colour text);
@@ -910,9 +916,9 @@ Built in step 6a: `platform/design/`. How to use and change it: `platform/design
 - **Fonts are our own files,** never Google Fonts, so no pupil's browser contacts Google for them.
 
 **Colours**
-- **One small red,** used only for "✗ Not yet" marks, error messages and delete confirmations. Light #B4233C (6.47:1 on white), dark #FF8C99 (7.7:1 on the dark card). The sign and the words stay with it. Never for fills or large areas; red is still never a main colour.
+- **One small red,** used only for "✗ Not yet" marks, error messages and delete confirmations. Light #B4233C (6.47:1 on white), dark #FF8C99 (7.7:1 on the dark card). The sign and the words stay with it. Never for fills or large areas; red is still never a main colour. Of the buttons, only the one that actually deletes is red; the one that opens "Are you sure?" and "Not yet: send it back" are plain.
 - **The streak** uses the "extra" purple, **"Lesson missed"** the missed amber, and **"Asked for help"** the info blue.
-- **Dark "done"** is #5AAA87 (see "Design direction").
+- **"Done"** is #197354 in light mode and #66BC97 in dark mode, so it passes under every reading overlay (see "Design direction").
 - **Locked screens** use the button colour. **"On another tab"** uses an amber tint.
 - **Time's up, and behind on the lesson clock,** use amber. Ahead and on time stay plain.
 - **The search box** gets the darker thin edge.
@@ -932,15 +938,18 @@ Built in step 6a: `platform/design/`. How to use and change it: `platform/design
 
 - Light: the name is 5.72:1 or better on its tint, and 6.95:1 or better on white.
 - Dark: the name is 6.35:1 or better on its tint, and 8.31:1 or better on the dark card.
-- *Found when it was built (facts, not decisions):* Yellow and Gold look alike, Silver's tint is close to "coming up", and the Red level's name is close to the small red. The name, and the "✗" and words on a mark, tell them apart.
+- *Found when it was built (facts, not decisions):* Yellow and Gold look alike, Silver's tint is close to "coming up", and the Red level's name is close to the small red. The name, and the "✗" and words on a mark, tell them apart, so these pairs are fine (J, 30 Dec 2026). The contrast check still fails on any new close pair.
 
 **Dark mode**
 - Dark mode keeps today's band #0B0D1C as the default.
 - **An alternative dark mode uses band #2A3275** (1.62:1 against the page; white text 11.59:1; the mint button 7.13:1). It is the user's own setting, beside dark mode. Its name is open.
 
-**Fonts**
-- **STIX Two Text stays as the maths font,** alongside Lexend. *Found when it was built (a fact, not a decision):* today's lesson pages draw most maths with KaTeX, in KaTeX's own fonts. STIX Two Text shows on graph axes and some labels.
-- **Nunito and Patrick Hand are retired.** Kalam stays for handwriting in lesson content.
+**Maths and fonts** (corrected 30 Dec 2026)
+- **Maths is drawn by KaTeX,** in KaTeX's own fonts, exactly as the lessons draw it. A question then looks the same in a lesson, in To mark and in Class answers.
+- **KaTeX 0.16.9,** the version the lessons use, is kept in `platform/design/katex/` with its MIT licence. It never loads from anyone else's server.
+- **STIX Two Text is kept as the fallback only,** for when KaTeX can't draw something. STIX Two Math isn't added.
+- **Nunito and Patrick Hand are retired from the platform.** Kalam stays for handwriting in lesson content. The lessons chat checks the diagram labels fit when the lessons move from Nunito to Lexend.
+- *Corrected:* this section first said STIX Two Text was the maths font for every lesson. Lesson maths is drawn by KaTeX; STIX Two Text only shows when KaTeX can't draw something, and on a few graph labels.
 
 **The student menu** shows its words without icons below 1,400 pixels wide, so its nine items fit.
 
