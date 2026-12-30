@@ -3,7 +3,7 @@ name: Deploy lessons to the testing site (ks-learn-dev)
 on:
   push:
     branches: [main]
-    paths: ["dist/**", "platform/hosting/**", "firebase.json", ".github/workflows/deploy-dev.yml"]
+    paths: ["dist/**", "platform/hosting/**", "platform/design/**", "firebase.json", ".github/workflows/deploy-dev.yml"]
   workflow_dispatch:
 
 jobs:
