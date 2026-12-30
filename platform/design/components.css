@@ -257,8 +257,9 @@ textarea.ds-input { min-height: 6rem; resize: vertical; }
 .ds-msg--problem { border: 2px solid var(--ds-problem); background: var(--ds-card); }
 .ds-msg--problem > .ds-icon { color: var(--ds-problem); }
 .ds-toast { position: fixed; bottom: 5.5rem; left: 50%; z-index: 8000; display: flex; gap: var(--ds-space-4); align-items: center; width: max-content; max-width: calc(100vw - 2rem); padding: var(--ds-space-5) var(--ds-space-8); border-radius: var(--ds-radius-panel); background: var(--ds-text); color: var(--ds-card); font-size: var(--ds-size-base); font-weight: var(--ds-weight-medium); box-shadow: var(--ds-shadow-pop); transform: translateX(-50%); }
-.ds-loading { display: flex; gap: var(--ds-space-5); align-items: center; color: var(--ds-muted); }
-.ds-loading::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 3px solid var(--ds-subtle); border-top-color: var(--ds-button); border-radius: 50%; animation: ds-turn .9s linear infinite; }
+/* Something is still loading: Lucide's loader-circle, turning, with "Loading" in a ds-sr for screen readers. It keeps still for anyone who has asked for less movement (below) */
+.ds-loading { display: flex; justify-content: center; }
+.ds-loading > .ds-icon { color: var(--ds-button); animation: ds-turn .9s linear infinite; }
 @keyframes ds-turn { to { transform: rotate(1turn); } }
 
 /* ---------- Marks and clocks ---------- */

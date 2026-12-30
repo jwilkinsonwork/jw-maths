@@ -86,6 +86,12 @@ Dark mode follows the person's own setting, not the device's, and is off when pr
 
 **The staff menu on a full page:** put `ds-shell--page` on the shell, and everything under the name in `ds-side-items`, after the `ds-side-toggle` button. The menu then stays in view as the page scrolls. On a phone it becomes a bar across the top, and the Menu button opens the rest: the page only has to switch the button's `aria-expanded`. (Step 6b. How it looks on a phone is Open.)
 
+**Something still loading** (J, 30 Dec 2026): a small circle that turns. It has no words you can see, so screen readers get "Loading":
+```html
+<div class="ds-loading" role="status">…the loader-circle icon…<span class="ds-sr">Loading</span></div>
+```
+It keeps still for anyone whose device asks for less movement. No progress bars and no "nearly there" messages.
+
 **A unit's colour:** only the student band and its picture use it. Set `--ds-band` on the band. Until J chooses the unit colours it's the menu colour. When they're chosen, add them to `UNIT_BANDS` in `scripts/pairs.js`, light and dark, and the check covers them.
 
 ## Copying it into a lesson page (the lesson build)

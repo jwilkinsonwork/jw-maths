@@ -147,6 +147,12 @@ test("the icons are Lucide's, with its licence, and they're the ones the invento
   for (const n of named) assert.match(read(`icons/${n}.svg`), /@license lucide-static/);
 });
 
+test("something still loading: an icon that turns, keeps still when less movement is asked for, and says Loading to screen readers", () => {
+  assert.match(css(), /\.ds-loading > \.ds-icon\{[^}]*animation:ds-turn /);
+  assert.match(css().split("@media (prefers-reduced-motion: reduce)")[1], /^\{[^}]*\.ds-icon\{[^}]*animation:none !important/);
+  assert.match(read("sample.html"), /<div class="ds-loading" role="status"><svg class="ds-icon"[^>]*>.*?<\/svg><span class="ds-sr">Loading<\/span><\/div>/);
+});
+
 test("no emojis (the inventory lists today's, so it's left out)", () => {
   for (const f of ["tokens.css", "components.css", "design.css", "sample.html", "README.md", "scripts/build.js", "scripts/contrast.js"]) assert.doesNotMatch(read(f).replace(/©/g, ""), /\p{Extended_Pictographic}/u, f);
 });
