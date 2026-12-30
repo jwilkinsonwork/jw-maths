@@ -35,7 +35,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/taught.js`: when a lesson counts as taught; `src/attendance.js`: who was absent, and students who never opened a lesson (step 5, part 2; below).
 - `src/boards.js`: saving, opening and deleting shared boards (step 5, part 4d; below).
 - `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
-- `src/home.js`: what the staff site's Home shows, and what its search looks through; `src/support.js`: "Students to support" (step 6b; below).
+- `src/home.js`: what the staff site's Home shows, and what its search looks through; `src/support.js`: "Students to support"; `src/notes.js`: which replies are new, and opening one (step 6b; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/liveBoards.js`: shared boards on a page, and `public/board.js`: their tools, layers and words (part 4c; below). `public/savedBoards.js`: boards that are kept, and drawing them; `public/showWork.js`: students' work on the board; `public/classAnswers.js`: the We do answers and multiple-choice votes (part 4d; below). `public/leaving.js`: noticing that a student has left.
@@ -741,14 +741,16 @@ Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 202
 - **Show the copyright notice and a link to the terms of use.** J hasn't agreed the wording yet.
 
 ## The staff site's Home (step 6b)
-Two requests, staff only and read only. The page is in `platform/sites/`.
+Three requests, staff only. The page is in `platform/sites/`.
 
 | Request | Gives |
 |---|---|
-| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson, the next lesson, the last work set (its deadline, and how many have finished), and how many students to support. Then the three newest replies to notes in those classes |
-| `/api/home/find` | The students, classes and lessons the search box looks through: a teacher's own classes, or the whole school for leaders and the school admin. Students who have left aren't in it |
+| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson, the next lesson, the last work set (its deadline, and how many have finished), how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
+| `/api/home/find` | The students, classes and lessons the search box looks through: a teacher's own classes, or the whole school for leaders and the school admin. Students who have left aren't in it. Read only |
+| `/api/notes/reply-opened` | Records that this member of staff has opened a reply (`{ reply }`, its id), so it isn't new to them any more. Only for staff who teach the class, and the school admin |
 
-- **"Students to support"** is `compute()`'s rule from `src/analysis.js`, unchanged, without book questions. It's written out in `platform/sites/INVENTORY.md`. `test/home_codegs.test.js` runs today's code and ours on the same made-up work.
+- **"Students to support"** is J's rule of 30 Dec 2026, written out in `platform/sites/INVENTORY.md`. `countsFrom` in `src/support.js` says when a lesson starts to count as missing. `test/support.test.js` tests the rule by itself, and checks the two parts that didn't change against today's `src/analysis.js`. `test/home.test.js` tests it through the server.
+- **A reply is new** until this member of staff has opened it since the student last answered (`note_replies_opened`, migration `0026`).
 - **"Next lesson"** follows `taught`: the newest lesson that counted as taught, then the next published one in the same subject and year.
 - **The testing site has no server yet,** so it shows this server's answers, recorded for made-up teachers. **If you change either request, run `npm run record` in `platform/sites`.** `npm run test:server` there fails until you do.
 

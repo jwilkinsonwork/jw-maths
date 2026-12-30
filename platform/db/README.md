@@ -217,6 +217,9 @@ Migration `0025`. Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "
 - **`start_board_job(school, board)`** lets the once-a-minute job finish one saved board, with nobody signed in. Never from inside a request.
 - Deleting a student deletes their writing on every saved board. Deleting a member of staff leaves theirs, without a name.
 
+## Opened replies (step 6b)
+Migration `0026`: `note_replies_opened`, one row for each reply a member of staff has opened, with when. A reply with no row for someone, or an answer newer than the row, is new to them. It goes when the student, the reply or the member of staff goes.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

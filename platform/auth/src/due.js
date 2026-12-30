@@ -71,7 +71,7 @@ export async function dueDates(db, classes, lessons, opened) {
   }).sort((a, b) => a.at - b.at);
 }
 export const OPENED = "least(opened_at, counted_at)"; // either can be empty (attendance.js)
-const openedBy = async (db, students, lessons) => (await db.query(
+export const openedBy = async (db, students, lessons) => (await db.query(
   `select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and lesson_id = any($2)`, [students, lessons])).rows;
 // one student's. classes: as classesOf gives them
 export async function dueFor(db, classes, lesson) {

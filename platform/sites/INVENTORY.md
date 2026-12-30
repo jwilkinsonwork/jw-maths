@@ -10,8 +10,8 @@ Written before the staff site was built (step 6b, 30 Dec 2026). It lists every f
 - **Kept (Home), Kept (side menu)…:** built in this step, on that screen.
 - **Design: class page** (or student page, lesson page, leader, school admin, company console): kept, but its screen isn't designed yet.
 - **Not drawn: To mark** (or Teach a lesson, Notes to students, Reporting, Student demo view, Help and updates): kept, and on the side menu, but no screen has been drawn. **These six weren't on the "not designed yet" list. They need adding to the canvas.**
-- **Q1, Q2…:** changed. A question for J, below.
-- **R1, R2…:** proposed for retirement, below. Only with J's agreement.
+- **Q1, Q2…:** changed. J's answer is below.
+- **R1, R2…:** retired, 30 Dec 2026. J's answer is below.
 - **Retired:** already agreed. The date says when.
 - **Step 9:** part of the To mark, Relearn and Redo rebuild.
 
@@ -19,33 +19,33 @@ Written before the staff site was built (step 6b, 30 Dec 2026). It lists every f
 
 ---
 
-## Questions for J: changed
-| | Today | What's different | Suggested |
-|---|---|---|---|
-| **Q1. Practice answers to mark** | The main thing in To mark, and on Home | The new To mark lists exit tickets, stuck on practice and redos. Practice answers aren't on it | Decide in step 9. If students still mark their own practice anywhere, those answers need a fourth line |
-| **Q2. Marking on Home itself** | Home lists who's stuck and the next things to mark, by name. A click opens the marking box | The new Home shows counts and "Start marking" | Counts only on Home. "Start marking" opens the oldest one |
-| **Q3. What "Redos" counts** | "Redos not done yet": asked for, and the student hasn't done it | Drawn inside To mark, so it reads as redos waiting for the teacher | On Home: redos handed back and waiting for marking. Not done yet: the lesson status grid (step 9) |
-| **Q4. Overdue lessons, and every lesson set** | A count of overdue lessons, and a table of every set lesson with its due date, finished and overdue | The new card shows only the last work set. Older work that's overdue isn't on Home at all | One extra line on the card, only when older set work is overdue. It opens the class's Set work tab |
-| **Q5. "Handed in" and "Right first time" on the class card** | Both shown for the latest lesson | The card shows how many have *finished* the last work set. Right first time isn't on Home | Leave them off Home. Both stay in Class analysis |
-| **Q6. Class analysis across classes, and "Compare classes"** | One screen for one class or all of them. Home links to it as "Compare classes" | It's now a tab on each class page, and Reporting has the department view | One class: its tab. Anything comparing classes: Reporting. Keep a "Compare classes" link on Home |
-| **Q7. Groups from the last exit ticket, and Whole-class feedback** | Both sit under Teach a lesson | Not on the pathway map | The class page's Class analysis tab, and offered at the end of a live lesson |
-| **Q8. The Lessons screen** (which lessons show, in what order, and to which classes) | Admin only | Not on the pathway map | A school admin screen |
-| **Q9. Health** (problem reports, versions, update check) | Admin | Not on the pathway map | The company console. Schools can't act on it |
-| **Q10. The Refresh button** | In the side menu | Not drawn | No button. Home gets the newest by itself when you come back to it after 2 minutes, as today's counts do. *Built this way* |
-| **Q11. "Students to support"** | The rule is below | See "Three things about this rule" | Use the platform's own record of what's been taught, and leave out excused students |
-| **Q12. When a reply stops being new** | Nothing on Home shows replies, and nothing records that a teacher has read one | The canvas shows "2 new" | A reply is new until the teacher opens it |
-| **Q13. The staff menu on a phone** | A bar across the top that scrolls sideways | Not drawn | A bar at the top with the name and a "Menu" button that opens the same menu. *Built this way* |
-| **Q14. "Next lesson"** | Home shows the latest lesson, not the next | "The one after the last lesson marked as taught" leaves gaps: see "Next lesson" | See there. *Built that way* |
-
-## Questions for J: proposed for retirement
-| | Today | Why |
+## What changed, and J's answers (30 Dec 2026)
+| | Today | J's answer |
 |---|---|---|
-| **R1. The opening screens** | A progress bar that learns your computer's speed, "Ready to succeed?" and "Nearly there…" | The new site opens quickly. It shows "Loading" where something is still on its way |
+| **Q1. Practice answers to mark** | The main thing in To mark, and on Home | **Open: decided in step 9.** The new To mark lists exit tickets, stuck on practice and redos, so practice answers have no line yet |
+| **Q2. Marking on Home itself** | Home lists who's stuck and the next things to mark, by name. A click opens the marking box | Counts on Home, with "Start marking". Marking on Home isn't rebuilt: it happens in To mark (step 9) |
+| **Q3. What "Redos" counts** | "Redos not done yet": asked for, and the student hasn't done it | Redos waiting for the teacher |
+| **Q4. Overdue lessons, and every lesson set** | A count of overdue lessons, and a table of every set lesson with its due date, finished and overdue | One extra line on the class card for older overdue work. *Built:* see "Older overdue work" |
+| **Q5. "Handed in" and "Right first time" on the class card** | Both shown for the latest lesson | Not on the card. Both stay in Class analysis |
+| **Q6. Class analysis across classes, and "Compare classes"** | One screen for one class or all of them. Home links to it as "Compare classes" | In Reporting, with a link on Home. *The link is built* |
+| **Q7. Groups from the last exit ticket, and Whole-class feedback** | Both sit under Teach a lesson | In Class analysis, and at the end of a live lesson |
+| **Q8. The Lessons screen** (which lessons show, in what order, and to which classes) | Admin only | The school admin's. They can grant it to others (for example a head of department) as a permission |
+| **Q9. Health** (problem reports, versions, update check) | Admin | The company console |
+| **Q10. The Refresh button** | In the side menu | No button. Home gets the newest by itself when you come back to it after 2 minutes. *Built* |
+| **Q11. "Students to support"** | Today's rule is below | "Work missing" changes. The rest stays. *Built:* see "Students to support" |
+| **Q12. When a reply stops being new** | Nothing on Home shows replies, and nothing records that a teacher has read one | A reply is new until the teacher opens it, and opening one is recorded. *Built:* see "Replies" |
+| **Q13. The staff menu on a phone** | A bar across the top that scrolls sideways | A bar at the top with a "Menu" button. *Built* |
+| **Q14. "Next lesson"** | Home shows the latest lesson, not the next | As built: see "Next lesson" |
+
+## Retired (J, 30 Dec 2026)
+| | Today | In its place |
+|---|---|---|
+| **R1. The opening screens** | A progress bar that learns your computer's speed, "Ready to succeed?" and "Nearly there…" | A small circle that turns wherever something is still loading, with "Loading" for screen readers. It keeps still for anyone who has asked their device for less movement. *Built* |
 | **R2. Lessons "pasted the old way", and "Other lessons (added by link)"** | Lists under Teach a lesson and Lessons | Every lesson is served from our own site |
 | **R3. The load test in Health** | A pretend class does everything at once | Step 8 load tests the platform itself |
 | **R4. "Build the record from earlier work"** | Admin button on a student's page | The import does it |
 | **R5. The page growing on big screens** | Everything gets bigger on a large monitor | Each person can choose their own text size |
-| **R6. Code nobody can reach** | Marking book questions, settings for book questions, an old student pop-up, a To mark status filter | Never drawn on today's screens. Includes the "Answer matches", "Doesn't match" and "Check by hand" labels on Home, which read an empty list |
+| **R6. Code nobody can reach** | Marking book questions, settings for book questions, an old student pop-up, a To mark status filter, and the "Answer matches", "Doesn't match" and "Check by hand" labels on Home | Nothing: it was never drawn on today's screens |
 
 ## Already decided, so not a question
 - **Retired 21 Dec 2026:** Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions, and Revise ("My mistakes").
@@ -55,28 +55,50 @@ Written before the staff site was built (step 6b, 30 Dec 2026). It lists every f
 
 ---
 
-## "Students to support": today's rule
-From `compute()` in `src/analysis.js`, lines 68 to 74. A student is listed if **any one** of these is true:
+## "Students to support": the rule
+J, 30 Dec 2026 (Q11). The code is `platform/auth/src/support.js`. A student is listed if **any one** of these is true:
 
-| | Exactly | Needs at least | What it says |
+| | Exactly | Needs at least | |
 |---|---|---|---|
-| Work missing | Handed in fewer lessons than the class has been taught | 1 lesson taught | "2 lessons not handed in" |
-| First tries | Right first time under 50% | 5 answers | "low right-first-time" |
-| Exit tickets | Exit ticket A right first time under 50% | 2 exit questions answered | "exit tickets" |
-| Book questions | 2 or more marked "try again" | | "book questions". Retired with book questions, so it's left out |
+| Work missing | They haven't handed in a lesson that counts as missing | 1 lesson | **Changed** |
+| First tries | Right first time under 50% | 5 answers | As today |
+| Exit tickets | Exit ticket A right first time under 50% | 2 exit questions answered | As today |
 
-- **"Taught" here** means at least one student in the class has any work in the lesson, even in progress. It doesn't use due dates, set work or "Excused".
-- **Which lessons:** the ones the filters choose. Opened from a class card, that's the newest unit with any work, and all its lessons.
+**A lesson counts as missing** once both of these are true:
+1. the platform has recorded it as taught (step 5's record: noticed live, "Mark as taught", or handed in by more than half the class);
+2. its deadline has passed. If it has no deadline, once the next lesson has been taught.
+
+A taught lesson that nobody set already has a deadline: 8am the next Monday (step 4). So "no deadline" means a teacher set it with none, or the class's usual deadline is none.
+
+A student who's excused from that lesson is left out for it.
+
+**What J hasn't said, and what was built** (the questions are under Open in `platform/DECISIONS.md`):
+- **"The next lesson"** is the next one the class was taught, whichever it was. It needn't be the next in the unit.
+- **A student with a later deadline of their own** isn't missing it until that passes. Step 4 gives one to a student who first opens a lesson late.
+- **Which lessons:** the furthest unit the class has been taught anything in. If nothing has been taught, the furthest one with any work. Once the class starts a new unit, the count moves on to it, so the old unit's last lesson can drop out before it's due.
+
+**As today:**
 - **Right first time** counts the activities, problem solving, multiple choice, misconception questions and concept checks. Not the Do Now, key words, exit tickets, hinge questions or practice.
 - Percentages are rounded first, so 49.5% counts as 50% and isn't listed.
-- The opposite, "Above expectations" (★), needs 5 answers, 85% right first time, and every exit ticket right.
+- The opposite, "Above expectations" (★), needs 5 answers, 85% right first time, and every exit ticket right. It isn't on Home.
 
-**On the new Home** the number on each card uses this rule unchanged, for the newest unit the class has work in. `platform/auth/test/home_codegs.test.js` runs today's code and ours on the same made-up work and checks they agree.
+**What was wrong with today's "work missing"** (`compute()` in `src/analysis.js`, lines 68 to 74): a lesson counted as taught once any one student had opened it. So one student working ahead listed the whole class, a lesson that had only just started listed everyone, and excused students were still listed. Its book questions part went when book questions were retired (21 Dec 2026).
 
-**Three things about this rule (Q11):**
-1. **One student working ahead lists the whole class.** As soon as one student opens the next lesson, today's rule says it's been taught, so everyone else has "1 lesson not handed in". The platform now records properly when a lesson is taught.
-2. **It lists students as soon as a lesson starts,** before anyone could have handed it in.
-3. **Excused students are still listed** for the lesson they were excused from.
+**Checked by** `platform/auth/test/support.test.js` and `home.test.js`: a student working ahead, a lesson just started, no deadline, an excused student. The two parts that stay are checked against today's code on the same made-up work.
+
+## Older overdue work: how it's counted
+One line on the class card (Q4). It counts lessons that:
+- a teacher set, before the last work set (which has its own place on the card);
+- are past the class's deadline;
+- at least one student hasn't finished. Excused counts as finished, and students at Not set aren't counted.
+
+It opens the class's Set work tab. There's no line when there are none. **One student who never finishes keeps a lesson in the count all year.** Its wording is open.
+
+## Replies: when one is new
+- New until the teacher opens it (Q12). **It's recorded for each member of staff,** so in a class with two teachers it stays new for the one who hasn't opened it.
+- On Home a reply shows its first line. Pressing it opens the whole reply and the note it answers, and records that it was opened.
+- New ones come first, then the newest. Three are shown, and "2 new" counts all of them.
+- If a student changes their answer, it's new again.
 
 ## "Next lesson": how it's worked out
 J's rule: the one after the last lesson marked as taught. What J hasn't said, and what was built:
@@ -95,23 +117,23 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 | The date, and how many classes | Kept (Home): the date. The classes are on the page |
 | "Find a student" | Kept (Home), now for classes and lessons too. Each result opens a "Not built yet" page |
 | "Teach a lesson" button | Kept (side menu, and Teach on each class card) |
-| **Needs you:** To mark, with practice and Fix my mistakes counts | Step 9. Q1 |
+| **Needs you:** To mark, with practice and Fix my mistakes counts | Step 9. Practice: Q1 |
 | **Needs you:** Stuck on practice, "3 wrong in a row: they've been told you know" | Step 9 |
-| **Needs you:** Redos not done yet, and how many students | Step 9. Q3 |
-| **Needs you:** Overdue lessons, and across how many classes | Q4 |
-| **Stuck on practice:** first 4 students, their class, lesson, question, how many wrong, when, "Open their work", "See all" | Q2 |
-| **Next to mark:** the oldest first, each opening its marking box | Q2 |
+| **Needs you:** Redos not done yet, and how many students | Changed: redos waiting for the teacher (Q3). Step 9 |
+| **Needs you:** Overdue lessons, and across how many classes | Kept (Home), on each class card (Q4) |
+| **Stuck on practice:** first 4 students, their class, lesson, question, how many wrong, when, "Open their work", "See all" | Not drawn: To mark. Step 9 (Q2) |
+| **Next to mark:** the oldest first, each opening its marking box | Not drawn: To mark. Step 9 (Q2) |
 | Marking on Home: the model answer, their final answer, "Answer matches / Doesn't match / Check by hand" | Retired with book questions. Not reachable today either (R6) |
 | Marking on Home: a fix (their answer, right answer, pens, comment, "Right", "Not yet: send it back", "Send them back into the lesson instead") | Not drawn: To mark. Step 9. Fix my mistakes itself is retired |
 | **My classes** (teachers), **Classes** (leaders and admin: every class) | Kept (Home) for your own classes. Every class: Design: leader |
 | Class card: name, number of students | Kept (Home) |
 | Class card: Latest lesson | Changed by the design to Next lesson (Q14). The last taught lesson is shown under it |
-| Class card: Handed in, with a bar | Q5. The bar now shows who has finished the last work set |
-| Class card: Right first time, with a bar | Q5 |
+| Class card: Handed in, with a bar | Class analysis tab (Q5). The bar now shows who has finished the last work set |
+| Class card: Right first time, with a bar | Class analysis tab (Q5) |
 | Class card: "Open books" | Kept as "Open class". Design: class page |
 | Class card: "Class analysis" | Kept (Home), beside "Students to support". Design: class page |
-| "Compare classes" | Q6 |
-| **Lessons to complete:** class, lesson, due, finished, overdue | Kept (Home) for the last work set. The rest: Q4 |
+| "Compare classes" | Kept (Home) as a link, when you teach more than one class. Not drawn: Reporting (Q6) |
+| **Lessons to complete:** class, lesson, due, finished, overdue | Kept (Home) for the last work set, and a count of older overdue ones (Q4). The rest: Design: class page, Set work tab |
 | "Set work" / "See all" | Kept (Home), on each class card. Design: class page |
 | "No classes yet. Add class lists in Books." | Kept (Home), reworded: who adds them has changed |
 | "Couldn't load… Try Refresh." | Kept (Home), with a "Try again" button |
@@ -124,17 +146,17 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 | School name under the logo | All | Kept (side menu) |
 | Your name and role, sign out | All | Kept (profile menu) |
 | Dark mode | All | Kept (profile menu) |
-| Refresh | All | Q10 |
+| Refresh | All | No button (Q10) |
 | Comes back to the same tab after a refresh | All | Kept: every screen has its own address |
 | Stays signed in across pages | All | Kept: step 3's rules |
 | "You're inside [school] as the company", every change logged | Company | Design: company console (step 7) |
 | Copyright line | All | The wording isn't agreed yet (steps 6 and 7) |
-| Version line | All | Q9 |
-| Phone: a bar that scrolls sideways | All | Q13 |
+| Version line | All | Design: company console (Q9) |
+| Phone: a bar that scrolls sideways | All | Changed: a "Menu" button (Q13) |
 | Counts refresh when you come back after 2 minutes | T | Kept (Home). Q10 |
-| Problems and slow requests report themselves | All | Q9. Not built in this step: nothing reads them yet |
+| Problems and slow requests report themselves | All | Design: company console (Q9). Not built in this step: nothing reads them yet |
 | Lessons opened from here know who you are | All | Design: lesson page |
-| Opening progress bar and messages | All | R1 |
+| Opening progress bar and messages | All | Retired (R1). The loading circle is built |
 
 ## Signing in
 | Feature | Goes to |
@@ -150,19 +172,19 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 |---|---|
 | Every published lesson by unit, in the school's order, including hidden ones. "Open to teach" | Not drawn: Teach a lesson |
 | "Back to the staff area", "Reload lesson", "The lesson is busy. Trying again" | Design: lesson page |
-| Groups from the last exit ticket: Ready to move on, Needs a check, Needs reteaching, with a reason for each student | Q7 |
-| How they're made: right first time and not guessing; right after a retry, guessed, or one left out; still not right | Q7 |
-| Students with no exit ticket, right first time for each L.O., copy the lists, print | Q7 |
-| **Whole-class feedback:** what went well, praise (and a private line for those students), up to 3 common mistakes with the fix, a task for each group, a literacy reminder, live preview | Q7 |
-| Whole-class feedback: show on the board, print, a personal copy to each student, "press again" to confirm, a warning if it's been sent, a draft kept | Q7 |
-| Lessons pasted the old way | R2 |
+| Groups from the last exit ticket: Ready to move on, Needs a check, Needs reteaching, with a reason for each student | Design: class page, Class analysis tab, and the end of a live lesson (Q7) |
+| How they're made: right first time and not guessing; right after a retry, guessed, or one left out; still not right | Design: class page, Class analysis tab, and the end of a live lesson (Q7) |
+| Students with no exit ticket, right first time for each L.O., copy the lists, print | Design: class page, Class analysis tab, and the end of a live lesson (Q7) |
+| **Whole-class feedback:** what went well, praise (and a private line for those students), up to 3 common mistakes with the fix, a task for each group, a literacy reminder, live preview | Design: class page, Class analysis tab, and the end of a live lesson (Q7) |
+| Whole-class feedback: show on the board, print, a personal copy to each student, "press again" to confirm, a warning if it's been sent, a draft kept | Design: class page, Class analysis tab, and the end of a live lesson (Q7) |
+| Lessons pasted the old way | Retired (R2) |
 
 ## To mark (T)
 | Feature | Goes to |
 |---|---|
 | Choose a class or all classes | Not drawn: To mark. Step 9 |
 | Stuck on practice: who, which question, how many wrong in a row, "Seen: I'll help them" | Not drawn: To mark. Step 9 |
-| Practice answers, oldest first, until "Finished marking" is pressed in the book | Q1. Step 9 |
+| Practice answers, oldest first, until "Finished marking" is pressed in the book | Open: Q1, in step 9 |
 | Redone answers, replies, "Still stuck" after a relearn | Not drawn: To mark. Step 9 |
 | Marking box: pens on their working, a comment, right, not yet, and back into the lesson after 2 wrong | Not drawn: To mark. Step 9 |
 | Reply box: their words, "A word back", "Seen" | Not drawn: To mark. Step 9 |
@@ -174,7 +196,7 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 | A note to a student, some students or the class. It's at the top of their home page | Not drawn: Notes to students |
 | Attach it to a lesson. "They need to answer it" | Not drawn: Notes to students |
 | Sent notes, newest first; the same note to several students shows once | Not drawn: Notes to students |
-| Seen and answered counts, each reply with its time | Not drawn: Notes to students. The three newest replies are on Home (Q12) |
+| Seen and answered counts, each reply with its time | Not drawn: Notes to students. New replies are on Home, and open there (Q12) |
 | Delete a note, asking first | Not drawn: Notes to students |
 
 ## Books and Bookshelf (All)
@@ -201,25 +223,25 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 | What Rest breaks does in a unit test | Design: class page, Students tab. Staff are never told a test is paused |
 
 ## Class analysis (All)
-Every part goes to the class page's Class analysis tab, unless it says otherwise. **Design: class page** and **Not drawn: Reporting**. How the two split is Q6.
+Every part goes to the class page's Class analysis tab, unless it says otherwise. **Design: class page** and **Not drawn: Reporting**. One class is its tab; anything comparing classes is Reporting (Q6).
 
 | Feature | Goes to |
 |---|---|
 | Filters: unit, class, lesson, group and "Not [group]", remembered while you're signed in | Class analysis tab |
 | Students as a CSV, print a report | Class analysis tab. Reporting has the Excel export |
 | Tiles: lessons handed in, right first time, exit tickets right (and second chance), pieces of feedback, students to support | Class analysis tab |
-| **Students to support** | Kept (Home) as a count. The list: Class analysis tab. Q11 |
+| **Students to support** | Kept (Home) as a count, with the new rule (Q11). The list: Class analysis tab |
 | Above expectations | Class analysis tab |
 | Strengths and areas to improve, in a sentence; most common misconception; confident but wrong | Class analysis tab |
 | Objectives across the class: every student against every objective, sorted by need, top 3 needing work | Class analysis tab. The colours are open ("The results colours") |
-| Objectives by class, as a coloured table | Q6: Reporting |
+| Objectives by class, as a coloured table | Reporting (Q6) |
 | Exit tickets and confidence | Class analysis tab |
 | Remembering over time: the Do Now by how long ago it was taught | Class analysis tab |
 | Practice: green, yellow and red; how much was tried; who reached red | Class analysis tab |
 | Independence and effort: answers revealed, help asked for, time, written working, extra practice | Class analysis tab |
 | Misconceptions from multiple choice and hinge questions | Class analysis tab |
-| Through the unit: a line for each class | Q6 |
-| **Classes compared** | Q6: Reporting |
+| Through the unit: a line for each class | Reporting (Q6) |
+| **Classes compared** | Reporting (Q6) |
 | Groups against the rest, and the gap | Class analysis tab, and Reporting across classes |
 | Feedback and marking: how much has been written, notes and answers | Class analysis tab |
 | In school against out of hours, and who stands out | Class analysis tab |
@@ -235,7 +257,7 @@ Every part goes to the class page's Class analysis tab, unless it says otherwise
 | Strengths and weaknesses: every objective, where it came from, its history | Design: student page |
 | "They're secure on this", "This needs work", "Take back my judgement" (T) | Design: student page |
 | Mind the Gap: their target level, their list, weak and strong question types | Design: student page |
-| "Build the record from earlier work" (Admin) | R4 |
+| "Build the record from earlier work" (Admin) | Retired (R4) |
 
 ## Unit tests, Mind the Gap, Sign-ins, Leaving lessons (All)
 | Feature | Goes to |
@@ -269,15 +291,15 @@ Where each goes was agreed on 29–30 Dec 2026 ("Outstanding work (retired)" in 
 ## Set-up and Company (Admin, company)
 | Feature | Goes to |
 |---|---|
-| **Lessons:** show or hide each lesson or unit, for which classes, drag to reorder, new lessons start hidden | Q8 |
-| Other lessons, added by link | R2 |
+| **Lessons:** show or hide each lesson or unit, for which classes, drag to reorder, new lessons start hidden | Design: school admin, with a permission to grant it (Q8) |
+| Other lessons, added by link | Retired (R2) |
 | **Staff accounts:** add, remove, teacher, leader or school admin, whose classes are whose | Design: school admin. Names and school emails, no keys |
 | **Permissions:** by role and by person, "a person's setting wins", locked by the company | Design: school admin |
 | **Settings:** parent access, how practice is marked, percentages, leaving lessons, school hours | Design: school admin |
 | Settings: emails to students (send from, sender name, replies, test) | Already decided: SucceedEd's own email |
 | **School:** download everything as a zip, and what the company has changed | Design: school admin |
-| **Health:** page versions, check for updates, problems grouped, clear them | Q9 |
-| Health: load test | R3 |
+| **Health:** page versions, check for updates, problems grouped, clear them | Design: company console (Q9) |
+| Health: load test | Retired (R3) |
 | **Company, Schools:** list, add, rename, go inside, end or renew, defaults and locks | Design: company console (step 7) |
 
 ## Reached from the staff area, in `src/books.js`
@@ -312,6 +334,8 @@ Not a full inventory: see the top.
 **Smaller things**
 
 14. Set work: what opens when the button is pressed.
-15. The staff menu on a phone (Q13).
+15. The staff menu on a phone. A "Menu" button is agreed and built; the canvas doesn't show it.
 16. The staff sign-in page (the front door is step 7).
 17. Search results, and the profile menu.
+18. The older overdue line on the class card, and an opened reply on Home.
+19. The end of a live lesson, with the exit ticket groups and Whole-class feedback (Q7).

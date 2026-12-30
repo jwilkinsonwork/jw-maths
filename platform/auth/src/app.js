@@ -22,6 +22,7 @@ import * as marking from "./marking.js";
 import * as boards from "./boards.js";
 import * as leaving from "./leaving.js";
 import * as home from "./home.js";
+import * as notes from "./notes.js";
 
 export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
   const school = { db, auth, files, live, now };
@@ -99,6 +100,7 @@ export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
     "/board/always": schoolRequest(school, boards.always, { post: true }),
     "/home/teacher": schoolRequest(school, home.teacher),
     "/home/find": schoolRequest(school, home.find),
+    "/notes/reply-opened": schoolRequest(school, notes.openReply, { post: true }),
     "/live/settings": schoolRequest(school, settings.liveView),
     "/live/settings/change": schoolRequest(school, settings.liveChange, { post: true }),
   };

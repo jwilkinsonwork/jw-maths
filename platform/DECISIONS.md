@@ -775,6 +775,8 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 **Step 7: the company console**
 - **A school can export everything held about one student,** on request, as well as delete it. Families can ask for either under data protection law.
 
+- **Health** (problem reports, versions, update check) goes here (J, 30 Dec 2026).
+
 **Step 7: the front door** (J, 30 Dec 2026)
 - The "Parent" button, and keeping several parent sign-ins on one device with "Choose your child".
 
@@ -783,6 +785,11 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - **The site shows a copyright notice and terms of use.** Their wording isn't agreed yet.
 - **The lesson pages need the same for the new platform.** Today's aren't minified. It's on the lessons chat's list in `platform/auth/README.md`.
 - *What minifying does (a fact, not a decision):* it makes copying harder, but anyone can still tidy the code up and work through it. So answers, keys and rules that matter stay on the server, as now. The readable originals are also in this public repo until it goes private.
+
+**Step 9: the To mark, Relearn and Redo rebuild** (J, 30 Dec 2026)
+- Marking happens in To mark. Home only shows how many of each, with "Start marking".
+- "Redos" on Home counts redos waiting for the teacher.
+- Whether practice answers need their own line is decided here (see Open).
 
 **The switch-over (step 10)**
 - **Once lessons are served from Firebase Hosting on J's domain, both public copies of today's site go off when the 2-week read-only fallback ends** (J, 28 Dec 2026):
@@ -826,12 +833,14 @@ Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
 
   The school admin, or staff with a cover permission, assigns cover.
 - Three ways of using SucceedEd, set per class. "Homework only" hides Live. "Shared devices" adds quick sign-in and signs the student out when the lesson ends.
-- Reporting: department view, Excel export, trends over time, and incomplete work for the whole year.
+- Reporting: department view, Excel export, trends over time, and incomplete work for the whole year. Compare classes goes here, with a link on Home (J, 30 Dec 2026).
+- Exit ticket groups and Whole-class feedback: in Class analysis, and at the end of a live lesson (J, 30 Dec 2026).
 - Tools: student demo view, search everywhere, help and updates.
 - Planner / schemes of learning: after launch. Mark as taught and lesson order are recorded from now, so it can be added without a rebuild.
 - Leader Home shows their department, with a switch to every class their permissions allow. Lessons live now (the learning walk) sit above it.
 - School admin:
   - a set-up checklist for a new school (classes, staff, codes, settings);
+  - the Lessons screen (show, hide, order), which they can grant to others, for example a head of department, as a permission (J, 30 Dec 2026);
   - holidays move to the school admin's Settings (today they sit inside Outstanding work);
   - the school admin exports or deletes one student's data on request, the company sees the log, and deletion asks twice and can't be undone.
 
@@ -969,11 +978,31 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **Nothing loads from outside our own site.** Each page tells the browser to refuse it, and a test fails if a page asks. The one exception is the real sign-in, which has to talk to Google.
 - **Maths** sits behind one function that uses the lessons' own code, read when the site is built. `src/shared/totex.js` doesn't exist yet, so maths shows in the plain maths font for now, and one test fails and says so.
 - **The staff side menu** in J's order, with Classes opened out as drawn, and the profile menu at the bottom (dark mode, text size, sign out). The other dark mode is built but not offered.
-- **Teacher Home,** as designed. Its figures come from two new read-only server requests, `/api/home/teacher` and `/api/home/find` (`platform/auth/src/home.js`). Step 4 had no request for a class's last taught lesson, last set work or names to search.
-- **"Students to support" is today's rule,** checked against `src/analysis.js` on the same made-up work.
+- **Teacher Home,** as designed. Its figures come from two new read-only server requests, `/api/home/teacher` and `/api/home/find` (`platform/auth/src/home.js`). A third, `/api/notes/reply-opened`, records that a reply was opened. Step 4 had no request for a class's last taught lesson, last set work or names to search.
 - **"Not built yet" pages** for everything whose screen isn't designed. They're for the testing site only.
 - **The testing site shows the staff site at `/staff/`, with three made-up teachers and no real sign-in.** ks-learn-dev only serves pages: it has no server code or database, which step 3's sign-in needs. The pages show what the real server answered for those teachers, recorded. The real sign-in is built, and tested on the emulators.
 - **A lesson published without an ID now fails the database tests** (`npm run lesson-ids` in `platform/db`). Year 8 Unit 3 and its lessons already had their IDs (27 Dec 2026).
+
+**J's answers** (J, 30 Dec 2026). The question numbers are the inventory's.
+- **Marking (Q2, Q3):** Home shows counts with "Start marking". Marking on Home itself isn't rebuilt: it happens in To mark (step 9). "Redos" means redos waiting for the teacher.
+- **The class card (Q4, Q5):** older overdue work is one extra line. "Handed in" and "Right first time" aren't on the card; they stay in Class analysis.
+- **Compare classes (Q6)** goes in Reporting, with a link on Home.
+- **Exit ticket groups and Whole-class feedback (Q7)** go in Class analysis and at the end of a live lesson.
+- **The Lessons screen (Q8)** (show, hide, order) belongs to the school admin, who can grant it to others, for example a head of department, as a permission.
+- **Health (Q9)** goes to the company console.
+- **No Refresh button (Q10).** Home refreshes itself.
+- **"Students to support" (Q11): "work missing" changes.** A lesson counts as missing only once the platform records it as taught (step 5's record) **and** its deadline has passed. If it has no deadline, once the next lesson has been taught. Excused students are left out for that lesson. The other two parts stay as today: right first time under 50% with at least 5 answers, and Exit ticket A right first time under 50% with at least 2 answered. The book questions part is retired.
+- **A reply is new until the teacher opens it (Q12),** and opening one is recorded.
+- **On a phone (Q13)** the staff menu is a top bar with a "Menu" button.
+- **"Next lesson" (Q14):** after a unit's last lesson, the next unit's first published lesson.
+- **Loading (R1):** a small spinning circle wherever something is still loading, with "Loading" for screen readers, and a still icon when the user has asked for reduced motion. It's a part of the design system. The progress bar that learns the computer's speed, and the "Ready to succeed?" and "Nearly there…" screens, are retired.
+- **Also retired (R2–R6):** lessons "pasted the old way" or added by link; the load test in Health; "Build the record from earlier work"; the page growing on big screens; and code nobody can reach, including "Answer matches", "Doesn't match" and "Check by hand" on Home.
+
+**How they were built** (facts, not new decisions; what J hasn't agreed is under Open)
+- **The rule** is `platform/auth/src/support.js`, in words in the inventory. Its tests cover a student working ahead, a lesson just started, no deadline and an excused student.
+- **The overdue line** counts lessons a teacher set before the last work set, past the class's deadline, that at least one student hasn't finished. Excused counts as finished.
+- **Opened replies** are kept for each member of staff (migration `0026`). On Home a reply opens in place, with the note it answers. New ones come first, and "2 new" counts them all.
+- **The spinner** is Lucide's `loader-circle`. Lucide's plain `loader` is a ring of spokes, not a circle.
 
 **Placeholders, and what fills them**
 
@@ -1059,32 +1088,22 @@ Open questions for J:
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
-- **Step 6b: what changes from today's staff area** (30 Dec 2026). Suggestions and detail: `platform/sites/INVENTORY.md`, "Questions for J: changed".
-  - Q1. Practice answers to mark: does To mark need a fourth line for them?
-  - Q2. Marking on Home itself, or counts only with "Start marking"?
-  - Q3. "Redos" on Home: waiting for the teacher to mark, or not done yet by the student (as today)?
-  - Q4. Older set work that's overdue: one extra line on the class card?
-  - Q5. "Handed in" and "Right first time" on the class card: leave them off Home?
-  - Q6. "Compare classes" and Class analysis across classes: in Reporting?
-  - Q7. Groups from the last exit ticket, and Whole-class feedback: where do they go?
-  - Q8. The Lessons screen (which lessons show, their order and for which classes): a school admin screen?
-  - Q9. Health (problem reports, versions): the company console?
-  - Q10. No Refresh button, because Home refreshes itself. *Built this way.*
-  - Q11. "Students to support": keep today's rule exactly, or fix the three things found in it? *Today's rule is built.*
-  - Q12. When does a reply from a student stop being new? Nothing records it yet, so Home shows the three newest with no count.
-  - Q13. The staff menu on a phone: a bar with a "Menu" button. *Built this way.*
-  - Q14. "Next lesson": the rules for what J hasn't said. *Built as the inventory's "Next lesson" says.*
-- **Step 6b: proposed for retirement** (30 Dec 2026), only with J's agreement. Detail: the inventory, "Questions for J: proposed for retirement".
-  - R1. The opening progress bar and messages.
-  - R2. Lessons "pasted the old way", and "Other lessons (added by link)".
-  - R3. The load test in Health.
-  - R4. "Build the record from earlier work".
-  - R5. The page growing on big screens.
-  - R6. Code nobody can reach today, including "Answer matches", "Doesn't match" and "Check by hand" on Home.
+- **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
+- **"Students to support": what J's rule doesn't say** (30 Dec 2026)
+  - *Built, to confirm:* "the next lesson" is the next one the class was taught, whichever it was; a student with a later deadline of their own isn't missing it until that passes; and the unit is the furthest one the class has been taught anything in.
+  - **The last lesson of each unit is easy to miss.** The count covers one unit, as today. Once the class starts the next unit it moves on, often before the old unit's last lesson is due. *Recommended:* stay on the old unit until the new one's first lesson is due.
+  - A lesson marked as taught but done on paper would list the whole class once its deadline passes. Should "Mark as taught" ask whether there's work to hand in?
+  - A taught lesson with "Don't count it" on it has no deadline, so it still counts as missing once the next lesson is taught. Leave it out? *Recommended:* yes.
+  - A student who joins a class is listed for lessons taught before they came, until they're excused. Leave those out? *Recommended:* yes.
+- **The overdue line on the class card** (30 Dec 2026): one student who never finishes keeps a lesson in the count all year. *Recommended:* leave it for now, and look again with the lesson status grid (step 9).
+- **Replies at the switch-over** (30 Dec 2026): the import can't tell which have been read, so every old reply would show as new. *Recommended:* count imported ones as opened.
+- **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):
   - due dates: "Due today", "Due tomorrow", "Due Friday", "Due 19 January", "Was due Monday", "No deadline";
   - empty cards: "Nothing taught yet", "No lesson after this one yet", "Nothing set yet", "No work yet", "No classes yet", "No replies yet";
+  - the extra line on the class card: "1 older lesson overdue", "2 older lessons overdue";
+  - on a reply: "New", and "The note:" before the note it answers;
   - "My settings" for the profile menu, and "Skip the menu" (for keyboard users);
   - the messages when a sign-in is refused (`platform/sites/src/staff/refused.js`) and "You've been signed out. Sign in to carry on."
 - **Dark mode and text size are kept in the browser,** as today, so they don't follow a teacher to another computer (30 Dec 2026). Keep them with the account instead?
