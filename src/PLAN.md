@@ -243,7 +243,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 139 | y7-u17-l7 | Percentages greater than 100% | ☐ |
 | 140 | y7-u17-l8 | Percentage increase and decrease | ☐ |
 
-## Year 8 (127 of 128 built)
+## Year 8 (128 of 128 built)
 
 ### Year 8 Unit 1: Sequences
 
@@ -299,7 +299,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 33 | u4-l9 | Parallel and perpendicular line graphs | ✅ |
 | 34 | u4-l10 | Equation of a line (2) | ✅ |
 | 35 | u4-l11 | Equation of a line (3) | ✅ |
-| 36 | u4-l12 | Shared coordinates | ◐ |
+| 36 | u4-l12 | Shared coordinates | ✅ |
 
 ### Year 8 Unit 5: Accuracy and estimation
 
