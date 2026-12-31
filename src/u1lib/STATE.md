@@ -280,3 +280,8 @@ Ask J first: sections have 3 questions, so 70% first time means 3/3.
 - `toTex` (with FR, SUP, SUB and the tight thousands comma) moved from lesson.html to `src/shared/totex.js` (ES module). build.py inlines it at `/*TOTEX*/`, dropping "export". The student and staff sites import the same file.
 - Google Fonts removed. Nunito (latin, latin-ext, cyrillic), STIX Two Text (latin, greek, upright and italic) and Lexend 500–700 are built into each page from `src/fonts_src/` (licences in `fonts_src/licences/`); build.py now takes every font from there, not /tmp, and fails if a page still names fonts.googleapis or fonts.gstatic. My book's "Save as PDF" copies the page's own @font-face rules instead of linking Google. Pages grew by about 0.4 MB.
 - Checked: all 109 lessons run every string through tex() with no KaTeX errors and no page errors; U3-L1 tests pass; a loaded lesson contacts only Firebase sign-in and Apps Script.
+
+## 31 Dec 2026: engine release, all 119 lessons
+- Coordinate answer boxes show the question's own hint when it sets one (`p.ph`), so a single-point answer says "(x, y)"; open answers keep "e.g. (1, 4), (2, 5)".
+- With answers shown, an activity column's diagram shrinks to fit (min 80px) and the column scrolls if it still runs over, so nothing is cut off. Found on U3-L7 green (diagram clipped, no scroll); checked on U3-L5, U3-L7, U4-L1, U4-L2.
+- Every lesson page re-released to Drive and dist/ (old copies trashed; home, recap and unit tests unchanged).
