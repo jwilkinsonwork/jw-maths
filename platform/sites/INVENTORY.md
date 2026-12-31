@@ -79,7 +79,8 @@ A student who's excused from that lesson is left out for it.
 
 **Which lessons:** one unit's. The count stays on the old unit until the new unit's first lesson is due (J, 31 Dec 2026). In full:
 - It's the furthest unit with a taught lesson that's due: its deadline has passed or, if it has none, the next lesson has been taught.
-- A lesson done on paper or marked "Don't count it" has no deadline, so it moves the count on once the next lesson has been taught (J, 31 Dec 2026, second round). It's still never missing.
+- A lesson done on paper has no deadline, so it moves the count on once the next lesson has been taught (J, 31 Dec 2026, second round). It's still never missing.
+- A lesson marked "Don't count it" never moves the count on (J, 31 Dec 2026, third round), and isn't "the next lesson" here. So one opened by mistake doesn't hide the students on the card. Its unit shows only if the class has nothing else.
 - If nothing is due yet, it's the furthest unit the class has been taught anything in. If nothing has been taught, the furthest one with any work.
 
 **Accepted as built** (J, 31 Dec 2026):
@@ -93,7 +94,7 @@ A student who's excused from that lesson is left out for it.
 
 **What was wrong with today's "work missing"** (`compute()` in `src/analysis.js`, lines 68 to 74): a lesson counted as taught once any one student had opened it. So one student working ahead listed the whole class, a lesson that had only just started listed everyone, and excused students were still listed. Its book questions part went when book questions were retired (21 Dec 2026).
 
-**Checked by** `platform/auth/test/support.test.js` and `home.test.js`: a student working ahead, a lesson just started, no deadline, an excused student, a new unit, a unit taught entirely on paper, "Don't count it", a late joiner and a paper lesson. The two parts that stay are checked against today's code on the same made-up work.
+**Checked by** `platform/auth/test/support.test.js` and `home.test.js`: a student working ahead, a lesson just started, no deadline, an excused student, a new unit, a unit taught entirely on paper, "Don't count it", a later unit's lesson opened by mistake and dismissed, a late joiner and a paper lesson. The two parts that stay are checked against today's code on the same made-up work.
 
 ## Older overdue work: how it's counted
 One line on the class card (Q4). It counts lessons that:

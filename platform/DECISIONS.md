@@ -1036,7 +1036,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
   - *M1.* A deadline goes while the lesson is on paper, and comes back with "Hand in online". If it passed in between, it's 8am the next Monday after the change, by the same rule as the automatic due date ("How part 4 works", point 4), so it skips holidays. A new deadline can't be set while the lesson is on paper.
   - *M2.* If it was noticed live too, or most of the class hands it in online, the teacher's choice wins: it stays on paper.
   - *M3.* A student who does it online anyway can hand it in. It shows as complete once it is, and as "on paper" until then. An excused student stays "excused".
-- **"Students to support" and a new unit: changed.** A lesson done on paper or marked "Don't count it" moves the card on to its unit once the next lesson after it has been taught: the same rule as a lesson with no deadline. It still adds nothing to work missing. Otherwise as built: the first of the new unit's lessons to be due moves it on, whichever it is. *Reason:* as built before, a unit taught entirely on paper would leave the card on the old unit for weeks.
+- **"Students to support" and a new unit: changed.** A lesson done on paper or marked "Don't count it" moves the card on to its unit once the next lesson after it has been taught: the same rule as a lesson with no deadline. It still adds nothing to work missing. Otherwise as built: the first of the new unit's lessons to be due moves it on, whichever it is. *Reason:* as built before, a unit taught entirely on paper would leave the card on the old unit for weeks. **Changed again in the third round, below: only a lesson done on paper does this.**
 - **"Mark as taught" wording: agreed.** Under "Hand in online": "Students hand it in online by the deadline." Under "Done on paper": "No online deadline. Nobody is listed as missing it." Once pressed: "Taught", then "Online, due Monday" or "On paper"; "Change" and "Undo"; "That didn't save. Try again." The day follows the due-date words, which are still under Open.
 - **Year 7 and Year 9 units follow the Year 8 pattern for their IDs:** `MA-Y7-U2`, `MA-Y9-U1` and so on, with lessons `MA-Y7-U2-L1`. Today's pages for them are `y7-u2-l1`. Each unit's lines are added to `units.json` and `lesson_ids.json` before its first lesson is loaded. A page may be published before its line exists: the lesson-ID check names it, as it does for Year 8.
 
@@ -1046,6 +1046,13 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **Units have no name in `units.json`.** Each takes its name from its own lessons when they're loaded: "Year 7 · Place value". The Mind the Gap page named there is what a unit's page would be called. Only Year 8 Unit 5 has one, and naming one that isn't published does nothing.
 - **Checked for anything that assumes Year 8, or a page name starting with "u":** the testing site, the loaders (lessons, Mind the Gap, unit tests, Do Now), the import, `platform/auth` and its measuring tools, Home's lessons and search, and the staff site. None does. Three tests did (two for the database, one for the server), and are fixed. The staff site has no lesson picker yet, only search. The one measuring tool that opens a lesson page always opens Year 8 Unit 5 Lesson 1, as its example.
 - **Year 7 Do Now questions tagged "KS2 Year 6 …"** come from no lesson, so they have no topic. A test keeps it that way.
+
+**J's decisions of 31 Dec 2026, third round**
+- **"Students to support" and a new unit: only a lesson done on paper moves the card on** to its unit, once the next lesson after it has been taught. A lesson marked "Don't count it" never moves the card on. *Reason:* a later unit's lesson opened by mistake and dismissed mustn't move the card and hide students. (In the made-up school, 8A is on Unit 5 and opens a Unit 9 lesson by mistake. The card went to "Unit 9, 0" and hid its 4 students.) Everything else is as agreed in the second round: the first of the new unit's lessons to be due moves the card on, and paper lessons add nothing to work missing.
+- **"Online, no deadline" is agreed,** for an online lesson with no deadline once "Mark as taught" is pressed.
+
+**How it was built** (facts, not new decisions)
+- **A dismissed lesson is ignored wherever the card's unit is chosen.** It isn't "the next lesson" that moves the card on to a unit started on paper, and it's passed over when nothing is due yet. Only a class with nothing else at all shows its unit.
 
 **Placeholders, and what fills them**
 
@@ -1132,14 +1139,15 @@ Open questions for J:
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **"Don't count it" on a lesson opened by mistake** (31 Dec 2026). By J's new rule it moves "Students to support" on to its unit once the next lesson has been taught. Say 8A opens a Unit 9 lesson by mistake while on Unit 5, and the teacher marks it "Don't count it". After the next Unit 5 lesson the card reads "Unit 9, 0", and stays there until the class passes Unit 9, so students who need support aren't shown. *Recommended:* only a lesson done on paper moves the card on. That still covers J's reason for the change, a unit taught entirely on paper.
+- **"Don't count it" elsewhere on the class card** (31 Dec 2026). Two smaller places still go by a dismissed lesson, as before. *Recommended:* leave it out of both.
+  - *"Next lesson".* If the last lesson taught is dismissed, the card offers the one after it (Unit 9, Lesson 2) until the class is taught something else.
+  - *Work missing, for a lesson with no deadline.* It counts as missing once "the next lesson" has been taught, and a dismissed one is enough. So students can be listed a lesson early.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):
   - due dates: "Due today", "Due tomorrow", "Due Friday", "Due 19 January", "Was due Monday", "No deadline";
   - empty cards: "Nothing taught yet", "No lesson after this one yet", "Nothing set yet", "No work yet", "No classes yet", "No replies yet";
   - on a reply: "New", and "The note:" before the note it answers;
-  - "Mark as taught" (31 Dec 2026): "Online, no deadline", for an online lesson with no deadline. The rest is agreed. In "Online, due Monday" the day follows the due-date words above;
   - "My settings" for the profile menu, and "Skip the menu" (for keyboard users);
   - the messages when a sign-in is refused (`platform/sites/src/staff/refused.js`) and "You've been signed out. Sign in to carry on."
 - **Dark mode and text size are kept in the browser,** as today, so they don't follow a teacher to another computer (30 Dec 2026). Keep them with the account instead?

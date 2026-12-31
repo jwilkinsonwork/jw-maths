@@ -192,7 +192,7 @@ test("the count stays on the old unit until the new unit's first lesson is due",
   await sql("delete from set_lessons where class_id = $1 and lesson_id = 'MA-Y8-U6-L1'", [made.classes["8A"]]); await untaught("MA-Y8-U6-L1", "MA-Y8-U6-L2"); await setDue(day(7));
 });
 
-// J, 31 Dec 2026, second round: a lesson on paper or marked "Don't count it" moves the count on as one with no deadline does
+// J, 31 Dec 2026, second round: a lesson on paper moves the count on as one with no deadline does
 const dontCount = (...lessons) => sql("insert into not_counted (school_id, class_id, lesson_id) select 'testa', $1, unnest($2::text[])", [made.classes["8A"], lessons]);
 
 test("a unit taught entirely on paper: the count moves on to it with its second lesson, and nobody is missing any of it", async () => {
@@ -205,12 +205,30 @@ test("a unit taught entirely on paper: the count moves on to it with its second 
   await untaught(...unit); await setDue(day(7));
 });
 
-test("a unit whose lessons are all marked \"Don't count it\" does the same", async () => {
-  const unit = ["MA-Y8-U6-L1", "MA-Y8-U6-L2"];
-  await dontCount(...unit); await teach(unit[0], day(1)); assert.deepEqual(await supported(), ["Unit 5", 4]);
-  await teach(unit[1], day(2)); assert.deepEqual(await supported(), ["Unit 6", 0]);
-  clock.now = MONDAY + 60 * 864e5; assert.deepEqual(await supported(), ["Unit 6", 0]); clock.now = NOW;
-  await sql("delete from not_counted"); await untaught(...unit);
+// J, 31 Dec 2026, third round: a lesson opened by mistake and dismissed mustn't move the card, and hide the students on it
+test("a lesson marked \"Don't count it\" never moves the count on: a Unit 9 lesson opened by mistake leaves 8A on Unit 5, with its 4 students", async () => {
+  const [one] = made.students["8A"];
+  await teach("MA-Y8-U9-L1", day(1)); await dontCount("MA-Y8-U9-L1");
+  await sql("insert into handins (school_id, student_id, class_id, lesson_id, unit, draft, handed_in_at) values ('testa', $1, $2, 'MA-Y8-U9-L1', 'MA-Y8-U9', true, $3)", [one.id, made.classes["8A"], day(1)]);
+  assert.deepEqual(await supported(), ["Unit 5", 4], "dismissed");
+  await teach(NEXT, day(2)); assert.deepEqual(await supported(), ["Unit 5", 4], "the next Unit 5 lesson has been taught");
+  await setDue(day(60)); clock.now = MONDAY + 30 * 864e5; assert.deepEqual(await supported(), ["Unit 5", 28], "a month on, with Unit 5's Lesson 6 not handed in"); clock.now = NOW; await setDue(day(7));
+  await untaught(NEXT);
+  // it isn't "the next lesson" that moves the count on to a unit started on paper, or with no deadline, either
+  await forClass.paper("MA-Y8-U6-L1", day(0.5)); assert.deepEqual(await supported(), ["Unit 5", 4]);
+  await teach("MA-Y8-U6-L2", day(2)); assert.deepEqual(await supported(), ["Unit 6", 0], "a lesson that counts does");
+  await untaught("MA-Y8-U6-L1", "MA-Y8-U6-L2", "MA-Y8-U9-L1"); await sql("delete from not_counted"); await sql("delete from handins where lesson_id = 'MA-Y8-U9-L1'");
+});
+
+test("a dismissed lesson isn't gone by when nothing is due yet, or nothing else has been taught, unless there's nothing else at all", async () => {
+  const cls = made.classes["7B"], [one] = made.students["7B"], on = async () => (await card("five", "7B")).support.unit;
+  const taughtTo = (lesson, at) => sql("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, 'live')", [cls, lesson, at]);
+  await taughtTo("MA-Y7-U9-L1", day(1)); await sql("insert into not_counted (school_id, class_id, lesson_id) values ('testa', $1, 'MA-Y7-U9-L1')", [cls]);
+  assert.equal(await on(), "Unit 9", "there's nothing else");
+  await sql("insert into handins (school_id, student_id, class_id, lesson_id, unit, draft, handed_in_at) values ('testa', $1, $2, 'MA-Y7-U1-L1', 'MA-Y7-U1', true, $3)", [one.id, cls, day(1)]);
+  assert.equal(await on(), "Unit 1", "work in another unit");
+  await taughtTo("MA-Y7-U2-L1", day(2)); assert.equal(await on(), "Unit 2", "taught, and not due yet");
+  await sql("delete from taught where class_id = $1", [cls]); await sql("delete from not_counted"); await sql("delete from handins where class_id = $1", [cls]);
 });
 
 test("a new unit that starts on paper and carries on online: only the online lesson is ever missing", async () => {
