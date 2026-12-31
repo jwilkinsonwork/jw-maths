@@ -966,3 +966,17 @@ if (typeof document !== "undefined" && document.head && typeof document.createEl
 // graph() tries EXTRA_GRAPHS keys before drawing a coordinate grid; a grid spec with polys: [...] would otherwise be sent to the panels drawer.
 EXTRA_GRAPHS.polyPanels = EXTRA_GRAPHS.polys; delete EXTRA_GRAPHS.polys;
 const POLYS4 = (panels, o = {}) => ({ polyPanels: { panels, ...o } });
+
+// ---------- Unit 4: a coordinate answer that must be a set of points (the lattice points in a region) ----------
+// {t: "coords", set: [[x, y], ...], min}: every point typed must be in the set, and at least min different ones (default: all of them).
+// The engine's coords check needs a line (rule); this adds set answers for Unit 4 without an engine release. Fold it into checkPart at the next one.
+if (typeof checkPart === "function") {
+  const base4 = checkPart;
+  checkPart = function (spec, val) {
+    if (!spec || spec.t !== "coords" || !spec.set) return base4(spec, val);
+    if (val === undefined || val === null || val === "") return null;
+    const pts = [...String(val).replace(/[−–]/g, "-").matchAll(/\(\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*\)/g)].map((m) => [+m[1], +m[2]]);
+    const inSet = (p) => spec.set.some(([x, y]) => x === p[0] && y === p[1]);
+    return pts.length > 0 && pts.every(inSet) && new Set(pts.map((p) => p.join(","))).size >= (spec.min || spec.set.length);
+  };
+}
