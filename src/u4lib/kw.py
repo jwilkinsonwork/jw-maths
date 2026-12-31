@@ -73,4 +73,15 @@ KW = {
    ["ميل سالب", "ঋণাত্মক ঢাল", "负斜率", "Pente négative", "Nachylenie ujemne", "Declive negativo", "Pantă negativă", "Pendiente negativa", "Negatif eğim", "Від'ємний нахил", "منفی ڈھلوان"]),
  "coefficient": k("Coefficient", "The number in front of a letter: it multiplies the letter. In y = mx + c, the coefficient of x is the gradient.", "y = 4x − 3: the coefficient of x is 4", "The number that multiplies a letter.",
    ["معامل", "সহগ", "系数", "Coefficient", "Współczynnik", "Coeficiente", "Coeficient", "Coeficiente", "Katsayı", "Коефіцієнт", "عددی سر"]),
+ # U4-L8 Equation of a line (1)
+ "substitute": k("Substitute", "Put a number in place of a letter, then work out the value.", "Substitute x = 2 into y = 3x − 1: y = 5", "Replace a letter with a number.",
+   ["يعوّض", "প্রতিস্থাপন করা", "代入", "Substituer", "Podstawić", "Substituir", "A înlocui", "Sustituir", "Yerine koymak", "Підставити", "قیمت رکھنا"]),
+ "lies on": k("Lies on", "A point lies on a line when it is on the line: its coordinates fit the line's equation.", "(2, 5) lies on y = 3x − 1, because 3 × 2 − 1 = 5", "Is on the line: its coordinates fit the equation.",
+   ["يقع على", "উপর অবস্থিত", "在……上", "Appartient à", "Leży na", "Pertence a", "Se află pe", "Está en", "Üzerinde", "Лежить на", "پر واقع"]),
+ "unique": k("Unique", "The only one. A straight line has a unique equation: no other line has the same one.", "Only y = 2x − 1 goes through (1, 1) and (3, 5)", "The only one of its kind.",
+   ["وحيد", "অনন্য", "唯一", "Unique", "Jedyny", "Único", "Unic", "Único", "Tek", "Єдиний", "منفرد"]),
+ "term": k("Term", "One part of an expression, joined to the others by + or −.", "y = 3x − 2 has the terms 3x and −2", "One part of an expression.",
+   ["حدّ", "পদ", "项", "Terme", "Wyraz", "Termo", "Termen", "Término", "Terim", "Член", "رکن"]),
+ "variable": k("Variable", "A letter that stands for a value that can change.", "In y = 2x + 1, x and y are variables", "A letter for a value that can change.",
+   ["متغيّر", "চলক", "变量", "Variable", "Zmienna", "Variável", "Variabilă", "Variable", "Değişken", "Змінна", "متغیر"]),
 }
