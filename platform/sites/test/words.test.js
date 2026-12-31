@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { dueWords, greeting, longDate, monday, weeksOn, when } from "../src/shared/time.js";
+import { dueWords, greeting, longDate, monday, onlineWords, weeksOn, when } from "../src/shared/time.js";
 import { find } from "../src/staff/find.js";
 import { firstLast } from "../src/shared/name.js";
 
@@ -13,6 +13,7 @@ test("when work is due, in words, by UK days", () => {
     "2027-01-20T08:00:00Z": "Due 20 January", "2027-01-12T23:59:00Z": "Was due yesterday", "2027-01-11T08:00:00Z": "Was due Monday", "2027-01-06T08:00:00Z": "Was due 6 January" };
   for (const [at, words] of Object.entries(says)) assert.equal(dueWords(at, NOW), words, at);
   assert.equal(dueWords("2027-07-01T23:30:00Z", "2027-07-01T12:00:00Z"), "Due tomorrow", "half past midnight in summer time is the next day");
+  assert.deepEqual(["2027-01-18T08:00:00Z", "2027-01-11T08:00:00Z", null].map((at) => onlineWords(at, NOW)), ["Online, due Monday", "Online, was due Monday", "Online, no deadline"]);
 });
 
 test("the greeting changes at 12 and at 6, UK time, as today", () => {

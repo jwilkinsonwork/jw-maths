@@ -71,12 +71,13 @@ Decisions: `platform/DECISIONS.md`, "Lesson IDs". Built 27 Dec 2026. On the new 
   With no `lesson-id`, the page isn't on the list yet: it can be looked at, but nothing can be saved.
 - **Use the new ID wherever the page compares lessons,** such as `state.dnSet.lesson` in the Do Now.
 - **Show "Unit 5, Lesson 1" alongside the lesson's title** wherever the page shows `L.id` today: about 19 places in `lesson.html`, including the browser tab, the first slide, the hand-in sheet and the printouts. Never show the full ID. A lesson that isn't from the class's own year shows its year as well: "Year 7, Unit 6, Lesson 1".
-- **Never work anything out from an ID.** Today `UNIT` in `lesson.html` reads the unit from the start of it, so every new ID would give "Unit". `pid` and `unitRank` in `home.js` drop the year and subject, so they'd take `SCI-Y7-U6-L1` for Year 8 maths's `U6-L1`.
+- **Never work anything out from an ID.** Today `UNIT` in `lesson.html` reads the unit from the start of it, so every new ID would give "Unit". `pid` in `home.js` drops the subject, so it would take `SCI-Y7-U6-L1` for maths's `Y7-U6-L1`. (Since 31 Dec 2026 it keeps Year 7 and Year 9 apart from Year 8.)
 - **Link to lessons by the new address,** `/lessons/ma-y8-u5-l1`, and to a unit's questions by `/lessons/ma-y8-u5-test` and `/lessons/ma-y8-u5-gap`.
 - **Before publishing a new lesson for the new platform,** ask for its line in `lesson_ids.json` (and, for a new unit, `units.json`). Until it has one, it can't be loaded, and the question loaders stop with a message naming it.
 - **Correct 8 Do Now questions that name the wrong year's lesson,** one in each Unit 5 lesson (the Year 7 names, under "The strengths record", below). It doesn't hold up the import: no student's record holds them.
 - **Don't change** file names, `L.id` in the lesson files, question IDs, or the topic names in `gapMap` and the banks. The platform's loaders change those as they read them.
-- **Until the switch-over, don't publish a Year 7 lesson or another subject on today's site under a unit and lesson number that Year 8 maths already uses.** For the reason above, its home page would mix the two up.
+- **Until the switch-over, don't publish another subject on today's site under a year, unit and lesson number that maths already uses.** For the reason above, its home page would mix the two up. Year 7 and Year 9 maths are fine, as `y7-u1-l1`.
+- **Year 7 Do Now questions tagged "KS2 Year 6 …" come from no lesson,** so they must have no topic: leave their place in `gapMap.dn` empty (`null`).
 
 ## Saving and loading a lesson (step 4, part 1)
 Every request carries the sign-in header (`Authorization: Bearer <token>`). No name, code or school is sent.

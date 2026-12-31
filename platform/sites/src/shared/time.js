@@ -27,6 +27,12 @@ export function dueWords(at, now) {
   return `${past ? "Was due" : "Due"} ${day}`;
 }
 
+/** A lesson to hand in online, once it's marked as taught: "Online, due Monday". at: null if it has no deadline */
+export function onlineWords(at, now) {
+  const due = at === null ? "No deadline" : dueWords(at, now);
+  return `Online, ${due[0].toLowerCase()}${due.slice(1)}`;
+}
+
 /** The same moment some whole weeks later or earlier: the same time of day, even when the clocks have changed between. */
 export function weeksOn(at, weeks) {
   const moved = new Date(new Date(at).getTime() + weeks * 7 * DAY), out = (Number(hour(moved)) - Number(hour(at)) + 36) % 24 - 12;

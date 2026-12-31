@@ -5,9 +5,9 @@ import { ask } from "#accounts";
 import { Icon } from "../shared/Icon.jsx";
 import { Loading } from "../shared/Loading.jsx";
 import { Maths } from "../shared/maths.jsx";
-import { dueWords } from "../shared/time.js";
+import { onlineWords } from "../shared/time.js";
 
-const CHOICES = [[false, "Hand in online", "Students hand it in here, by its deadline."], [true, "Done on paper", "No online deadline, and nobody is listed as missing it."]];
+const CHOICES = [[false, "Hand in online", "Students hand it in online by the deadline."], [true, "Done on paper", "No online deadline. Nobody is listed as missing it."]];
 
 /** lesson: { id, name }. changed: called once the server has kept a change */
 export function MarkAsTaught({ cls, lesson, now, changed }) {
@@ -22,7 +22,7 @@ export function MarkAsTaught({ cls, lesson, now, changed }) {
   return (
     <div class="ds-stack">
       <div class="ds-row">
-        <div role="status">{is.taught && <span class="ds-row"><span class="ds-chip ds-chip--done"><Icon name="check" small />Taught</span>{is.paper ? "On paper" : `Hand in online. ${is.due ? dueWords(is.due.at, now) : "No deadline"}`}</span>}</div>
+        <div role="status">{is.taught && <span class="ds-row"><span class="ds-chip ds-chip--done"><Icon name="check" small />Taught</span>{is.paper ? "On paper" : onlineWords(is.due?.at ?? null, now)}</span>}</div>
         {is.may && <button type="button" class={is.taught ? "ds-btn ds-btn--small" : "ds-btn ds-btn--primary"} ref={button} onClick={() => setChoosing(true)}>{is.taught ? "Change" : "Mark as taught"}</button>}
         {is.may && is.undo && <button type="button" class="ds-btn ds-btn--small ds-btn--quiet" onClick={undo}>Undo</button>}
       </div>

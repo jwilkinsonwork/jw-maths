@@ -168,7 +168,7 @@ test("Mark as taught: \"Hand in online\" unless they choose \"Done on paper\", a
   const on = () => p.evaluate(() => document.activeElement.innerText.trim());
   await part.getByRole("button", { name: "Mark as taught" }).focus(); await p.keyboard.press("Enter"); await box.waitFor();
   assert.deepEqual([await online.isChecked(), await paper.isChecked()], [true, false]);
-  assert.equal(await words(box), "Mark as taught Unit 5, Lesson 6: Rounding to one significant figure Hand in online Students hand it in here, by its deadline. Done on paper No online deadline, and nobody is listed as missing it. Mark as taught Cancel");
+  assert.equal(await words(box), "Mark as taught Unit 5, Lesson 6: Rounding to one significant figure Hand in online Students hand it in online by the deadline. Done on paper No online deadline. Nobody is listed as missing it. Mark as taught Cancel");
   // put away, with nothing changed
   await p.keyboard.press("Escape"); assert.equal(await box.count(), 0); assert.deepEqual([await words(says), await on()], ["", "Mark as taught"]);
   // on paper
@@ -179,7 +179,7 @@ test("Mark as taught: \"Hand in online\" unless they choose \"Done on paper\", a
   // online after all
   await part.getByRole("button", { name: "Change" }).click(); assert.equal(await paper.isChecked(), true, "it opens on what they chose");
   await online.check(); await box.getByRole("button", { name: "Save" }).click(); await box.waitFor({ state: "detached" });
-  assert.equal(await words(says), "Taught Hand in online. Due Monday");
+  assert.equal(await words(says), "Taught Online, due Monday");
   await part.getByRole("button", { name: "Undo" }).click(); await part.getByRole("button", { name: "Mark as taught" }).waitFor();
   assert.deepEqual([await words(says), await on(), await part.getByRole("button").count()], ["", "Mark as taught", 1]);
   clean(p); await p.context().close();

@@ -326,6 +326,22 @@ test("changed to \"Hand in online\" after its deadline would have passed: the ne
   }
 });
 
+test("that next Monday is worked out as an automatic deadline is: it skips holidays", async () => {
+  await t.admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'holidays', $1)", [JSON.stringify([{ from: "2027-01-25", to: "2027-01-29" }, { from: "2027-02-01", to: "2027-02-01" }])]);
+  for (const set of [false, true]) {
+    at("2027-01-12T10:00:00Z");
+    if (set) await setDate("2027-01-15T08:00:00Z");
+    await tap("teacher", true, { paper: true });
+    at("2027-01-20T10:00:00Z"); // the next two Mondays are both holidays
+    const back = (await tap("teacher")).json.due.at;
+    assert.equal(back, "2027-02-08T08:00:00.000Z", set ? "set by hand" : "automatic");
+    await tap("teacher", false); await t.admin.query("delete from set_lessons where lesson_id = $1", [L]); await t.admin.query("delete from taught");
+    assert.equal((await tap("teacher")).json.due.at, back, "the automatic deadline of a lesson first taught at that moment");
+    await tap("teacher", false);
+  }
+  await t.admin.query("delete from settings where key = 'holidays'");
+});
+
 test("on paper: the teacher's word wins over what was noticed or handed in. Taking it back leaves it taught, and handed in online", async () => {
   const deadline = "2027-01-18T08:00:00.000Z", sign = (how) => t.admin.query("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, $4)", [c8, L, new Date(clock.now), how]);
   for (const how of ["live", "handed"]) for (const first of ["sign", "tap"]) {
