@@ -63,4 +63,12 @@ KW = {
    ["سياق", "প্রসঙ্গ", "情境", "Contexte", "Kontekst", "Contexto", "Context", "Contexto", "Bağlam", "Контекст", "سیاق و سباق"]),
  "cheaper": k("Cheaper", "Costs less: use < between the two costs.", "plan A is cheaper: 10 + 2n < 4n", "Costs less (<).",
    ["أرخص", "সস্তা", "更便宜", "Moins cher", "Tańszy", "Mais barato", "Mai ieftin", "Más barato", "Daha ucuz", "Дешевший", "سستا"]),
+ "always true": k("Always true", "True for every value you could choose.", "x > y, so x + 3 > y + 3 is always true", "True for every value.",
+   ["صحيح دائمًا", "সর্বদা সত্য", "总是成立", "Toujours vrai", "Zawsze prawdziwe", "Sempre verdadeiro", "Întotdeauna adevărat", "Siempre verdadero", "Her zaman doğru", "Завжди правильне", "ہمیشہ درست"]),
+ "sometimes true": k("Sometimes true", "True for some values and false for others: show one of each.", "x > y: x + 1 > y + 4 is true for x = 10, y = 1, false for x = 3, y = 2", "True for some values, not others.",
+   ["صحيح أحيانًا", "কখনো কখনো সত্য", "有时成立", "Parfois vrai", "Czasami prawdziwe", "Às vezes verdadeiro", "Uneori adevărat", "A veces verdadero", "Bazen doğru", "Іноді правильне", "کبھی کبھی درست"]),
+ "never true": k("Never true", "False for every value you could choose.", "x > y, so x + 2 < y + 2 is never true", "False for every value.",
+   ["غير صحيح أبدًا", "কখনো সত্য নয়", "永不成立", "Jamais vrai", "Nigdy nieprawdziwe", "Nunca verdadeiro", "Niciodată adevărat", "Nunca verdadero", "Asla doğru değil", "Ніколи не правильне", "کبھی درست نہیں"]),
+ "derive": k("Derive", "To work out a new fact from one you already know.", "from 3x > 12, derive 3x + 5 > 17 and x > 4", "Work out a new fact from a known one.",
+   ["يستنتج", "নির্ণয় করা", "推出", "Déduire", "Wyprowadzić", "Deduzir", "A deduce", "Deducir", "Türetmek", "Вивести", "اخذ کرنا"]),
 }

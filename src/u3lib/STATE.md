@@ -72,4 +72,16 @@
 - Practice similar questions: psim/u3-l6.js writes Gold 3 (cheaper, and the cost when equal) and Gold 4 (is Zac right?); the rest use the activity generators through pmap.
 - Tests: texC6, tsimC6 (flags only the test's whole-number check on decimal answers), tuC6, a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l6.py) and of 800 practice questions. All pass; 42 slides, no page errors.
 - pmap u3-l6, test_rules U3-L6, publish entry. Unit test bank u3: U3-L1 to U3-L6 (U3-L6: easy 120, medium 264, hard 168).
-- Next: U3-L7 Bar model inequalities (deriving inequalities from bar models; changes that keep them true, or make them sometimes or never true).
+- (Next was U3-L7: built 31 Dec, below.)
+
+## 31 Dec 2026 — U3-L7 Bar model inequalities
+- make_u3l7.py, u3-l7.lesson.js, u3-l7.checks.js, psim/u3-l7.js. Key words added to u3lib/kw.py: always true, sometimes true, never true, derive (counterexample reused from U3-L2).
+- L.O.1 deriving inequalities from bar models (read an inequality from two bars; add or take the same from both sides; multiply or divide both sides by the same positive number; add two inequalities). L.O.2 always, sometimes or never true (the same change: always; different changes: test values, one ✓ and one ✗ means sometimes; a change that turns it round: never). Problem: the two ropes (cut 1 m off each: A; double both: A; + 2 m and + 5 m: sometimes).
+- No multiplying by a negative: that is U3-L8. Every "x > y" claim is chosen so its answer doesn't depend on the numbers being positive.
+- The builder checks every always/sometimes/never answer by testing a grid of values (asn in make_u3l7.py).
+- Explorer "the bar tester": x > y with two sliders (x stays bigger), a statement drawn as two bars that change as the sliders move, "Test 20 random pairs", then Always / Sometimes / Never with feedback that fits each wrong choice. 4 guided steps (x + 3 > y + 3, 2x > 2y, x + 1 > y + 4, x + 5 < y + 2), then free play. The test judges 20 free-play statements independently.
+- Unit test: always/sometimes/never questions are a three-way choice, so the rules drop them, as with the four-way symbol choices. U3-L7's unit-test questions all come from L.O.1 (flagged to J).
+- Practice similar questions: psim/u3-l7.js writes Gold 5 (x on both sides from a bar model); the rest use the activity generators through pmap.
+- Tests: texC7, tsimC7, tuC7, a brute-force check of 4,500 generated questions on its own grid (/home/claude/tools/simcheck_u3l7.py) and of 400 practice questions. All pass; 42 slides, no page errors. The green activity diagrams lose their bottom when answers are shown (the engine fix is waiting on J).
+- pmap u3-l7, test_rules U3-L7, publish entry. Unit test bank u3: U3-L1 to U3-L7 (U3-L7: easy 34, medium 120, hard 72).
+- Next: U3-L8 Manipulating inequalities and equations (written methods, unknowns on both sides, multiplying by a negative turns the symbol round).
