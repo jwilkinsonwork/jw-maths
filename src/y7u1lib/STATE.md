@@ -52,3 +52,8 @@
 - Tests: texY4 (each guided step only ticks at the target; buttons switch off at the edge of the chart; placeholder zeros drawn once), tsimY4, tuY4 (student-mode marking; 2.60 for 26, 3.20 for 32 and 7.2 for 0.72 rejected), a brute-force check of 4,500 generated questions re-derived from their text in whole ten-thousandths (/home/claude/tools/simcheck_y7u1l4.py), and 6,548 practice, extension, build-it-up and chart checks (3,000 random numbers moved and compared with exact arithmetic). 42 slides, no page errors; columns fit with answers shown.
 - pmap y7-u1-l4, test_rules Y7-U1-L4, publish entry y7-u1-l4. Unit test bank y7-u1: L4 easy 256, medium 298, hard 232.
 - Next: Year 7 Unit 2 Axioms and arrays, starting with Y7-U2-L1 Multiplication.
+
+## Notes for later Year 7 and Year 9 work (from PR 14, 31 Dec 2026)
+- Platform lesson IDs already exist (since 27 Dec) for Year 7 Units 1, 2, 3 (lessons 1–4 only), 6–17. Still to add before publishing: Year 7 Unit 3 lessons 5–8, Units 4 and 5, and all of Year 9. The platform's lesson-ID check names any page published without one; tell J so a platform session adds it (pattern MA-Y7-U3-L5 etc.).
+- Today's live Mind the Gap (`gapOn` in src/live/Code.gs) only accepts page names starting with "U". Change it before any Year 7 or Year 9 Mind the Gap page goes live (none exists yet; u5-gap is the only one).
+
