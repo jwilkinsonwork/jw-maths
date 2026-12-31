@@ -1,0 +1,1993 @@
+{
+ "id": "U4-L3",
+ "unit": "Year 8 · Linear graphs",
+ "title": "Coordinate grid inequalities",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "One inequality",
+   "head": "Regions from one inequality",
+   "text": "I can show an inequality like x > 2 or y ≤ −1 as a region on a grid, with a dashed or solid boundary.",
+   "pos": "Be able to represent inequalities on the cartesian plane",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Two inequalities",
+   "head": "Regions from two inequalities",
+   "text": "I can find the region where two inequalities are both true, and say whether a point is in it.",
+   "pos": "Be able to use inequalities to identify regions; experience how varying the limits of an inequality affects the region",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: regions from one inequality"
+  ],
+  [
+   "24–39",
+   "Part 2: regions from two inequalities (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Squared paper or printed grids, and coloured pencils. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Inequalities on a number line",
+   "remind": "Open circle for < and >; closed circle for ≤ and ≥.",
+   "eg": "x > 2: open circle at 2, arrow to the right"
+  },
+  {
+   "title": "Horizontal and vertical lines",
+   "remind": "x = a number is vertical; y = a number is horizontal.",
+   "eg": "x = 2 is vertical"
+  },
+  {
+   "title": "Testing a value",
+   "remind": "Put the number in: is the statement true?",
+   "eg": "x = 3: 3 > 2 ✓"
+  }
+ ],
+ "explore": {
+  "title": "the region reader",
+  "intro": "A guided investigation, then free play. A region is shaded on the grid. Choose the inequality it shows, or the point that is inside it, then see why.",
+  "prompts": [
+   "How can you tell from the line whether < or ≤ is meant?",
+   "Which side of x = 2 is x > 2?",
+   "What happens to the region if the 2 changes to 4?",
+   "Why is a point on a dashed line not in the region?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Region",
+   "meaning": "An area of a grid. An inequality describes the region of points that make it true.",
+   "eg": "x > 2 is the region to the right of x = 2",
+   "match": "An area of the grid.",
+   "tr": {
+    "ar": "منطقة",
+    "bn": "অঞ্চল",
+    "zh": "区域",
+    "fr": "Région",
+    "pl": "Obszar",
+    "pt": "Região",
+    "ro": "Regiune",
+    "es": "Región",
+    "tr": "Bölge",
+    "uk": "Область",
+    "ur": "خطہ"
+   }
+  },
+  {
+   "word": "Boundary",
+   "meaning": "The line along the edge of a region.",
+   "eg": "the boundary of y ≤ 3 is the line y = 3",
+   "match": "The edge of a region.",
+   "tr": {
+    "ar": "حد",
+    "bn": "সীমারেখা",
+    "zh": "边界",
+    "fr": "Frontière",
+    "pl": "Granica",
+    "pt": "Fronteira",
+    "ro": "Frontieră",
+    "es": "Frontera",
+    "tr": "Sınır",
+    "uk": "Межа",
+    "ur": "حد"
+   }
+  },
+  {
+   "word": "Inequality",
+   "meaning": "A statement that one amount is bigger or smaller than another, using <, >, ≤ or ≥.",
+   "eg": "y < 3: y is less than 3",
+   "match": "Uses <, >, ≤ or ≥ to compare.",
+   "tr": {
+    "ar": "متباينة",
+    "bn": "অসমতা",
+    "zh": "不等式",
+    "fr": "Inéquation",
+    "pl": "Nierówność",
+    "pt": "Inequação",
+    "ro": "Inecuație",
+    "es": "Desigualdad",
+    "tr": "Eşitsizlik",
+    "uk": "Нерівність",
+    "ur": "عدم مساوات"
+   }
+  },
+  {
+   "word": "Dashed line",
+   "meaning": "A broken line. As a boundary it means points on the line are NOT in the region: use it for < and >.",
+   "eg": "x > 2: dashed line at x = 2",
+   "match": "Broken line: < or >, the line is not included.",
+   "tr": {
+    "ar": "خط متقطع",
+    "bn": "খণ্ডিত রেখা",
+    "zh": "虚线",
+    "fr": "Ligne en pointillés",
+    "pl": "Linia przerywana",
+    "pt": "Linha tracejada",
+    "ro": "Linie întreruptă",
+    "es": "Línea discontinua",
+    "tr": "Kesikli çizgi",
+    "uk": "Пунктирна лінія",
+    "ur": "ٹوٹی ہوئی لکیر"
+   }
+  },
+  {
+   "word": "Solid line",
+   "meaning": "An unbroken line. As a boundary it means points on the line ARE in the region: use it for ≤ and ≥.",
+   "eg": "y ≤ −1: solid line at y = −1",
+   "match": "Unbroken line: ≤ or ≥, the line is included.",
+   "tr": {
+    "ar": "خط متصل",
+    "bn": "অবিচ্ছিন্ন রেখা",
+    "zh": "实线",
+    "fr": "Ligne continue",
+    "pl": "Linia ciągła",
+    "pt": "Linha contínua",
+    "ro": "Linie continuă",
+    "es": "Línea continua",
+    "tr": "Sürekli çizgi",
+    "uk": "Суцільна лінія",
+    "ur": "مسلسل لکیر"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U4 L2 Coordinate grid geometry",
+   "q": "Write the equation of the horizontal line through (5, −3).",
+   "a": "y = −3"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U3 L3 Further inequalities",
+   "q": "How many integers satisfy −2 < x ≤ 3?",
+   "a": "5: −1, 0, 1, 2, 3"
+  },
+  {
+   "tag": "LAST MONTH · Y8 U2 L6 Solving further linear equations",
+   "q": "Solve 3(x − 2) = x + 8.",
+   "a": "x = 7"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U10 L3 Finding midpoints",
+   "q": "Find the midpoint of (−4, 2) and (6, 2).",
+   "a": "(1, 2)"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "One inequality",
+   "title": "Regions from one inequality",
+   "los": "Objective 1",
+   "sectionAnim": "one",
+   "concept": {
+    "title": "An inequality is a region",
+    "points": [
+     "x > 2 means every point with an x-coordinate more than 2: everything to the right of the line x = 2.",
+     "For < and >, draw the boundary dashed: points on it don't count. For ≤ and ≥, draw it solid.",
+     "y ≤ −1 is everything on or below the solid line y = −1."
+    ],
+    "key": "Dashed for < and >, solid for ≤ and ≥",
+    "graph": {
+     "xr": [
+      -5,
+      5,
+      1
+     ],
+     "yr": [
+      -5,
+      5,
+      1
+     ],
+     "polys": [
+      {
+       "pts": [
+        [
+         2,
+         -5
+        ],
+        [
+         5,
+         -5
+        ],
+        [
+         5,
+         5
+        ],
+        [
+         2,
+         5
+        ]
+       ],
+       "color": "accent4",
+       "fill": 0.28,
+       "width": 0.01
+      }
+     ],
+     "segs": [
+      {
+       "x1": 2,
+       "y1": -5,
+       "x2": 2,
+       "y2": 5,
+       "color": "accent3",
+       "dash": true
+      }
+     ]
+    },
+    "notes": "Test a point: (4, 1) has x = 4, and 4 > 2, so it is in the region. (2, 1) is on the dashed line: 2 > 2 is false."
+   },
+   "pairs": [
+    {
+     "change": "a vertical boundary.",
+     "method": {
+      "title": "Show x > a number",
+      "steps": [
+       [
+        "Draw the line x = 2.",
+        "dashed for >"
+       ],
+       [
+        "Test a point on one side.",
+        "(4, 0): 4 > 2 ✓"
+       ],
+       [
+        "Shade the side that works.",
+        "to the right"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Show x > 2 on a grid.",
+      "steps": [
+       "Boundary x = 2, dashed",
+       "(4, 0): 4 > 2 is true",
+       "Shade to the right of the line"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           2,
+           -5
+          ],
+          [
+           5,
+           -5
+          ],
+          [
+           5,
+           5
+          ],
+          [
+           2,
+           5
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": 2,
+         "y1": -5,
+         "x2": 2,
+         "y2": 5,
+         "color": "accent3",
+         "dash": true
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Show x ≤ −1 on a grid.",
+      "steps": [
+       "Boundary x = −1, solid",
+       "(−3, 0): −3 ≤ −1 is true",
+       "Shade to the left of the line"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -5,
+           -5
+          ],
+          [
+           -1,
+           -5
+          ],
+          [
+           -1,
+           5
+          ],
+          [
+           -5,
+           5
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -1,
+         "y1": -5,
+         "x2": -1,
+         "y2": 5,
+         "color": "accent3"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "a horizontal boundary.",
+     "method": {
+      "title": "Show y ≥ a number",
+      "steps": [
+       [
+        "Draw the line y = 1.",
+        "solid for ≥"
+       ],
+       [
+        "Test a point on one side.",
+        "(0, 3): 3 ≥ 1 ✓"
+       ],
+       [
+        "Shade the side that works.",
+        "above"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Show y ≥ 1 on a grid.",
+      "steps": [
+       "Boundary y = 1, solid",
+       "(0, 3): 3 ≥ 1 is true",
+       "Shade above the line"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -5,
+           1
+          ],
+          [
+           5,
+           1
+          ],
+          [
+           5,
+           5
+          ],
+          [
+           -5,
+           5
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -5,
+         "y1": 1,
+         "x2": 5,
+         "y2": 1,
+         "color": "accent3"
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Show y < −2 on a grid.",
+      "steps": [
+       "Boundary y = −2, dashed",
+       "(0, −4): −4 < −2 is true",
+       "Shade below the line"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -5,
+           -5
+          ],
+          [
+           5,
+           -5
+          ],
+          [
+           5,
+           -2
+          ],
+          [
+           -5,
+           -2
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -5,
+         "y1": -2,
+         "x2": 5,
+         "y2": -2,
+         "color": "accent3",
+         "dash": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "reading a region.",
+     "method": {
+      "title": "Name a shaded region",
+      "steps": [
+       [
+        "Find the boundary line.",
+        "y = 3"
+       ],
+       [
+        "Solid or dashed?",
+        "dashed: < or >"
+       ],
+       [
+        "Which side is shaded?",
+        "below: y < 3"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Write the inequality for the shaded region.",
+      "steps": [
+       "The boundary is y = 3",
+       "It is dashed: < or >",
+       "Shaded below: y < 3"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -5,
+           -5
+          ],
+          [
+           5,
+           -5
+          ],
+          [
+           5,
+           3
+          ],
+          [
+           -5,
+           3
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -5,
+         "y1": 3,
+         "x2": 5,
+         "y2": 3,
+         "color": "accent3",
+         "dash": true
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Write the inequality for the shaded region.",
+      "steps": [
+       "The boundary is x = −2",
+       "It is solid: ≤ or ≥",
+       "Shaded to the right: x ≥ −2"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -2,
+           -5
+          ],
+          [
+           5,
+           -5
+          ],
+          [
+           5,
+           5
+          ],
+          [
+           -2,
+           5
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -2,
+         "y1": -5,
+         "x2": -2,
+         "y2": 5,
+         "color": "accent3"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "The region x < 4 is to the {left} of the line x = 4. The line is {dashed} because points on it are not included. For y ≥ 1, the line y = 1 is {solid}.",
+    "extra": [
+     "right",
+     "above",
+     "curved"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which inequality is the region above the dashed line y = −2?",
+     "opts": [
+      "y > −2",
+      "y ≥ −2",
+      "y < −2",
+      "x > −2"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ above, and a dashed line: >",
+      "≥ would need a solid line",
+      "< is below the line, not above",
+      "y = −2 is horizontal, so the inequality is about y"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which point is in the region x ≤ 3?",
+     "opts": [
+      "(3, 5)",
+      "(4, 0)",
+      "(5, 3)",
+      "(3.5, −1)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ x = 3, and 3 ≤ 3 is true: the line counts",
+      "4 ≤ 3 is false",
+      "Its x-coordinate is 5, not 3",
+      "3.5 ≤ 3 is false"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Maya",
+     "task": "Show the region y > 1 on a grid.",
+     "lines": [
+      "Draw y = 1 as a solid line",
+      "Shade above it"
+     ],
+     "wrong": 0,
+     "why": "> means points on the line don't count, so the line y = 1 should be dashed.",
+     "fix": [
+      "Draw y = 1 as a dashed line",
+      "Shade above it"
+     ],
+     "notes": "Test a point on the line: (0, 1) has y = 1, and 1 > 1 is false."
+    }
+   ],
+   "activity": {
+    "title": "One inequality",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Write the inequality for the shaded region.",
+       "a": "x ≥ −2"
+      },
+      {
+       "q": "Is the boundary of y < 4 solid or dashed?",
+       "a": "dashed"
+      },
+      {
+       "q": "Is (1, 5) in the region y > 3?",
+       "a": "Yes"
+      },
+      {
+       "q": "Is (−2, 0) in the region x ≥ −2?",
+       "a": "Yes: it is on the solid line"
+      },
+      {
+       "q": "Is the region x < 1 to the left or the right of x = 1?",
+       "a": "left"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Is (4, −3) in the region y ≤ −3?",
+       "a": "Yes"
+      },
+      {
+       "q": "Write the inequality for the region to the right of the dashed line x = −4.",
+       "a": "x > −4"
+      },
+      {
+       "q": "Write the inequality for the region on or below the line y = 2.",
+       "a": "y ≤ 2"
+      },
+      {
+       "q": "How many of (0, 2), (3, 3), (−1, 5) and (2, −4) are in the region y ≥ 2?",
+       "a": "3"
+      },
+      {
+       "q": "The region x > a contains (5, 0) but not (2, 0). Give a whole-number value of a.",
+       "a": "2, 3 or 4"
+      }
+     ],
+     "red": [
+      {
+       "q": "The region y < k contains (1, 3) but not (1, 7). How many whole-number values could k be?",
+       "a": "4: k = 4, 5, 6 or 7"
+      },
+      {
+       "q": "Write the inequality for the region to the left of the y-axis, not including the axis.",
+       "a": "x < 0"
+      },
+      {
+       "q": "Write the inequality for the region on or above the x-axis.",
+       "a": "y ≥ 0"
+      },
+      {
+       "q": "(2a, 5) is in the region x ≤ 6. What is the largest value a can take?",
+       "a": "3"
+      },
+      {
+       "q": "The region x ≥ −1 has its boundary moved 3 to the left. Write the new inequality.",
+       "a": "x ≥ −4"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "xr": [
+      -5,
+      5,
+      1
+     ],
+     "yr": [
+      -5,
+      5,
+      1
+     ],
+     "polys": [
+      {
+       "pts": [
+        [
+         -2,
+         -5
+        ],
+        [
+         5,
+         -5
+        ],
+        [
+         5,
+         5
+        ],
+        [
+         -2,
+         5
+        ]
+       ],
+       "color": "accent4",
+       "fill": 0.28,
+       "width": 0.01
+      }
+     ],
+     "segs": [
+      {
+       "x1": -2,
+       "y1": -5,
+       "x2": -2,
+       "y2": 5,
+       "color": "accent3"
+      }
+     ]
+    }
+   },
+   "hinge": {
+    "q": "Which inequality has a solid boundary on x = 4 and the shading on the left?",
+    "opts": [
+     "x ≤ 4",
+     "x < 4",
+     "x ≥ 4",
+     "y ≤ 4"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ solid: ≤; left: smaller x",
+     "< needs a dashed line",
+     "≥ is shaded on the right",
+     "x = 4 is vertical, so the inequality is about x"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Two inequalities",
+   "title": "Regions from two inequalities",
+   "los": "Objective 2",
+   "sectionAnim": "two",
+   "concept": {
+    "title": "Where two regions overlap",
+    "points": [
+     "x ≥ −1 and y < 3: the region where both are true is where the two shaded regions overlap.",
+     "−2 < x ≤ 3 is a strip between two vertical lines.",
+     "1 ≤ x ≤ 4 and −2 < y < 2 make a rectangle-shaped region."
+    ],
+    "key": "Both true: where the regions overlap",
+    "graph": {
+     "xr": [
+      -5,
+      5,
+      1
+     ],
+     "yr": [
+      -5,
+      5,
+      1
+     ],
+     "polys": [
+      {
+       "pts": [
+        [
+         1,
+         -2
+        ],
+        [
+         4,
+         -2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "color": "accent4",
+       "fill": 0.28,
+       "width": 0.01
+      }
+     ],
+     "segs": [
+      {
+       "x1": 1,
+       "y1": -5,
+       "x2": 1,
+       "y2": 5,
+       "color": "accent3"
+      },
+      {
+       "x1": 4,
+       "y1": -5,
+       "x2": 4,
+       "y2": 5,
+       "color": "accent3"
+      },
+      {
+       "x1": -5,
+       "y1": -2,
+       "x2": 5,
+       "y2": -2,
+       "color": "accent3",
+       "dash": true
+      },
+      {
+       "x1": -5,
+       "y1": 2,
+       "x2": 5,
+       "y2": 2,
+       "color": "accent3",
+       "dash": true
+      }
+     ]
+    },
+    "notes": "Test (2, 0): 1 ≤ 2 ≤ 4 ✓ and −2 < 0 < 2 ✓, so it is inside. (2, 2) is on a dashed edge, so it is outside."
+   },
+   "pairs": [
+    {
+     "change": "a strip.",
+     "method": {
+      "title": "Show a strip",
+      "steps": [
+       [
+        "Draw both boundaries.",
+        "x = −2 dashed, x = 3 solid"
+       ],
+       [
+        "The region is between them.",
+        "a strip"
+       ],
+       [
+        "Test a point.",
+        "(0, 0): −2 < 0 ≤ 3 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Show −2 < x ≤ 3 on a grid.",
+      "steps": [
+       "x = −2 dashed, x = 3 solid",
+       "Shade between them",
+       "(0, 0): −2 < 0 ≤ 3 ✓"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -2,
+           -5
+          ],
+          [
+           3,
+           -5
+          ],
+          [
+           3,
+           5
+          ],
+          [
+           -2,
+           5
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -2,
+         "y1": -5,
+         "x2": -2,
+         "y2": 5,
+         "color": "accent3",
+         "dash": true
+        },
+        {
+         "x1": 3,
+         "y1": -5,
+         "x2": 3,
+         "y2": 5,
+         "color": "accent3"
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Show −1 ≤ y < 2 on a grid.",
+      "steps": [
+       "y = −1 solid, y = 2 dashed",
+       "Shade between them",
+       "(0, 0): −1 ≤ 0 < 2 ✓"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -5,
+           -1
+          ],
+          [
+           5,
+           -1
+          ],
+          [
+           5,
+           2
+          ],
+          [
+           -5,
+           2
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -5,
+         "y1": -1,
+         "x2": 5,
+         "y2": -1,
+         "color": "accent3"
+        },
+        {
+         "x1": -5,
+         "y1": 2,
+         "x2": 5,
+         "y2": 2,
+         "color": "accent3",
+         "dash": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "two inequalities.",
+     "method": {
+      "title": "Two inequalities",
+      "steps": [
+       [
+        "Show the first region.",
+        "x ≥ −1: right of x = −1"
+       ],
+       [
+        "Show the second region.",
+        "y < 3: below y = 3"
+       ],
+       [
+        "The answer is the overlap.",
+        "both true"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Show the region where x ≥ −1 and y < 3.",
+      "steps": [
+       "x ≥ −1: right of the solid line x = −1",
+       "y < 3: below the dashed line y = 3",
+       "Shade the overlap"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -1,
+           -5
+          ],
+          [
+           5,
+           -5
+          ],
+          [
+           5,
+           3
+          ],
+          [
+           -1,
+           3
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": -1,
+         "y1": -5,
+         "x2": -1,
+         "y2": 5,
+         "color": "accent3"
+        },
+        {
+         "x1": -5,
+         "y1": 3,
+         "x2": 5,
+         "y2": 3,
+         "color": "accent3",
+         "dash": true
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Show the region where x < 2 and y ≥ −1.",
+      "steps": [
+       "x < 2: left of the dashed line x = 2",
+       "y ≥ −1: above the solid line y = −1",
+       "Shade the overlap"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -5,
+           -1
+          ],
+          [
+           2,
+           -1
+          ],
+          [
+           2,
+           5
+          ],
+          [
+           -5,
+           5
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": 2,
+         "y1": -5,
+         "x2": 2,
+         "y2": 5,
+         "color": "accent3",
+         "dash": true
+        },
+        {
+         "x1": -5,
+         "y1": -1,
+         "x2": 5,
+         "y2": -1,
+         "color": "accent3"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "a point in a region.",
+     "method": {
+      "title": "Is a point in the region?",
+      "steps": [
+       [
+        "Check the x inequality.",
+        "(2, 2): 1 ≤ 2 ≤ 4 ✓"
+       ],
+       [
+        "Check the y inequality.",
+        "2 < 2 is false"
+       ],
+       [
+        "Both true: in. Either false: out.",
+        "out"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Is (2, 2) in the region 1 ≤ x ≤ 4, −2 < y < 2?",
+      "steps": [
+       "x: 1 ≤ 2 ≤ 4 ✓",
+       "y: 2 < 2 is false",
+       "Not in the region: it is on a dashed edge"
+      ]
+     },
+     "wedo": {
+      "q": "Is (4, −1) in the region 1 ≤ x ≤ 4, −2 < y < 2?",
+      "steps": [
+       "x: 1 ≤ 4 ≤ 4 ✓",
+       "y: −2 < −1 < 2 ✓",
+       "In the region: it is on a solid edge"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "For a point to be in the region, {both} inequalities must be true. The region −2 < x < 3 is a {strip} between two lines. Changing the 3 to a 5 makes the region {wider}.",
+    "extra": [
+     "either",
+     "narrower",
+     "corner"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which point is in the region x > 1 and y ≤ 2?",
+     "opts": [
+      "(3, 2)",
+      "(1, 0)",
+      "(4, 3)",
+      "(0, −2)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 3 > 1 and 2 ≤ 2",
+      "(1, 0) is on the dashed line: 1 > 1 is false",
+      "3 ≤ 2 is false",
+      "0 > 1 is false"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which inequality describes the strip between the solid lines y = −1 and y = 4?",
+     "opts": [
+      "−1 ≤ y ≤ 4",
+      "−1 < y < 4",
+      "−1 ≤ x ≤ 4",
+      "y ≤ −1 or y ≥ 4"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ solid lines: ≤ at both ends",
+      "< needs dashed lines",
+      "The lines are horizontal, so it is about y",
+      "That is outside the strip"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Theo",
+     "task": "Is (3, −2) in the region x ≤ 3 and y > −2?",
+     "lines": [
+      "3 ≤ 3 ✓",
+      "−2 > −2 ✓",
+      "So yes"
+     ],
+     "wrong": 1,
+     "why": "−2 > −2 is false: −2 equals −2, it isn't greater. The point is on the dashed boundary.",
+     "fix": [
+      "3 ≤ 3 ✓",
+      "−2 > −2 ✗",
+      "So no"
+     ],
+     "notes": "A point on a dashed boundary is never in the region."
+    }
+   ],
+   "activity": {
+    "title": "Two inequalities",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Is (3, 1) in the region x ≥ 1 and y < 2?",
+       "a": "Yes"
+      },
+      {
+       "q": "Is (0, 1) in the region x ≥ 1 and y < 2?",
+       "a": "No"
+      },
+      {
+       "q": "Is (2, 2) in the region x ≥ 1 and y < 2?",
+       "a": "No"
+      },
+      {
+       "q": "Write the inequality for the strip between the dashed lines x = −1 and x = 4.",
+       "a": "−1 < x < 4"
+      },
+      {
+       "q": "Which point is in the strip 0 ≤ y < 3: (1, 3), (2, −1), (4, 0) or (0, 5)?",
+       "a": "(4, 0)"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "How many of (1, 1), (4, 0), (2, −2) and (5, 3) are in the region 1 ≤ x ≤ 4 and −2 < y < 2?",
+       "a": "2"
+      },
+      {
+       "q": "Write the inequality for the strip between the solid lines y = −3 and y = 1.",
+       "a": "−3 ≤ y ≤ 1"
+      },
+      {
+       "q": "Is (4, −2) in the region x > 3 and y < −2?",
+       "a": "No"
+      },
+      {
+       "q": "The strip −1 < x < 5 has its right boundary moved 2 to the right. Write the new inequality.",
+       "a": "−1 < x < 7"
+      },
+      {
+       "q": "Find the area of the region 1 ≤ x ≤ 6 and −2 ≤ y ≤ 2.",
+       "a": "20"
+      }
+     ],
+     "red": [
+      {
+       "q": "How many points with whole-number coordinates are in the region 0 < x < 4 and 0 < y < 3?",
+       "a": "6"
+      },
+      {
+       "q": "The region 1 ≤ x ≤ 6 and 0 ≤ y ≤ k is a square. Find k.",
+       "a": "5"
+      },
+      {
+       "q": "The region a < x < 5 contains (0, 0) but not (−2, 0). Give a whole-number value of a.",
+       "a": "−2 or −1"
+      },
+      {
+       "q": "Write two inequalities for the rectangle with corners (−2, −1) and (3, 4), including its edges.",
+       "a": "−2 ≤ x ≤ 3 and −1 ≤ y ≤ 4"
+      },
+      {
+       "q": "The region −3 ≤ x ≤ 3 and 0 ≤ y ≤ 2 is made 2 units taller. Find its new area.",
+       "a": "24"
+      }
+     ]
+    }
+   },
+   "problem": {
+    "title": "The safe zone",
+    "context": "In a game, a drone is safe inside the zone −3 ≤ x ≤ 5 and −1 < y ≤ 4.",
+    "question": "(a) Shade the safe zone on a grid. (b) Is the drone safe at (5, 4)? At (−3, −1)? At (0, 4.5)? (c) The zone's left edge moves 2 units to the left. Write the new inequality for x, and find the new width of the zone.",
+    "think": [
+     "Which edges are solid and which are dashed?",
+     "A point is safe only if both inequalities are true.",
+     "Moving the left edge changes only the lower limit for x."
+    ],
+    "graph": {
+     "xr": [
+      -6,
+      6,
+      1
+     ],
+     "yr": [
+      -6,
+      6,
+      1
+     ]
+    },
+    "answer": [
+     "(a) Shade between x = −3 and x = 5 (both solid), and between y = −1 (dashed) and y = 4 (solid).",
+     "(b) (5, 4): safe, because 5 ≤ 5 and 4 ≤ 4. (−3, −1): not safe, because −1 > −1 is false. (0, 4.5): not safe, because 4.5 ≤ 4 is false.",
+     "(c) The new inequality is −5 ≤ x ≤ 5, and the zone is now 10 units wide."
+    ],
+    "notes": "Points on a solid edge are safe; points on the dashed edge are not."
+   },
+   "hinge": {
+    "q": "Which point is in the region −1 ≤ x < 2 and y > 0?",
+    "opts": [
+     "(−1, 1)",
+     "(2, 1)",
+     "(0, 0)",
+     "(1, −1)"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ −1 ≤ −1 < 2 and 1 > 0",
+     "x = 2 is on the dashed edge",
+     "y = 0 is on the dashed edge",
+     "−1 > 0 is false"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Is the boundary of x ≥ 5 solid or dashed?",
+    "solid: ≥ includes the line",
+    {
+     "ms": [
+      "≥ means 5 counts",
+      "Points on x = 5 are in",
+      "solid"
+     ],
+     "twin": {
+      "q": "Is the boundary of y < −1 solid or dashed?",
+      "a": "dashed",
+      "ms": [
+       "< means −1 doesn't count",
+       "Points on the line are out",
+       "dashed"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Is (−3, 2) in the region x < −2?",
+    "Yes: −3 < −2",
+    {
+     "ms": [
+      "x = −3",
+      "−3 < −2 is true",
+      "Yes"
+     ],
+     "twin": {
+      "q": "Is (1, 4) in the region y ≥ 5?",
+      "a": "No: 4 ≥ 5 is false",
+      "ms": [
+       "y = 4",
+       "4 ≥ 5 is false",
+       "No"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write the inequality for the shaded region.",
+    "y > −1",
+    {
+     "ms": [
+      "Boundary y = −1",
+      "Dashed: > or <",
+      "Shaded above: y > −1"
+     ],
+     "twin": {
+      "q": "Write the inequality for the shaded region.",
+      "a": "x ≤ 2",
+      "ms": [
+       "Boundary x = 2",
+       "Solid: ≤ or ≥",
+       "Shaded left: x ≤ 2"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -5,
+           -5
+          ],
+          [
+           2,
+           -5
+          ],
+          [
+           2,
+           5
+          ],
+          [
+           -5,
+           5
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.28,
+         "width": 0.01
+        }
+       ],
+       "segs": [
+        {
+         "x1": 2,
+         "y1": -5,
+         "x2": 2,
+         "y2": 5,
+         "color": "accent3"
+        }
+       ]
+      }
+     },
+     "graph": {
+      "xr": [
+       -5,
+       5,
+       1
+      ],
+      "yr": [
+       -5,
+       5,
+       1
+      ],
+      "polys": [
+       {
+        "pts": [
+         [
+          -5,
+          -1
+         ],
+         [
+          5,
+          -1
+         ],
+         [
+          5,
+          5
+         ],
+         [
+          -5,
+          5
+         ]
+        ],
+        "color": "accent4",
+        "fill": 0.28,
+        "width": 0.01
+       }
+      ],
+      "segs": [
+       {
+        "x1": -5,
+        "y1": -1,
+        "x2": 5,
+        "y2": -1,
+        "color": "accent3",
+        "dash": true
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Write the inequality for the strip between the dashed lines x = 1 and x = 5.",
+    "1 < x < 5",
+    {
+     "ms": [
+      "Vertical lines: about x",
+      "Dashed: <",
+      "1 < x < 5"
+     ],
+     "twin": {
+      "q": "Write the inequality for the strip between the solid lines y = −2 and y = 3.",
+      "a": "−2 ≤ y ≤ 3",
+      "ms": [
+       "About y",
+       "Solid: ≤",
+       "−2 ≤ y ≤ 3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Is (2, 3) in the region x > 1 and y < 3? Explain.",
+    "No: 3 < 3 is false, so it is on the dashed edge",
+    {
+     "ms": [
+      "2 > 1 ✓",
+      "3 < 3 ✗",
+      "No"
+     ],
+     "twin": {
+      "q": "Is (0, −1) in the region x ≤ 0 and y ≥ −1? Explain.",
+      "a": "Yes: 0 ≤ 0 and −1 ≥ −1",
+      "ms": [
+       "0 ≤ 0 ✓",
+       "−1 ≥ −1 ✓",
+       "Yes"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Write the inequality for the region on or to the left of the line x = −3.",
+    "x ≤ −3",
+    {
+     "ms": [
+      "Left: smaller x",
+      "On the line too: ≤",
+      "x ≤ −3"
+     ],
+     "twin": {
+      "q": "Write the inequality for the region above the dashed line y = 4.",
+      "a": "y > 4",
+      "ms": [
+       "Above: bigger y",
+       "Dashed: >",
+       "y > 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "The region y < 2 has its boundary moved 3 down. Write the new inequality.",
+    "y < −1",
+    {
+     "ms": [
+      "2 − 3 = −1",
+      "The symbol stays",
+      "y < −1"
+     ],
+     "twin": {
+      "q": "The region x ≥ −4 has its boundary moved 5 to the right. Write the new inequality.",
+      "a": "x ≥ 1",
+      "ms": [
+       "−4 + 5 = 1",
+       "The symbol stays",
+       "x ≥ 1"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "How many of (0, 0), (2, 2), (3, −1) and (−1, 1) are in the region 0 ≤ x ≤ 3 and −1 < y ≤ 2?",
+    "2: (0, 0) and (2, 2)",
+    {
+     "ms": [
+      "(0, 0) ✓, (2, 2) ✓",
+      "(3, −1): −1 > −1 ✗",
+      "(−1, 1): 0 ≤ −1 ✗"
+     ],
+     "twin": {
+      "q": "How many of (1, 1), (4, 0), (2, −2) and (0, 3) are in the region 0 < x < 4 and −2 ≤ y < 3?",
+      "a": "2: (1, 1) and (2, −2)",
+      "ms": [
+       "(1, 1) ✓, (2, −2) ✓",
+       "(4, 0): 4 < 4 ✗",
+       "(0, 3): 0 > 0 ✗"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Write two inequalities for the rectangle with corners (1, −2) and (5, 3), not including its edges.",
+    "1 < x < 5 and −2 < y < 3",
+    {
+     "ms": [
+      "x from 1 to 5",
+      "y from −2 to 3",
+      "Edges not included: <"
+     ],
+     "twin": {
+      "q": "Write two inequalities for the rectangle with corners (−4, 0) and (2, 6), including its edges.",
+      "a": "−4 ≤ x ≤ 2 and 0 ≤ y ≤ 6",
+      "ms": [
+       "x from −4 to 2",
+       "y from 0 to 6",
+       "Edges included: ≤"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Find the area of the region −2 ≤ x ≤ 4 and 1 ≤ y ≤ 5.",
+    "24",
+    {
+     "ms": [
+      "Width 6",
+      "Height 4",
+      "6 × 4 = 24"
+     ],
+     "twin": {
+      "q": "Find the area of the region 0 ≤ x ≤ 7 and −3 ≤ y ≤ 0.",
+      "a": "21",
+      "ms": [
+       "Width 7",
+       "Height 3",
+       "21"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "The region 2 ≤ x ≤ 8 and −1 ≤ y ≤ k has area 30. Find k.",
+    "4",
+    {
+     "ms": [
+      "Width 6",
+      "Height 30 ÷ 6 = 5",
+      "−1 + 5 = 4"
+     ],
+     "twin": {
+      "q": "The region −3 ≤ x ≤ 1 and k ≤ y ≤ 2 has area 20. Find k.",
+      "a": "−3",
+      "ms": [
+       "Width 4",
+       "Height 5",
+       "2 − 5 = −3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Write inequalities for the square with opposite corners (−1, 2) and (3, 6), including its edges.",
+    "−1 ≤ x ≤ 3 and 2 ≤ y ≤ 6",
+    {
+     "ms": [
+      "x from −1 to 3",
+      "y from 2 to 6",
+      "≤ for the edges"
+     ],
+     "twin": {
+      "q": "Write inequalities for the square with opposite corners (0, −5) and (4, −1), not including its edges.",
+      "a": "0 < x < 4 and −5 < y < −1",
+      "ms": [
+       "x from 0 to 4",
+       "y from −5 to −1",
+       "<"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "The region x > a contains (2, 0) but not (−1, 0). List the whole-number values a could be.",
+    "−1, 0 and 1",
+    {
+     "ms": [
+      "2 > a, so a < 2",
+      "−1 > a is false, so a ≥ −1",
+      "−1, 0, 1"
+     ],
+     "twin": {
+      "q": "The region y ≤ k contains (0, −3) but not (0, 1). List the whole-number values k could be.",
+      "a": "−3, −2, −1 and 0",
+      "ms": [
+       "k ≥ −3",
+       "k < 1",
+       "−3, −2, −1, 0"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "How many points with whole-number coordinates are in the region −1 < x ≤ 2 and 0 ≤ y < 3?",
+    "9",
+    {
+     "ms": [
+      "x: 0, 1, 2",
+      "y: 0, 1, 2",
+      "3 × 3 = 9"
+     ],
+     "twin": {
+      "q": "How many points with whole-number coordinates are in the region 0 ≤ x < 4 and −2 < y ≤ 0?",
+      "a": "8",
+      "ms": [
+       "x: 0 to 3",
+       "y: −1, 0",
+       "4 × 2 = 8"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Explain why no point is in both x < 1 and x > 4.",
+    "No number is less than 1 and more than 4 at once, so the regions don't overlap",
+    {
+     "ms": [
+      "x < 1: left of x = 1",
+      "x > 4: right of x = 4",
+      "No overlap"
+     ],
+     "twin": {
+      "q": "Explain why no point is in both y ≥ 3 and y ≤ −2.",
+      "a": "No number is at least 3 and at most −2, so the regions don't overlap",
+      "ms": [
+       "Above y = 3",
+       "Below y = −2",
+       "No overlap"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Write the inequality for the region on or above the line y = −2.",
+   "a": "y ≥ −2"
+  },
+  {
+   "q": "Is (3, 1) in the region x ≤ 3 and y > 1? Explain.",
+   "a": "No: 3 ≤ 3 is true, but 1 > 1 is false"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Write the inequality for the region to the left of the dashed line x = 4.",
+   "a": "x < 4"
+  },
+  {
+   "q": "Is (0, 2) in the region x > −1 and y ≤ 2? Explain.",
+   "a": "Yes: 0 > −1 and 2 ≤ 2"
+  }
+ ],
+ "plenary": {
+  "q": "How do you decide whether a boundary is solid or dashed, and which side to shade?",
+  "follow": "Next lesson: lattice points, the points with whole-number coordinates inside a region.",
+  "graph": {
+   "xr": [
+    -5,
+    5,
+    1
+   ],
+   "yr": [
+    -5,
+    5,
+    1
+   ],
+   "polys": [
+    {
+     "pts": [
+      [
+       1,
+       -2
+      ],
+      [
+       4,
+       -2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "color": "accent4",
+     "fill": 0.28,
+     "width": 0.01
+    }
+   ],
+   "segs": [
+    {
+     "x1": 1,
+     "y1": -5,
+     "x2": 1,
+     "y2": 5,
+     "color": "accent3"
+    },
+    {
+     "x1": 4,
+     "y1": -5,
+     "x2": 4,
+     "y2": 5,
+     "color": "accent3"
+    },
+    {
+     "x1": -5,
+     "y1": -2,
+     "x2": 5,
+     "y2": -2,
+     "color": "accent3",
+     "dash": true
+    },
+    {
+     "x1": -5,
+     "y1": 2,
+     "x2": 5,
+     "y2": 2,
+     "color": "accent3",
+     "dash": true
+    }
+   ]
+  },
+  "notes": "Solid for ≤ and ≥, dashed for < and >; test a point to choose the side."
+ }
+}

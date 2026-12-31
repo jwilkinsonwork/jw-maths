@@ -25,4 +25,15 @@
 - Practice similar questions: psim/u4-l2.js writes Gold 1 (both values of k from the area); the rest use the activity generators through pmap.
 - Tests: texD2, tsimD2, tuD2, a brute-force check of 4,500 generated questions re-derived from their text and marked with the engine's own checker (/home/claude/tools/simcheck_u4l2.py), and 400 practice questions. All pass; 42 slides, no page errors; columns fit with answers shown.
 - pmap u4-l2, test_rules U4-L2, publish entry. Unit test bank u4: U4-L1 to U4-L2 (U4-L2: easy 40, medium 96, hard 96; number questions only).
-- Next: U4-L3 Coordinate grid inequalities (pairs of inequalities as regions).
+- (Next was U4-L3: built 31 Dec, below.)
+
+## 31 Dec 2026 — U4-L3 Coordinate grid inequalities
+- make_u4l3.py, u4-l3.lesson.js, u4-l3.checks.js, psim/u4-l3.js. Key words: region, boundary, inequality, dashed line, solid line.
+- L.O.1 regions from one inequality (x > a and x ≤ a; y ≥ b and y < b; naming a shaded region: boundary, solid or dashed, which side). L.O.2 regions from two inequalities (strips like −2 < x ≤ 3; the overlap of x ≥ −1 and y < 3; is a point in the region; changing a limit changes the region). Problem: the safe zone (−3 ≤ x ≤ 5 and −1 < y ≤ 4).
+- The wanted region is shaded (the convention the lesson teaches). Boundaries are drawn as segments, dashed for < and >, because the engine draws vertical lines solid only.
+- Inequality answers: choose the variable and symbol from eight options ("x <" … "y ≥") and type the number; strips: type "from", choose "≤ x <" (eight options), type "to". No typed inequality symbols.
+- Explorer "the region reader": a shaded region; choose the inequality (or, for two inequalities, the point inside) from four options, each wrong one with its own feedback (solid or dashed, which side, which variable, outside the strip; for points, which inequality fails). 4 guided steps, then free play.
+- Practice similar questions: psim/u4-l3.js writes Gold 1 (a limit from the area) and Gold 5 (can two regions overlap, and how many whole numbers are in both); the rest use the activity generators through pmap.
+- Tests: texD3, tsimD3, tuD3, a brute-force check of 4,500 generated questions re-derived from their text and graphs and marked with the engine's checker (/home/claude/tools/simcheck_u4l3.py; it caught a wrong range in 0-yellow-4, fixed), and 800 practice questions. All pass; 42 slides, no page errors; columns fit with answers shown.
+- pmap u4-l3, test_rules U4-L3, publish entry. Unit test bank u4: U4-L1 to U4-L3 (U4-L3: easy 44, medium 204, hard 224).
+- Next: U4-L4 Lattice points.
