@@ -220,6 +220,11 @@ Migration `0025`. Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "
 ## Opened replies (step 6b)
 Migration `0026`: `note_replies_opened`, one row for each reply a member of staff has opened, with when. A reply with no row for someone, or an answer newer than the row, is new to them. It goes when the student, the reply or the member of staff goes.
 
+Migration `0028`: `note_replies.opened_before`. Only the import fills it in, so replies from today's system aren't new to anyone.
+
+## Lessons done on paper (step 6b)
+Migration `0027`: `taught.paper` and `taught.online_from`, on the row a teacher's "Mark as taught" makes. Rules: `platform/auth/README.md`, "Taught and absent".
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

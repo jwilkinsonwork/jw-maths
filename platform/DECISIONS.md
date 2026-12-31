@@ -599,7 +599,7 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
 1. **It's noticed, or the teacher says so.** It then has its automatic due date (part 4, point 4), and can count for the Do Now.
    - **More than half the class has it open at once,** in school hours. No live screen is needed.
    - **3 or more have it open at once,** in school hours, while their teacher has a live screen open.
-   - **The teacher taps "Mark as taught"** (agreed label), for a lesson done on paper or on shared devices.
+   - **The teacher taps "Mark as taught"** (agreed label), for a lesson done on paper or on shared devices. *Since 31 Dec 2026* it offers "Hand in online" (the default) or "Done on paper". See "Step 6b", "J's decisions of 31 Dec 2026".
    - More than half the class handing it in still counts, as before. The teacher is then asked about anyone who never opened it, as for any taught lesson.
 2. **"At once" means open at the same moment.** Today's code adds up everyone in the last 3 hours, even if they've closed it.
 3. **School hours only,** from the school's own setting (8:30 to 3:30 on weekdays unless changed), and never in a holiday. Today's code counts any time.
@@ -769,7 +769,7 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
   - *Built 30 Dec 2026 (step 6a):* see "Design system".
 - **Step 6b: maths on the sites uses the lessons' formatter and KaTeX** (J, 30 Dec 2026). How the formatter is shared between `src/` and `platform/` is settled in 6b. Platform sessions read `src/` files but don't edit them.
   - *Found 30 Dec 2026 (facts for 6b):* the formatter has two parts. `MF.pieces` finds the maths, and `toTex` (in `src/lesson.html`) turns it into what KaTeX draws.
-  - *There are three versions of `MF.pieces`,* and `src/build.py` picks one by unit: `src/u11lib/mathfmt_u11.js` for units 1–4 and 11–14, `src/u7lib/mathfmt_u7.js` for units 7–10, and `src/shared/mathfmt.js` for the rest. They don't always agree: in "3n + 2", only the first draws the n as maths. So the sites need to use the version that question's lesson uses, or the lessons move to one version.
+  - *There are three versions of `MF.pieces`,* and `src/build.py` picks one by unit: `src/u11lib/mathfmt_u11.js` for units 1–4 and 11–14, `src/u7lib/mathfmt_u7.js` for units 7–10, and `src/shared/mathfmt.js` for the rest. They don't always agree: in "3n + 2", only the first draws the n as maths. So the sites need to use the version that question's lesson uses, or the lessons move to one version. *Settled (a fact, 31 Dec 2026):* the lessons moved to one version, `src/u11lib/mathfmt_u11.js`, and `toTex` is now `src/shared/totex.js`. The sites read both.
 - **The "groups" permission** is split into seeing and changing (labels to agree with J in step 6). Seeing defaults to the class's teachers and the school admin; changing stays with the school admin and staff they grant it to. PP, SEND and EAL get a school switch, off until the school admin turns it on, and the import skips them while it's off. Turning the switch off deletes the PP, SEND and EAL groups held, after a warning, asked twice and logged for the company. `student_groups` holds SEND's status: SEN support, EHCP or not set. Until step 6, the server keeps today's rule. (J, 30 Dec 2026)
 
 **Step 7: the company console**
@@ -790,6 +790,14 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - Marking happens in To mark. Home only shows how many of each, with "Start marking".
 - "Redos" on Home counts redos waiting for the teacher.
 - Whether practice answers need their own line is decided here (see Open).
+- Look again at the overdue line on the class card. One student who never finishes can keep a lesson in it; J leaves that as built until this step (31 Dec 2026).
+- **Optional photos of work** (J, 31 Dec 2026; recorded now, built here):
+  - Every lesson, online or on paper, shows "Add photos of your work (optional)".
+  - A student can add up to 5 photos, or a PDF.
+  - They go into Cloud Storage, in the school's own folder. The teacher sees them with the lesson.
+  - An upload never creates a deadline or a "missing".
+  - Pupil work never goes into any AI tool. This is also J's school's policy.
+  - A school admin setting decides how long the photos are kept. The default is the end of the school year.
 
 **The switch-over (step 10)**
 - **Once lessons are served from Firebase Hosting on J's domain, both public copies of today's site go off when the 2-week read-only fallback ends** (J, 28 Dec 2026):
@@ -842,6 +850,7 @@ Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
   - a set-up checklist for a new school (classes, staff, codes, settings);
   - the Lessons screen (show, hide, order), which they can grant to others, for example a head of department, as a permission (J, 30 Dec 2026);
   - holidays move to the school admin's Settings (today they sit inside Outstanding work);
+  - a setting for how long photos of work are kept, with the end of the school year as the default (J, 31 Dec 2026). **Not built yet:** it comes with the photos, in step 9;
   - the school admin exports or deletes one student's data on request, the company sees the log, and deletion asks twice and can't be undone.
 
 **Parents** (J, 30 Dec 2026)
@@ -976,7 +985,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 **What was built** (facts, not new decisions)
 - **One codebase, three sites:** staff, student and company, in Preact with Vite. Only staff has screens. Every package is pinned to one exact version, and the monthly check is in the README.
 - **Nothing loads from outside our own site.** Each page tells the browser to refuse it, and a test fails if a page asks. The one exception is the real sign-in, which has to talk to Google.
-- **Maths** sits behind one function that uses the lessons' own code, read when the site is built. `src/shared/totex.js` doesn't exist yet, so maths shows in the plain maths font for now, and one test fails and says so.
+- **Maths** sits behind one function that uses the lessons' own code, read when the site is built. `src/shared/totex.js` has been on `main` since 30 Dec 2026, so maths is drawn as in the lessons.
 - **The staff side menu** in J's order, with Classes opened out as drawn, and the profile menu at the bottom (dark mode, text size, sign out). The other dark mode is built but not offered.
 - **Teacher Home,** as designed. Its figures come from two new read-only server requests, `/api/home/teacher` and `/api/home/find` (`platform/auth/src/home.js`). A third, `/api/notes/reply-opened`, records that a reply was opened. Step 4 had no request for a class's last taught lesson, last set work or names to search.
 - **"Not built yet" pages** for everything whose screen isn't designed. They're for the testing site only.
@@ -1003,6 +1012,23 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **The overdue line** counts lessons a teacher set before the last work set, past the class's deadline, that at least one student hasn't finished. Excused counts as finished.
 - **Opened replies** are kept for each member of staff (migration `0026`). On Home a reply opens in place, with the note it answers. New ones come first, and "2 new" counts them all.
 - **The spinner** is Lucide's `loader-circle`. Lucide's plain `loader` is a ring of spokes, not a circle.
+
+**J's decisions of 31 Dec 2026**
+- **"Students to support" stays on the old unit** until the new unit's first lesson is due.
+- **A lesson marked "Don't count it"** is left out of work missing.
+- **A student who joins late** is left out for lessons taught before they joined.
+- **Replies brought over at the switch-over** count as already opened.
+- **The overdue line:** one student who never finishes can keep a lesson in it. Left as built until step 9.
+- **Accepted as built:** "the next lesson" is the next one the class was taught; a student who opens a lesson late has their own deadline; "new" is kept for each teacher; a reply opens on Home with the note it answers; "1 older lesson overdue" opens the Set work tab; the Compare classes link shows only for 2 or more classes; and the spinner is `loader-circle`.
+- **Paper lessons: "Mark as taught" offers "Hand in online" (the default) or "Done on paper".** A paper lesson has no online deadline. Nobody is listed as missing for it, in "Students to support" or in the overdue line. Its status reads "on paper".
+- **Optional photos of work** are recorded now and built with step 9. See "Requirements for later steps", step 9.
+
+**How they were built** (facts, not new decisions; what J hasn't agreed is under Open)
+- **"Mark as taught"** was inventoried first: `platform/sites/INVENTORY.md`, "Mark as taught". Nothing in it is retired. Migration `0027` keeps the choice.
+- **For now it sits on a class's "Teach a lesson" page,** which is a "Not built yet" page, for that class's next lesson. Its real place is the top of the live lesson.
+- **On the testing site** the choice is remembered until the tab is closed, but Home doesn't change, because it shows recorded answers.
+- **A paper lesson still counts as taught** for the next lesson, the last taught lesson and the Do Now.
+- **Replies the import brings over** carry the time they were answered as "opened before" (migration `0028`). If the student answers again later, it's new again.
 
 **Placeholders, and what fills them**
 
@@ -1041,7 +1067,7 @@ Not code. These are J's to arrange:
 |---|---|
 | **What data is held** about students, parents and staff, and why | To write, from `platform/db/migrations` and the file folders. One page, kept up to date with each new table |
 | **Where it's held** | Records, files and server code: London. **Live lessons: Belgium,** because Google has no London option for that database. It holds ids and work, not names, and is cleared at midnight. Sign-in is Firebase Auth: where Google keeps those accounts must be checked and stated |
-| **How long each kind is kept** | Agreed so far: live data until midnight; "Opened lesson", absences and leaving the lesson, this academic year plus last; errors and sign-in logs 90 days; saved boards until the end of the school year; everything of a school's, 90 days after its subscription ends. **Still to agree:** a student's work, marks and strengths after they leave the school, and backups |
+| **How long each kind is kept** | Agreed so far: live data until midnight; "Opened lesson", absences and leaving the lesson, this academic year plus last; errors and sign-in logs 90 days; saved boards until the end of the school year; photos of work (step 9) until the end of the school year, unless the school admin changes it; everything of a school's, 90 days after its subscription ends. **Still to agree:** a student's work, marks and strengths after they leave the school, and backups |
 | **Who can see what** | Built: students, parents, teachers, leaders, school admins and company accounts, each limited by database rules. To write up as one table |
 | **Which other companies handle it** (sub-processors) | Google Cloud and Firebase. Google or Microsoft for staff sign-in. Wonde or Groupcall, once the school system link is built. Any added later must be listed first |
 | **Everything held about one student, exported** | Step 7. The export must also include their files |
@@ -1083,27 +1109,24 @@ Open questions for J:
 - **The colour for each unit** (J, 29–30 Dec 2026): choose the colours, each keeping white text at 4.5:1 or better in light and dark mode.
 - **The results colours** (J, 30 Dec 2026): objectives, percentages, Mind the Gap levels and test difficulty get one small set of their own, agreed with J when Class analysis is designed.
 - **The name of the alternative dark mode setting** (J, 30 Dec 2026): J to agree.
-- **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. The lessons chat is storing the fonts inside those pages (J, 30 Dec 2026). This stays open until J says it's done.
+- **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. The lessons chat is storing the fonts inside those pages (J, 30 Dec 2026). *A fact, 31 Dec 2026:* commit `c701487` on `main` says it has done this and re-released every lesson. This stays open until J says it's done.
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **"Students to support": what J's rule doesn't say** (30 Dec 2026)
-  - *Built, to confirm:* "the next lesson" is the next one the class was taught, whichever it was; a student with a later deadline of their own isn't missing it until that passes; and the unit is the furthest one the class has been taught anything in.
-  - **The last lesson of each unit is easy to miss.** The count covers one unit, as today. Once the class starts the next unit it moves on, often before the old unit's last lesson is due. *Recommended:* stay on the old unit until the new one's first lesson is due.
-  - A lesson marked as taught but done on paper would list the whole class once its deadline passes. Should "Mark as taught" ask whether there's work to hand in?
-  - A taught lesson with "Don't count it" on it has no deadline, so it still counts as missing once the next lesson is taught. Leave it out? *Recommended:* yes.
-  - A student who joins a class is listed for lessons taught before they came, until they're excused. Leave those out? *Recommended:* yes.
-- **The overdue line on the class card** (30 Dec 2026): one student who never finishes keeps a lesson in the count all year. *Recommended:* leave it for now, and look again with the lesson status grid (step 9).
-- **Replies at the switch-over** (30 Dec 2026): the import can't tell which have been read, so every old reply would show as new. *Recommended:* count imported ones as opened.
+- **"Mark as taught" on paper: what J's rule doesn't say** (31 Dec 2026). Each is built as recommended, to confirm. The numbers are the inventory's.
+  - **M1. The lesson already had a deadline.** It goes while the lesson is on paper, and comes back if the choice is changed to "Hand in online". If it passed in between, the lesson is due 8am the next Monday after the change. A new deadline can't be set while it's on paper.
+  - **M2. It was noticed live too, or most of the class hands it in online.** The teacher's choice wins: it stays on paper.
+  - **M3. A student does it online anyway.** Their work is saved and they can hand it in. It shows as complete once it is, and as "on paper" until then. An excused student stays "excused".
+- **"Students to support": which lesson starts a new unit** (31 Dec 2026). *Built, to confirm:* the first of the new unit's lessons to be due, whichever it is. A lesson done on paper or marked "Don't count it" doesn't move the count on. If a teacher takes the new unit's deadlines off, the count moves on once the next lesson has been taught, the same as for work missing.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):
   - due dates: "Due today", "Due tomorrow", "Due Friday", "Due 19 January", "Was due Monday", "No deadline";
   - empty cards: "Nothing taught yet", "No lesson after this one yet", "Nothing set yet", "No work yet", "No classes yet", "No replies yet";
-  - the extra line on the class card: "1 older lesson overdue", "2 older lessons overdue";
   - on a reply: "New", and "The note:" before the note it answers;
+  - "Mark as taught" (31 Dec 2026): "Students hand it in here, by its deadline." and "No online deadline, and nobody is listed as missing it." under the two choices; "Taught", "On paper" and "Hand in online. Due Monday" once it's pressed; "Change" and "Undo"; "That didn't save. Try again.";
   - "My settings" for the profile menu, and "Skip the menu" (for keyboard users);
   - the messages when a sign-in is refused (`platform/sites/src/staff/refused.js`) and "You've been signed out. Sign in to carry on."
 - **Dark mode and text size are kept in the browser,** as today, so they don't follow a teacher to another computer (30 Dec 2026). Keep them with the account instead?

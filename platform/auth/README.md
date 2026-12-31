@@ -144,7 +144,7 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 | `POST /api/completion/settings/change` | the school admin; for a class, also its teachers with `set:completion` | `values` (`{ key: value }`, null to clear), `cls` | the same as `/completion/settings` |
 
 - `need` (from loading and saving): `{ status, level, parts, passMark, completedAt }`, or null for a student with no level set. `parts` lists only what their level needs, as `{ type, colour, need, done, of }` with both L.O.s together; it's empty once complete. **Lesson pages show this and hold no rules of their own.**
-- `status`: `not-started`, `incomplete`, `complete`, `excused`, `not-set` (staff only), or `unknown`. `unknown` means the work can't be judged: its lesson version isn't in the catalogue yet, or it was imported from today's platform without the saved work.
+- `status`: `not-started`, `incomplete`, `complete`, `excused`, `on-paper` (the class did it on paper, and this student hasn't completed it online), `not-set` (staff only), or `unknown`. `unknown` means the work can't be judged: its lesson version isn't in the catalogue yet, or it was imported from today's platform without the saved work.
 - Settings: `doneGreen`, `doneYellow`, `doneRed` (the set numbers, 10 to 100), `doneExpectedRed` (true or false), `donePassMark` (0 to 100; 0 is off). `doneDoNow` and `level` are shown but can't be changed here.
 - Every save counts the work section by section into `lesson_completion`, and judges it by the settings of each class the student does that lesson in. Each class's answer is kept (`lesson_completed`). A problem with the counting never stops a save: the company gets one error a day, and the lesson is counted again when its status is next read.
 - **Code that changes a student's or class's level, or one of these settings, must call `settle`** for the students it affects. It judges their unfinished lessons by the new rules. Reading statuses also does it.
@@ -171,7 +171,7 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 | `POST /api/strengths/class` | as `/gap/class` | `cls` | each student's topics, and how many are at each status |
 | `POST /api/strengths/judge` | staff who teach them, the school admin | `student`, `topic`, `value` (`secure`, `needs` or null), `note` | the student's record |
 | `POST /api/due/student` | student, parent; staff who may read their book | `lessons`, `student` (staff only) | each lesson's `{ at, kind }`: `set`, `automatic`, `own` (they opened it late), or null. If more than one of their classes has a date for it, that's the first of them, and `classes` has each one's |
-| `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates |
+| `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates. A lesson done on paper has none, and can't be given one (409 `on-paper`) |
 
 - **Parents** see their child's list and statuses exactly as the child does, and can't change anything.
 - `why` is a list of `{ why, lesson, at }`. The screen puts it into words, such as "wrong exit ticket, Unit 5, Lesson 3". `why` is one of: `exit-wrong`, `exit-missing`, `wrong-green`, `wrong-yellow`, `wrong-red`, `unfinished-green`, `unfinished-yellow`, `unfinished-red`, `donow:<lesson>` or `test:<id>`.
@@ -490,12 +490,13 @@ Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The s
 | Request | Who | Sends | Gets |
 |---|---|---|---|
 | `POST /api/taught/class` | the class's teachers, leaders, the school admin | `cls` | `asks`: the taught lessons the teacher still has to answer for, each with `lesson`, `title`, `taughtAt`, `due` and the `students` who never opened it (none for a lesson with only a "Mark as taught" tap); `may`: whether they can mark |
-| `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
+| `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `paper` (it was done on paper), `undo` (the tap is the only sign it was taught), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
 | `POST /api/taught/absent` | the class's teachers, the school admin | `cls`, `lesson`, `marks`: `{ <student id>: "absent" or "here" }` | as `/taught/lesson` |
-| `POST /api/taught/button` ("Mark as taught") | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back) | as `/taught/lesson` |
+| `POST /api/taught/button` ("Mark as taught") | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back), `paper` (true for "Done on paper"; false, or left out, for "Hand in online") | as `/taught/lesson` |
 
 - **`noticeTaught` runs once a minute.** It asks the database which schools have students in lessons today, then looks at one school at a time. It reads who's there from the live database, never from what a page tells the server.
 - **`how`** is `live` (noticed), `button` or `handed`. A lesson can have more than one, and is due from the first. Where `button` is the only one, the teacher isn't asked about anybody. Only `live` and `button` count for the Do Now, as today's live lessons do.
+- **On paper** (J, 31 Dec 2026; migration `0027`) is the teacher's word, so it wins over the other signs. `classDates` in `src/due.js` gives the lesson no date for that class, so everything that reads a date follows: nobody is missing it, asked about or checked. Changed back to online, it has its date again, or 8am the next Monday if that passed in between.
 - **A live screen** is `screen/<staff id>/<page>` in the live database. The rules let only the class's own teachers write it, and `public/live.js` does it for them. **So a teacher's page must join only to show a live screen,** or with `view: false` for the lesson's own buttons, which doesn't say one is open.
 - **Nobody is checked for a lesson they never opened, except** (`countNeverOpened`): marked Here for a taught lesson; or homework past its due date, if they aren't marked absent and were in the class when it was set. It's done when the work is next read, like every due-date check, so no job runs.
 - "Never opened" also means no saved work, no hand-in and no "Opened lesson", so imported work counts as opened.
@@ -745,12 +746,12 @@ Three requests, staff only. The page is in `platform/sites/`.
 
 | Request | Gives |
 |---|---|
-| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson, the next lesson, the last work set (its deadline, and how many have finished), how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
+| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson, the next lesson, the last work set (its deadline, and how many have finished), whether it was done on paper, how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
 | `/api/home/find` | The students, classes and lessons the search box looks through: a teacher's own classes, or the whole school for leaders and the school admin. Students who have left aren't in it. Read only |
 | `/api/notes/reply-opened` | Records that this member of staff has opened a reply (`{ reply }`, its id), so it isn't new to them any more. Only for staff who teach the class, and the school admin |
 
-- **"Students to support"** is J's rule of 30 Dec 2026, written out in `platform/sites/INVENTORY.md`. `countsFrom` in `src/support.js` says when a lesson starts to count as missing. `test/support.test.js` tests the rule by itself, and checks the two parts that didn't change against today's `src/analysis.js`. `test/home.test.js` tests it through the server.
-- **A reply is new** until this member of staff has opened it since the student last answered (`note_replies_opened`, migration `0026`).
+- **"Students to support"** is J's rule of 30 and 31 Dec 2026, written out in `platform/sites/INVENTORY.md`. `countsFrom` in `src/support.js` says when a lesson starts to count as missing. `test/support.test.js` tests the rule by itself, and checks the two parts that didn't change against today's `src/analysis.js`. `test/home.test.js` tests it through the server.
+- **A reply is new** until this member of staff has opened it since the student last answered (`note_replies_opened`, migration `0026`). One the import brought over counts as opened (`opened_before`, migration `0028`).
 - **"Next lesson"** follows `taught`: the newest lesson that counted as taught, then the next published one in the same subject and year.
 - **The testing site has no server yet,** so it shows this server's answers, recorded for made-up teachers. **If you change either request, run `npm run record` in `platform/sites`.** `npm run test:server` there fails until you do.
 

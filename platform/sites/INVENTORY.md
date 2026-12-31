@@ -72,10 +72,18 @@ A taught lesson that nobody set already has a deadline: 8am the next Monday (ste
 
 A student who's excused from that lesson is left out for it.
 
-**What J hasn't said, and what was built** (the questions are under Open in `platform/DECISIONS.md`):
+**Left out of work missing** (J, 31 Dec 2026):
+- a lesson done on paper, for the whole class;
+- a lesson marked "Don't count it", for the whole class. If a teacher then sets it, it counts again (step 4's rule);
+- a lesson taught before the student joined the class, for that student.
+
+**Which lessons:** one unit's. The count stays on the old unit until the new unit's first lesson is due (J, 31 Dec 2026). In full:
+- It's the furthest unit with a taught lesson whose deadline has passed. A lesson done on paper or marked "Don't count it" doesn't move it on.
+- If nothing is due yet, it's the furthest unit the class has been taught anything in. If nothing has been taught, the furthest one with any work.
+
+**Accepted as built** (J, 31 Dec 2026):
 - **"The next lesson"** is the next one the class was taught, whichever it was. It needn't be the next in the unit.
 - **A student with a later deadline of their own** isn't missing it until that passes. Step 4 gives one to a student who first opens a lesson late.
-- **Which lessons:** the furthest unit the class has been taught anything in. If nothing has been taught, the furthest one with any work. Once the class starts a new unit, the count moves on to it, so the old unit's last lesson can drop out before it's due.
 
 **As today:**
 - **Right first time** counts the activities, problem solving, multiple choice, misconception questions and concept checks. Not the Do Now, key words, exit tickets, hinge questions or practice.
@@ -84,7 +92,7 @@ A student who's excused from that lesson is left out for it.
 
 **What was wrong with today's "work missing"** (`compute()` in `src/analysis.js`, lines 68 to 74): a lesson counted as taught once any one student had opened it. So one student working ahead listed the whole class, a lesson that had only just started listed everyone, and excused students were still listed. Its book questions part went when book questions were retired (21 Dec 2026).
 
-**Checked by** `platform/auth/test/support.test.js` and `home.test.js`: a student working ahead, a lesson just started, no deadline, an excused student. The two parts that stay are checked against today's code on the same made-up work.
+**Checked by** `platform/auth/test/support.test.js` and `home.test.js`: a student working ahead, a lesson just started, no deadline, an excused student, a new unit, "Don't count it", a late joiner and a paper lesson. The two parts that stay are checked against today's code on the same made-up work.
 
 ## Older overdue work: how it's counted
 One line on the class card (Q4). It counts lessons that:
@@ -92,13 +100,16 @@ One line on the class card (Q4). It counts lessons that:
 - are past the class's deadline;
 - at least one student hasn't finished. Excused counts as finished, and students at Not set aren't counted.
 
-It opens the class's Set work tab. There's no line when there are none. **One student who never finishes keeps a lesson in the count all year.** Its wording is open.
+A lesson done on paper is never in it (J, 31 Dec 2026).
+
+It opens the class's Set work tab. There's no line when there are none. **One student who never finishes keeps a lesson in the count all year.** J leaves this as built until step 9 (31 Dec 2026).
 
 ## Replies: when one is new
 - New until the teacher opens it (Q12). **It's recorded for each member of staff,** so in a class with two teachers it stays new for the one who hasn't opened it.
 - On Home a reply shows its first line. Pressing it opens the whole reply and the note it answers, and records that it was opened.
 - New ones come first, then the newest. Three are shown, and "2 new" counts all of them.
 - If a student changes their answer, it's new again.
+- Replies brought over at the switch-over count as already opened (J, 31 Dec 2026).
 
 ## "Next lesson": how it's worked out
 J's rule: the one after the last lesson marked as taught. What J hasn't said, and what was built:
@@ -111,7 +122,7 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 ---
 
 ## "Mark as taught": the inventory
-Written on 31 Dec 2026, before "Hand in online" and "Done on paper" were added.
+Written on 31 Dec 2026, before "Hand in online" and "Done on paper" were added. They're built now. Until the Live class header is, the button sits on a class's "Teach a lesson" page, for its next lesson.
 
 **In today's live site there's no such button.** `src/live/Code.gs` (`noteTaught`, `taughtSets`) works out by itself that a lesson was taught: 3 or more of the class in it at once, or more than half have handed it in. A teacher can only take one out, with "Don't count it" (`src/outstanding.js`). J agreed the button and its name on 26 Dec 2026, and step 5 built its server part (`button` in `platform/auth/src/taught.js`). No page has used it until now. So this lists what step 5's version does.
 
@@ -331,6 +342,7 @@ Where each goes was agreed on 29–30 Dec 2026 ("Outstanding work (retired)" in 
 | **Staff accounts:** add, remove, teacher, leader or school admin, whose classes are whose | Design: school admin. Names and school emails, no keys |
 | **Permissions:** by role and by person, "a person's setting wins", locked by the company | Design: school admin |
 | **Settings:** parent access, how practice is marked, percentages, leaving lessons, school hours | Design: school admin |
+| **New: how long photos of work are kept.** Default: the end of the school year (J, 31 Dec 2026) | **Not built yet.** Design: school admin. It comes with the photos, in step 9 |
 | Settings: emails to students (send from, sender name, replies, test) | Already decided: SucceedEd's own email |
 | **School:** download everything as a zip, and what the company has changed | Design: school admin |
 | **Health:** page versions, check for updates, problems grouped, clear them | Design: company console (Q9) |
@@ -373,4 +385,6 @@ Not a full inventory: see the top.
 16. The staff sign-in page (the front door is step 7).
 17. Search results, and the profile menu.
 18. The older overdue line on the class card, and an opened reply on Home.
-19. The end of a live lesson, with the exit ticket groups and Whole-class feedback (Q7).
+19. "Mark as taught", with its two choices, and the class card for a lesson done on paper.
+20. "Add photos of your work (optional)", for students, and where the teacher sees them (step 9).
+21. The end of a live lesson, with the exit ticket groups and Whole-class feedback (Q7).
