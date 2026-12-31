@@ -159,6 +159,43 @@ test("the menu is in J's order, and every link and button on it and on Home open
   clean(p); await p.context().close();
 });
 
+const TEACH = "/staff/#/class/00000000-0000-4000-8000-0000000006b0/teach"; // 8A's, whose next lesson is Unit 5, Lesson 6
+const taughtFor = async (p) => { await p.goto(site.url + TEACH); const part = p.getByRole("region", { name: "Unit 5, Lesson 6: Rounding to one significant figure" }); await part.waitFor(); return part; };
+
+test("Mark as taught: \"Hand in online\" unless they choose \"Done on paper\", all with the keyboard. It can be changed and undone, and stays after a reload", async () => {
+  const p = await site.page("/staff/", { at: NOW }); await signIn(p, "Robin Tallowmere");
+  const part = await taughtFor(p), box = p.getByRole("dialog", { name: "Mark as taught" }), says = part.getByRole("status"), online = box.getByRole("radio", { name: /^Hand in online/ }), paper = box.getByRole("radio", { name: /^Done on paper/ });
+  const on = () => p.evaluate(() => document.activeElement.innerText.trim());
+  await part.getByRole("button", { name: "Mark as taught" }).focus(); await p.keyboard.press("Enter"); await box.waitFor();
+  assert.deepEqual([await online.isChecked(), await paper.isChecked()], [true, false]);
+  assert.equal(await words(box), "Mark as taught Unit 5, Lesson 6: Rounding to one significant figure Hand in online Students hand it in here, by its deadline. Done on paper No online deadline, and nobody is listed as missing it. Mark as taught Cancel");
+  // put away, with nothing changed
+  await p.keyboard.press("Escape"); assert.equal(await box.count(), 0); assert.deepEqual([await words(says), await on()], ["", "Mark as taught"]);
+  // on paper
+  await p.keyboard.press("Enter"); await box.waitFor(); await online.focus(); await p.keyboard.press("ArrowDown"); assert.equal(await paper.isChecked(), true);
+  await p.keyboard.press("Enter"); await box.waitFor({ state: "detached" });
+  assert.deepEqual([await words(says), await on()], ["Taught On paper", "Change"]);
+  await p.reload(); await says.getByText("On paper").waitFor();
+  // online after all
+  await part.getByRole("button", { name: "Change" }).click(); assert.equal(await paper.isChecked(), true, "it opens on what they chose");
+  await online.check(); await box.getByRole("button", { name: "Save" }).click(); await box.waitFor({ state: "detached" });
+  assert.equal(await words(says), "Taught Hand in online. Due Monday");
+  await part.getByRole("button", { name: "Undo" }).click(); await part.getByRole("button", { name: "Mark as taught" }).waitFor();
+  assert.deepEqual([await words(says), await on(), await part.getByRole("button").count()], ["", "Mark as taught", 1]);
+  clean(p); await p.context().close();
+});
+
+test("Mark as taught: readable, nothing spills, and focus shows, in every mode, on a computer and a phone", async () => {
+  await Promise.all(Object.entries(MODES).flatMap(([mode, settings]) => [[1280, 900], [390, 844]].map(async ([width, height]) => {
+    const p = await site.page("/staff/", { at: NOW, settings, width, height }), look = async (when) => { const { found } = await tooFaint(p); assert.deepEqual([found, await spills(p)], [[], []], `${mode}, ${width}, ${when}`); };
+    await signIn(p, "Robin Tallowmere"); const part = await taughtFor(p);
+    await part.getByRole("button", { name: "Mark as taught" }).click(); await look("choosing");
+    for (const key of ["Tab", "Tab", "Shift+Tab", "Shift+Tab"]) { await p.keyboard.press(key); assert.ok(await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return document.activeElement.closest("dialog") && s.outlineStyle === "solid" && parseFloat(s.outlineWidth) >= 3; }), `${mode}, ${width}: ${key}`); }
+    await p.getByRole("radio", { name: /^Done on paper/ }).check(); await p.getByRole("dialog").getByRole("button", { name: "Mark as taught" }).click(); await part.getByText("On paper").waitFor(); await look("on paper");
+    clean(p); await p.context().close();
+  })));
+});
+
 test("keyboard: everything on the menu and Home can be reached in order, and shows clearly when it is", async () => {
   const p = await site.page("/staff/", { at: NOW });
   await p.getByRole("button", { name: "Robin Tallowmere" }).waitFor();

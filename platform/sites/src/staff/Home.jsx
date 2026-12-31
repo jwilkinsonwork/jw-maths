@@ -57,9 +57,11 @@ function ClassCard({ c, now }) {
   );
 }
 
-// The last work set: which lesson, how many have finished it, and when it's due. Once everyone has finished, the date goes
+// The last work set: which lesson, how many have finished it, and when it's due. Once everyone has finished, the date goes.
+// A lesson done on paper has neither (J, 31 Dec 2026)
 function Work({ set, now }) {
   if (!set) return <div class="ds-panel ds-stack"><span class="ds-muted">Last work set</span><b class="ds-todo-detail">Nothing set yet</b></div>;
+  if (set.paper) return <div class="ds-panel ds-stack"><span class="ds-muted">{set.name.split(": ")[0]} set</span><b class="ds-todo-detail">On paper</b></div>;
   const all = set.of > 0 && set.finished >= set.of;
   return (
     <div class="ds-panel ds-stack"><span class="ds-muted">{set.name.split(": ")[0]} set</span>

@@ -1,6 +1,7 @@
 // The Lucide icons, from the design system. Only the ones named here go into a site.
 import arrowRight from "#design/icons/arrow-right.svg?raw";
 import chartColumn from "#design/icons/chart-column.svg?raw";
+import check from "#design/icons/check.svg?raw";
 import chevronDown from "#design/icons/chevron-down.svg?raw";
 import circleQuestionMark from "#design/icons/circle-question-mark.svg?raw";
 import clock from "#design/icons/clock.svg?raw";
@@ -21,7 +22,7 @@ import ticket from "#design/icons/ticket.svg?raw";
 import triangleAlert from "#design/icons/triangle-alert.svg?raw";
 import users from "#design/icons/users.svg?raw";
 
-const ICONS = { arrowRight, chartColumn, chevronDown, circleQuestionMark, clock, eye, hand, house, info, loaderCircle, logOut, menu, messageSquare, pencil, presentation, rotateCcw, search, settings, ticket, triangleAlert, users };
+const ICONS = { arrowRight, chartColumn, check, chevronDown, circleQuestionMark, clock, eye, hand, house, info, loaderCircle, logOut, menu, messageSquare, pencil, presentation, rotateCcw, search, settings, ticket, triangleAlert, users };
 // what's inside the <svg>, without Lucide's own size and colour: design.css sets those
 const inside = Object.fromEntries(Object.entries(ICONS).map(([name, svg]) => [name, svg.replace(/<!--[\s\S]*?-->/, "").replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, "").trim()]));
 

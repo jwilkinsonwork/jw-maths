@@ -44,7 +44,7 @@ Who can sign in is chosen when the site is built:
 | `local` | The same three, through step 3's real sign-in and server, on the emulators | `npm run local` and `npm run test:server` |
 | `server` | Real Google and Microsoft accounts, with step 3's checks | ks-learn-dev, once it has the server and database |
 
-**Why the testing site doesn't use the real sign-in yet:** ks-learn-dev serves pages only. Step 3's checks run in our server code and look people up in the database, and neither is there (Cloud SQL waits until about 3 months before launch). So the testing build shows what the real server said to the made-up teachers, recorded in `testing/answers.json`. Only the dates move, by whole weeks. Opening a reply is remembered until the tab is closed.
+**Why the testing site doesn't use the real sign-in yet:** ks-learn-dev serves pages only. Step 3's checks run in our server code and look people up in the database, and neither is there (Cloud SQL waits until about 3 months before launch). So the testing build shows what the real server said to the made-up teachers, recorded in `testing/answers.json`. Only the dates move, by whole weeks. Opening a reply, and what's chosen in "Mark as taught", are remembered until the tab is closed. Home doesn't change after "Mark as taught", because its figures are recorded. On the local build it does.
 
 If a test says those answers are out of date, record them again:
 ```bash

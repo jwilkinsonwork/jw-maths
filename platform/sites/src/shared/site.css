@@ -7,6 +7,9 @@
 .site-column { display: flex; flex-direction: column; gap: var(--ds-space-8); }
 .site-way { justify-content: space-between; text-align: left; }
 .site-way > span { display: flex; flex-direction: column; }
+[role="status"]:empty { position: absolute; } /* so it takes no room, or gap, in a row until it says something */
+.site-choice { padding: var(--ds-space-3) 0; }
+.site-choice > span { display: flex; flex-direction: column; }
 .site-search { flex: 0 1 27rem; min-width: 0; }
 .site-reply { display: block; box-sizing: border-box; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .site-reply-when { display: flex; gap: var(--ds-space-2); align-items: center; }

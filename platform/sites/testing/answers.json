@@ -65,6 +65,7 @@
          "at": "2027-01-18T08:00:00.000Z",
          "kind": "set"
         },
+        "paper": false,
         "finished": 18,
         "of": 28
        },
@@ -100,6 +101,7 @@
          "at": "2027-01-11T08:00:00.000Z",
          "kind": "set"
         },
+        "paper": false,
         "finished": 21,
         "of": 27
        },
@@ -132,6 +134,7 @@
         "id": "MA-Y8-U5-L8",
         "name": "Unit 5, Lesson 8: Applying rounding and estimating knowledge to solve problems",
         "due": null,
+        "paper": false,
         "finished": 30,
         "of": 30
        },
@@ -164,6 +167,7 @@
          "at": "2027-01-18T08:00:00.000Z",
          "kind": "set"
         },
+        "paper": false,
         "finished": 0,
         "of": 26
        },
@@ -1643,6 +1647,218 @@
       }
      ]
     }
+   },
+   "taught": {
+    "00000000-0000-4000-8000-0000000006b0": {
+     "lesson": "MA-Y8-U5-L6",
+     "not": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b0",
+       "name": "8A",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U5-L6",
+      "title": "Rounding to one significant figure",
+      "may": true,
+      "paper": false,
+      "undo": false,
+      "due": null,
+      "taught": null
+     },
+     "online": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b0",
+       "name": "8A",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U5-L6",
+      "title": "Rounding to one significant figure",
+      "may": true,
+      "paper": false,
+      "undo": true,
+      "due": {
+       "at": "2027-01-18T08:00:00.000Z",
+       "kind": "automatic"
+      },
+      "taught": {
+       "how": "button"
+      }
+     },
+     "paper": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b0",
+       "name": "8A",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U5-L6",
+      "title": "Rounding to one significant figure",
+      "may": true,
+      "paper": true,
+      "undo": true,
+      "due": null,
+      "taught": {
+       "how": "button"
+      }
+     }
+    },
+    "00000000-0000-4000-8000-0000000006b1": {
+     "lesson": "MA-Y8-U6-L3",
+     "not": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b1",
+       "name": "8B",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U6-L3",
+      "title": "Sharing in a ratio",
+      "may": true,
+      "paper": false,
+      "undo": false,
+      "due": null,
+      "taught": null
+     },
+     "online": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b1",
+       "name": "8B",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U6-L3",
+      "title": "Sharing in a ratio",
+      "may": true,
+      "paper": false,
+      "undo": true,
+      "due": {
+       "at": "2027-01-18T08:00:00.000Z",
+       "kind": "automatic"
+      },
+      "taught": {
+       "how": "button"
+      }
+     },
+     "paper": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b1",
+       "name": "8B",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U6-L3",
+      "title": "Sharing in a ratio",
+      "may": true,
+      "paper": true,
+      "undo": true,
+      "due": null,
+      "taught": {
+       "how": "button"
+      }
+     }
+    },
+    "00000000-0000-4000-8000-0000000006b2": {
+     "lesson": "MA-Y8-U6-L1",
+     "not": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b2",
+       "name": "8C",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U6-L1",
+      "title": "Parts and wholes",
+      "may": true,
+      "paper": false,
+      "undo": false,
+      "due": null,
+      "taught": null
+     },
+     "online": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b2",
+       "name": "8C",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U6-L1",
+      "title": "Parts and wholes",
+      "may": true,
+      "paper": false,
+      "undo": true,
+      "due": {
+       "at": "2027-01-18T08:00:00.000Z",
+       "kind": "automatic"
+      },
+      "taught": {
+       "how": "button"
+      }
+     },
+     "paper": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b2",
+       "name": "8C",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U6-L1",
+      "title": "Parts and wholes",
+      "may": true,
+      "paper": true,
+      "undo": true,
+      "due": null,
+      "taught": {
+       "how": "button"
+      }
+     }
+    }
    }
   },
   "one": {
@@ -1689,6 +1905,7 @@
          "at": "2027-01-18T08:00:00.000Z",
          "kind": "set"
         },
+        "paper": false,
         "finished": 9,
         "of": 25
        },
@@ -2328,6 +2545,78 @@
       }
      ]
     }
+   },
+   "taught": {
+    "00000000-0000-4000-8000-0000000006b5": {
+     "lesson": "MA-Y8-U5-L1",
+     "not": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b5",
+       "name": "8E",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U5-L1",
+      "title": "Rounding using a number line",
+      "may": true,
+      "paper": false,
+      "undo": false,
+      "due": null,
+      "taught": null
+     },
+     "online": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b5",
+       "name": "8E",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U5-L1",
+      "title": "Rounding using a number line",
+      "may": true,
+      "paper": false,
+      "undo": true,
+      "due": {
+       "at": "2027-01-18T08:00:00.000Z",
+       "kind": "automatic"
+      },
+      "taught": {
+       "how": "button"
+      }
+     },
+     "paper": {
+      "ok": true,
+      "cls": {
+       "id": "00000000-0000-4000-8000-0000000006b5",
+       "name": "8E",
+       "subject": "maths",
+       "keyStage": 3,
+       "yearGroup": 8,
+       "specification": null,
+       "tier": null,
+       "scienceRoute": null
+      },
+      "lesson": "MA-Y8-U5-L1",
+      "title": "Rounding using a number line",
+      "may": true,
+      "paper": true,
+      "undo": true,
+      "due": null,
+      "taught": {
+       "how": "button"
+      }
+     }
+    }
    }
   },
   "none": {
@@ -2794,7 +3083,8 @@
       }
      ]
     }
-   }
+   },
+   "taught": {}
   }
  }
 }

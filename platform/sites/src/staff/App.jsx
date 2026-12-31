@@ -64,7 +64,7 @@ function Inside({ out }) {
     <div class="ds-shell ds-shell--page">
       <a class="ds-skip" href="#main" onClick={(e) => { e.preventDefault(); heading.current?.focus(); }}>Skip the menu</a>
       <Menu at={at} me={me} classes={home?.classes} />
-      <main id="main">{at === "" ? <Home me={me} home={home} failed={failed} again={load} openReply={openReply} now={now} heading={heading} /> : <NotBuilt at={at} classes={home?.classes} heading={heading} />}</main>
+      <main id="main">{at === "" ? <Home me={me} home={home} failed={failed} again={load} openReply={openReply} now={now} heading={heading} /> : <NotBuilt at={at} classes={home?.classes} heading={heading} now={now} changed={load} />}</main>
     </div>
   );
 }

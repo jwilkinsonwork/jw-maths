@@ -56,6 +56,25 @@ test("opening a reply is kept on the server. If it can't be, the reply is still 
   await p.context().close();
 });
 
+test("Mark as taught is kept on the server, and Home follows. A lesson set and then done on paper says so on its card", async () => {
+  const p = await site.page("/staff/", { at: clock.now }), cls = "00000000-0000-4000-8000-0000000006b0", row = async () => (await t.admin.query("select lesson_id, paper from taught where class_id = $1 and how = 'button' order by lesson_id", [cls])).rows, card = p.getByRole("article").nth(1);
+  const said = async () => (await card.innerText()).replace(/\s+/g, " ");
+  await signIn(p, "Robin Tallowmere"); await card.getByRole("link", { name: "Teach for 8A" }).click();
+  await p.getByRole("button", { name: "Mark as taught" }).click(); await p.getByRole("radio", { name: /^Done on paper/ }).check();
+  const box = p.getByRole("dialog");
+  await p.route("**/api/taught/button", (r) => r.abort());
+  await box.getByRole("button", { name: "Mark as taught" }).click(); await box.getByRole("alert").getByText("That didn't save. Try again.").waitFor(); assert.deepEqual(await row(), []);
+  await p.unroute("**/api/taught/button"); await box.getByRole("button", { name: "Mark as taught" }).click(); await box.waitFor({ state: "detached" });
+  assert.deepEqual(await row(), [{ lesson_id: "MA-Y8-U5-L6", paper: true }]);
+  assert.ok(await p.getByRole("heading", { name: /^Unit 5, Lesson 6/ }).isVisible(), "still the lesson they marked, so it can be changed");
+  await p.getByRole("link", { name: "Home", exact: true }).click(); await card.getByText("Unit 5, Lesson 7").waitFor();
+  assert.match(await said(), /Last taught: Unit 5, Lesson 6: .* 18 of 28 finished Due Monday/);
+  await t.admin.query("insert into set_lessons (school_id, class_id, lesson_id, lesson_title, due, set_at) values ('testa', $1, 'MA-Y8-U5-L6', 'Rounding to one significant figure', $2, $3)", [cls, new Date(clock.now + 7 * 864e5), new Date(clock.now)]);
+  await p.reload(); await card.waitFor(); assert.match(await said(), /Unit 5, Lesson 6 set On paper Students to support 4 in Unit 5/);
+  await t.admin.query("delete from set_lessons where class_id = $1 and lesson_id = 'MA-Y8-U5-L6'", [cls]); await t.admin.query("delete from taught where class_id = $1 and how = 'button'", [cls]);
+  assert.deepEqual(p.problems.filter((x) => !/ERR_FAILED/.test(x)), []); await p.context().close();
+});
+
 test("an account that isn't the school's is refused, and says why", async () => {
   const p = await site.page();
   await p.getByRole("button", { name: "Robin's own Gmail account" }).click();
