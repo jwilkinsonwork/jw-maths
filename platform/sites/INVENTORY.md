@@ -110,6 +110,41 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 
 ---
 
+## "Mark as taught": the inventory
+Written on 31 Dec 2026, before "Hand in online" and "Done on paper" were added.
+
+**In today's live site there's no such button.** `src/live/Code.gs` (`noteTaught`, `taughtSets`) works out by itself that a lesson was taught: 3 or more of the class in it at once, or more than half have handed it in. A teacher can only take one out, with "Don't count it" (`src/outstanding.js`). J agreed the button and its name on 26 Dec 2026, and step 5 built its server part (`button` in `platform/auth/src/taught.js`). No page has used it until now. So this lists what step 5's version does.
+
+| What it does now | |
+|---|---|
+| **The name,** "Mark as taught" | Kept |
+| **Its place:** the Live class header | Kept, once that screen is built |
+| **Who can press it:** the class's teachers and the school admin. Leaders can only look | Kept |
+| **When:** any time of day, in or out of school hours | Kept |
+| **Which lessons:** any that's published | Kept |
+| **Pressing it** says the lesson was taught now. Pressing it again changes nothing | **Changed by J:** it now asks "Hand in online" (the default) or "Done on paper". Choosing again changes the answer, and not when it was taught |
+| **Taking it back** removes the press, and never what was noticed live or handed in | Kept |
+| **Work already checked** at a deadline stays checked when it's taken back | Kept, and the same when the choice changes |
+| **It gives the lesson a deadline,** 8am the next Monday, unless a teacher has set one, the class has no usual deadline, or it's marked "Don't count it" | Kept for "Hand in online". **Changed by J:** none for "Done on paper". **M1** |
+| **"Students to support" and the overdue line** count the lesson once its deadline passes | Kept for "Hand in online". **Changed by J:** never for "Done on paper" |
+| **It's kept beside the other two signs** (noticed live, handed in by more than half the class), and the lesson is due from the first | Kept for "Hand in online". For "Done on paper": **M2** |
+| **Nobody is asked who was absent** if the press is the only sign it was taught | Kept. "Done on paper" has no deadline, so nobody is asked then either (step 5's rule: never ask where the answer changes nothing) |
+| **A teacher can still mark a student Here,** who's then checked at the deadline | Kept for "Hand in online". With no deadline there's nothing to check |
+| **A deadline set by hand, and pressed by that date:** it follows the taught rule, not the homework rule | Kept for "Hand in online" |
+| **The lesson's status** for each student: Complete, Incomplete, Not started, Excused | **Changed by J:** "on paper". **M3** |
+| **It counts for the Do Now** | Kept, for both |
+| **It's the "last taught" lesson on Home,** so the next lesson moves on | Kept, for both |
+| **It helps decide which class a lesson belongs to,** for a student in two classes in one subject | Kept, for both |
+
+**Proposed for retirement:** nothing.
+
+**Questions for J.** J's answer says what a paper lesson does, but not these. Each says what was built, so it can be tried.
+- **M1. The lesson already had a deadline.** *Built:* it goes while the lesson is on paper, and comes back if the choice is changed to "Hand in online". If it passed in between, the lesson is due 8am the next Monday after the change, so nobody is suddenly late. A new deadline can't be set while it's on paper.
+- **M2. It was noticed live too, or most of the class hands it in online.** *Built:* the teacher's choice wins. It stays on paper, with no deadline.
+- **M3. A student does the lesson online anyway.** *Built:* their work is saved and they can hand it in, as always. It shows as complete once it is. Until then it reads "on paper".
+
+---
+
 ## Home
 | Feature | Goes to |
 |---|---|
