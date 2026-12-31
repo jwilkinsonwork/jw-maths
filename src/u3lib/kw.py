@@ -71,4 +71,10 @@ KW = {
    ["غير صحيح أبدًا", "কখনো সত্য নয়", "永不成立", "Jamais vrai", "Nigdy nieprawdziwe", "Nunca verdadeiro", "Niciodată adevărat", "Nunca verdadero", "Asla doğru değil", "Ніколи не правильне", "کبھی درست نہیں"]),
  "derive": k("Derive", "To work out a new fact from one you already know.", "from 3x > 12, derive 3x + 5 > 17 and x > 4", "Work out a new fact from a known one.",
    ["يستنتج", "নির্ণয় করা", "推出", "Déduire", "Wyprowadzić", "Deduzir", "A deduce", "Deducir", "Türetmek", "Вивести", "اخذ کرنا"]),
+ "equation": k("Equation", "Two expressions that are equal: it has an = sign, and its solution is one value.", "5x − 3 = 2x + 9 gives x = 4", "Two expressions that are equal (=).",
+   ["معادلة", "সমীকরণ", "方程", "Équation", "Równanie", "Equação", "Ecuație", "Ecuación", "Denklem", "Рівняння", "مساوات"]),
+ "negative coefficient": k("Negative coefficient", "A negative number multiplying the letter.", "in 10 − 3x, the coefficient of x is −3", "A negative number in front of the letter.",
+   ["معامل سالب", "ঋণাত্মক সহগ", "负系数", "Coefficient négatif", "Współczynnik ujemny", "Coeficiente negativo", "Coeficient negativ", "Coeficiente negativo", "Negatif katsayı", "Від'ємний коефіцієнт", "منفی ضریب"]),
+ "reverse": k("Reverse", "Turn the inequality symbol round: < becomes > and ≤ becomes ≥.", "−2x > 6: ÷ (−2) reverses > to <, so x < −3", "Turn the symbol round.",
+   ["يعكس", "উল্টানো", "反转", "Inverser", "Odwrócić", "Inverter", "A inversa", "Invertir", "Ters çevirmek", "Змінити на протилежний", "الٹنا"]),
 }

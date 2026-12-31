@@ -84,4 +84,14 @@
 - Practice similar questions: psim/u3-l7.js writes Gold 5 (x on both sides from a bar model); the rest use the activity generators through pmap.
 - Tests: texC7, tsimC7, tuC7, a brute-force check of 4,500 generated questions on its own grid (/home/claude/tools/simcheck_u3l7.py) and of 400 practice questions. All pass; 42 slides, no page errors. The green activity diagrams lose their bottom when answers are shown (the engine fix is waiting on J).
 - pmap u3-l7, test_rules U3-L7, publish entry. Unit test bank u3: U3-L1 to U3-L7 (U3-L7: easy 34, medium 120, hard 72).
-- Next: U3-L8 Manipulating inequalities and equations (written methods, unknowns on both sides, multiplying by a negative turns the symbol round).
+- (Next was U3-L8: built 31 Dec, below.)
+
+## 31 Dec 2026 — U3-L8 Manipulating inequalities and equations (Unit 3 complete)
+- make_u3l8.py, u3-l8.lesson.js, u3-l8.checks.js, psim/u3-l8.js. Key words added to u3lib/kw.py: equation, negative coefficient, reverse (solution set and inverse operation reused).
+- L.O.1 written methods: the same steps as an equation (x on both sides, brackets, undoing a division); an equation gives one value, an inequality a set. L.O.2 negative numbers: multiplying or dividing both sides by a negative reverses the symbol (shown on a number line: 4 > 2 becomes −4 < −2), or add the x term to both sides to keep x positive. Problem: the cooling drink (25 − 4t < 5, t > 5, first whole minute 6).
+- Steps are written in words (Take 2x off both sides, Divide by 3), as in U3-L6, not as − 2x: shorthand.
+- Explorer "the order keeper": a > b on a number line from −12 to 12, an operation applied to both numbers (+3, −4, + (−3), × 2, ÷ 2, × (−1), × (−2), ÷ (−2)); students predict "The symbol stays" or "The symbol reverses", then see the new positions. 4 guided steps, then free play. The test predicts 30 free-play operations from their sign.
+- Practice similar questions: psim/u3-l8.js writes Gold 1 (two brackets), Gold 2 (integers that satisfy two inequalities), Gold 4 (is the equation's solution in the set?) and Gold 5 (cooling); the rest use the activity generators through pmap.
+- Tests: texC8, tsimC8 (flags only the test's whole-number check on half boundaries), tuC8, a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l8.py, solution sets compared on a grid) and of 1,600 practice questions. All pass; 42 slides, no page errors; columns fit with answers shown.
+- pmap u3-l8, test_rules U3-L8, publish entry. Unit test bank u3: U3-L1 to U3-L8 (U3-L8: easy 192, medium 240, hard 240).
+- Unit 3 is complete. Next: the Unit 4 rebuild in the engine (12 lessons; keep Gradient Slash, Laser Line and Temple Escape).
