@@ -217,8 +217,9 @@ def P(x, y, label=None, color="accent1", left=False):
     if label: d["label"] = label
     if left: d["left"] = True
     return d
-def LN4(m=None, c=0, vx=None, color="accent3", dash=False):
+def LN4(m=None, c=0, vx=None, color="accent3", dash=False, label=None, lx=None, ly=None):
     d = {"vx": vx} if vx is not None else {"m": m, "c": c}
     d["color"] = color
     if dash: d["dash"] = True
+    if label: d["label"], d["lx"], d["ly"] = label, lx, ly
     return d

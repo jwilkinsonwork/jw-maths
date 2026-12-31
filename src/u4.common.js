@@ -961,3 +961,8 @@ Object.assign(EXTRA_GRAPHS, {
 });
 // number lines are wide and short: let them use the width of the slide or card (the standard diagram box is sized for square diagrams)
 if (typeof document !== "undefined" && document.head && typeof document.createElement === "function") { const st = document.createElement("style"); st.textContent = ".svgwrap:has(> svg[data-inl]){width:100% !important;max-width:640px !important;align-self:center} .tier .svgwrap:has(> svg[data-inl]){width:auto !important;max-width:100% !important} .sbody .col .svgwrap:has(> svg[data-inl]){max-width:600px !important}"; document.head.appendChild(st); }
+
+// ---------- Unit 4: grids use "polys" for shaded shapes, so the Unit 11 polygon panels move to another key ----------
+// graph() tries EXTRA_GRAPHS keys before drawing a coordinate grid; a grid spec with polys: [...] would otherwise be sent to the panels drawer.
+EXTRA_GRAPHS.polyPanels = EXTRA_GRAPHS.polys; delete EXTRA_GRAPHS.polys;
+const POLYS4 = (panels, o = {}) => ({ polyPanels: { panels, ...o } });
