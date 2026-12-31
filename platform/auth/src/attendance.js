@@ -7,7 +7,8 @@
 //
 // It isn't a register. Teachers are asked only about students who never opened a lesson that was taught, and not where the
 // only sign of that is their own "Mark as taught": it was done on paper or on shared devices, so not opening it says nothing.
-// They can still mark someone Here, who is then checked.
+// They can still mark someone Here, who is then checked. A lesson marked as "Done on paper" has no deadline, so nobody is asked
+// about or checked, even if it was noticed as well.
 import { Refused } from "./requests.js";
 import { classToRead, classTaughtBy } from "./access.js";
 import { lessonId } from "./lessons.js";
@@ -116,18 +117,19 @@ export async function classView(t) {
   };
 }
 
-// One lesson of a class: { cls, lesson, title, may, taught: { at, how } or null, due, students: [{ id, name, mark, openedAt, ask }] }.
+// One lesson of a class: { cls, lesson, title, may, taught: { at, how } or null, paper: it was done on paper, undo: "Mark as taught" is
+// the only sign it was taught, so taking that back means it wasn't, due, students: [{ id, name, mark, openedAt, ask }] }.
 // students: those who never opened it, or were checked without opening it, or have a mark. ask: a teacher needs to say.
 export async function lessonOf(t, cls, lesson) {
   const { db } = t;
-  const { people, rows, about } = await whoToAsk(db, cls, [lesson]), { due, taught: ways } = about(cls.id, lesson);
+  const { people, rows, about } = await whoToAsk(db, cls, [lesson]), { due, taught: ways, paper } = about(cls.id, lesson);
   const taught = taughtBy(about(cls.id, lesson)) || ways.find((x) => x.how !== "handed") || ways[0];
   const marks = (await db.query("select student_id, mark from absences where class_id = $1 and lesson_id = $2", [cls.id, lesson])).rows.filter((m) => people.has(m.student_id));
   const checks = new Map((await db.query("select student_id, opened_at, counted_at from lesson_checks where lesson_id = $1 and student_id = any($2)", [lesson, [...people.keys()]])).rows.map((r) => [r.student_id, r]));
   const never = new Map(rows.map((r) => [r.id, r])), mark = new Map(marks.map((m) => [m.student_id, m.mark]));
   return {
     cls: aboutClass(cls), lesson, title: (await titles(db, [lesson])).get(lesson) ?? null, may: cls.teaches,
-    taught: taught ? { at: date(taught.at), how: taught.how } : null, due: showDue(due),
+    taught: taught ? { at: date(taught.at), how: taught.how } : null, paper, undo: ways.length > 0 && ways.every((x) => x.how === "button"), due: showDue(due),
     students: [...people.values()].filter((p) => never.has(p.id) || mark.has(p.id) || checks.get(p.id)?.counted_at)
       .map((p) => ({ id: p.id, name: p.name, mark: mark.get(p.id) ?? null, openedAt: checks.get(p.id)?.opened_at ?? null, ask: !!never.get(p.id)?.ask })),
   };

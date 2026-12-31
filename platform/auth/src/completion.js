@@ -126,15 +126,20 @@ export function judge(counts, level, settings) {
   };
 }
 
-// complete stays complete; then excused; then, for a student with no level set, nothing is expected.
+// complete stays complete; then excused; then a lesson the class did on paper (J, 31 Dec 2026), whatever they've done of it online;
+// then, for a student with no level set, nothing is expected.
 // "unknown": the lesson version isn't in the catalogue yet, so it can't be judged.
-function statusOf({ completed, excused, level, started, counts, saved = true }) {
+function statusOf({ completed, excused, paper, level, started, counts, saved = true }) {
   if (completed) return "complete";
   if (excused) return "excused";
+  if (paper) return "on-paper";
   if (!level) return "not-set";
   if (saved && !counts) return "unknown";
   return started ? "incomplete" : "not-started";
 }
+
+// in a query: this class did this lesson on paper (taught.js)
+const ON_PAPER = (cls, lesson) => `exists (select 1 from taught y where y.class_id = ${cls} and upper(y.lesson_id) = ${lesson} and y.paper)`;
 
 const usedBy = (level, settings) => JSON.stringify({ ...Object.fromEntries(COMPLETION.map((k) => [k, settings[k]])), level });
 
@@ -156,7 +161,6 @@ export async function countLesson({ db }, studentId, lesson, saved, marked = nul
   const work = s.parts ? countWork(saved ? parse(saved.state) : {}, s.parts, s.marks || {}) : { started: true, counts: null };
   const judged = classes.map((c) => ({ ...c, j: work.counts ? judge(work.counts, c.level, c.settings) : { met: false, parts: [], passMark: null } }));
   const [{ class_id: cls, level, j }] = judged;
-  let completed = null;
   if (saved) {
     if (marked && s.parts) await uncomplete(db, studentId, lesson, parse(saved.state), s.parts, s.marks || {}, marked);
     const counted = (await db.query( // none if a newer save has been counted since this copy was read: that one stands
@@ -165,11 +169,11 @@ export async function countLesson({ db }, studentId, lesson, saved, marked = nul
          where lesson_completion.save_no <= excluded.save_no returning id`,
       [studentId, lesson, saved.version ?? "", saved.save_no, work.started, work.counts && JSON.stringify(work.counts)])).rows.length > 0;
     if (counted && work.started) await complete(db, judged.filter((c) => c.j.met).map((c) => ({ ...c, lesson })));
-    completed = (await db.query("select completed_for($1, $2, $3) as at", [studentId, lesson, cls])).rows[0].at;
   }
+  const { at, paper } = (await db.query(`select completed_for($1, $2, $3) as at, ${ON_PAPER("$3", "$2")} as paper`, [studentId, lesson, cls])).rows[0], completed = saved ? at : null;
   if (!level) return null;
   return {
-    status: statusOf({ completed, excused: s.excused, level, ...work }), level,
+    status: statusOf({ completed, excused: s.excused, paper, level, ...work }), level,
     parts: completed ? [] : j.parts, passMark: completed ? null : j.passMark, completedAt: completed,
   };
 }
@@ -259,7 +263,7 @@ async function statuses(t, who) {
   await settle(t, { students: [...new Set(who.map((w) => w.id))] }, [...new Set(who.map((w) => w.lesson))]);
   const rows = (await db.query(
     `select c.started, c.counts is not null as counted, completed_for(w.student_id, w.lesson_id, w.class_id) as completed_at, p.save_no > 0 as saved,
-            exists (select 1 from excused x where x.student_id = w.student_id and x.lesson_id = w.lesson_id) as excused,
+            exists (select 1 from excused x where x.student_id = w.student_id and x.lesson_id = w.lesson_id) as excused, ${ON_PAPER("w.class_id", "w.lesson_id")} as paper,
             (select max(h.handed_in_at) from handins h where h.student_id = w.student_id and h.lesson_id = w.lesson_id and not h.draft) as handed_in_at
        from unnest($1::text[], $2::text[], $3::uuid[]) with ordinality as w (student_id, lesson_id, class_id, n)
        left join lesson_completion c on c.student_id = w.student_id and c.lesson_id = w.lesson_id
@@ -267,7 +271,7 @@ async function statuses(t, who) {
   return who.map((w, i) => {
     const r = rows[i];
     return {
-      ...w, status: statusOf({ completed: r.completed_at, excused: r.excused, level: w.level, started: r.started, counts: r.counted, saved: r.saved || !!r.handed_in_at }),
+      ...w, status: statusOf({ completed: r.completed_at, excused: r.excused, paper: r.paper, level: w.level, started: r.started, counts: r.counted, saved: r.saved || !!r.handed_in_at }),
       completedAt: r.completed_at, handedInAt: r.handed_in_at,
     };
   });
@@ -292,13 +296,13 @@ export async function student(t) {
 }
 
 // Staff: { cls, lessons: [ids] } -> each student in the class now, with their statuses by this class's settings, and how many are at each status.
-// counts: { lesson: { of, complete, incomplete, "not-started", excused, unknown } }. Students with no level set aren't in them.
+// counts: { lesson: { of, complete, incomplete, "not-started", excused, "on-paper", unknown } }. Students with no level set aren't in them.
 export async function classStatuses(t) {
   const { db, input } = t;
   const cls = await classToRead(t, input.cls);
   const lessons = wanted(input.lessons);
   const people = await peopleIn(db, [cls.id]), of = new Map(people.map((p) => [p.id, {}]));
-  const counts = Object.fromEntries(lessons.map((l) => [l, { of: 0, complete: 0, incomplete: 0, "not-started": 0, excused: 0, unknown: 0 }]));
+  const counts = Object.fromEntries(lessons.map((l) => [l, { of: 0, complete: 0, incomplete: 0, "not-started": 0, excused: 0, "on-paper": 0, unknown: 0 }]));
   for (const r of await statuses(t, people.flatMap((p) => lessons.map((lesson) => ({ id: p.id, class_id: cls.id, level: p.level, lesson }))))) {
     of.get(r.id)[r.lesson] = { status: r.status, completedAt: r.completedAt, handedInAt: r.handedInAt };
     if (r.level) { counts[r.lesson].of++; counts[r.lesson][r.status]++; }

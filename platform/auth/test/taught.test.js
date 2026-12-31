@@ -252,7 +252,7 @@ test("the job has no way into a school with no lessons going on, and no request 
 
 const tap = (who, on = true, body = {}) => (p[who] || pupils[who]).api("/taught/button", { cls: c8, lesson: L, taught: on, ...body });
 
-test("the button: a lesson done on paper has its date from the tap, at any time of day, and can be taken back", async () => {
+test("the button: a lesson handed in online has its date from the tap, at any time of day, and can be taken back", async () => {
   at("2027-01-12T16:10:00Z"); // after school
   const r = await tap("teacher");
   assert.deepEqual([r.json.taught, r.json.due], [{ at: "2027-01-12T16:10:00.000Z", how: "button" }, { at: "2027-01-18T08:00:00.000Z", kind: "automatic" }]);
@@ -286,6 +286,70 @@ test("the button: noticed as well, it's one lesson with its first date; taking t
   assert.deepEqual((await taught()).map((x) => x.how), ["handed"]);
 });
 
+// J, 31 Dec 2026: "Hand in online", as it is unless they say, or "Done on paper"
+const dueNow = async (cls = c8) => (await p.teacher.api("/due/class", { cls, lessons: [L] })).json.due[L];
+const setDate = (due, who = "teacher") => p[who].api("/due/change", { cls: c8, lesson: L, due });
+
+test("on paper: no deadline. The choice can be changed, which never changes when it was taught, and can be taken back", async () => {
+  const r = (await tap("teacher", true, { paper: true })).json;
+  assert.deepEqual([r.taught, r.paper, r.undo, r.due], [{ at: "2027-01-12T10:00:00.000Z", how: "button" }, true, true, null]);
+  assert.deepEqual([r.students.map((x) => x.ask), (await p.teacher.api("/taught/class", { cls: c8 })).json.asks], [Array(6).fill(false), []]);
+  at("2027-01-13T10:00:00Z");
+  const online = (await tap("admin")).json;
+  assert.deepEqual([online.taught.at, online.paper, online.due], ["2027-01-12T10:00:00.000Z", false, { at: "2027-01-18T08:00:00.000Z", kind: "automatic" }], "its deadline, as if it had never been on paper");
+  assert.deepEqual((await t.admin.query("select paper, by_staff_id from taught")).rows, [{ paper: false, by_staff_id: p.admin.id }], "one row, and who last chose");
+  const again = (await tap("teacher", true, { paper: true })).json;
+  assert.deepEqual([again.taught.at, again.paper, again.due], ["2027-01-12T10:00:00.000Z", true, null]);
+  const off = (await tap("teacher", false)).json;
+  assert.deepEqual([off.taught, off.paper, off.undo, off.due, await taught()], [null, false, false, null, []]);
+});
+
+test("on paper: a date set by hand goes, and comes back with \"Hand in online\". It can't be given a new one until then", async () => {
+  await setDate("2027-01-15T08:00:00Z");
+  assert.equal((await tap("teacher", true, { paper: true })).json.due, null);
+  const no = await setDate("2027-01-22T08:00:00Z");
+  assert.deepEqual([no.status, no.json.error], [409, "on-paper"]);
+  assert.equal((await setDate(null)).status, 200, "taking one off is fine: there isn't one"); assert.equal(await dueNow(), null);
+  await t.admin.query("update set_lessons set due = '2027-01-15T08:00:00Z' where lesson_id = $1", [L]);
+  assert.deepEqual((await tap("teacher")).json.due, { at: "2027-01-15T08:00:00.000Z", kind: "set" });
+  assert.equal((await setDate("2027-01-22T08:00:00Z")).json.due[L].at, "2027-01-22T08:00:00.000Z");
+});
+
+test("changed to \"Hand in online\" after its deadline would have passed: the next Monday, so nobody is suddenly late", async () => {
+  for (const set of [false, true]) {
+    at("2027-01-12T10:00:00Z");
+    if (set) await setDate("2027-01-15T08:00:00Z");
+    await tap("teacher", true, { paper: true });
+    at("2027-01-20T10:00:00Z"); // the Wednesday after both
+    assert.equal((await tap("teacher")).json.due.at, "2027-01-25T08:00:00.000Z", set ? "set by hand" : "automatic");
+    await tap("teacher", false);
+  }
+});
+
+test("on paper: the teacher's word wins over what was noticed or handed in. Taking it back leaves it taught, and handed in online", async () => {
+  const deadline = "2027-01-18T08:00:00.000Z", sign = (how) => t.admin.query("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, $4)", [c8, L, new Date(clock.now), how]);
+  for (const how of ["live", "handed"]) for (const first of ["sign", "tap"]) {
+    await t.admin.query("delete from taught"); at("2027-01-12T10:00:00Z");
+    if (first === "sign") { await sign(how); assert.equal((await dueNow()).at, deadline); }
+    const r = (await tap("teacher", true, { paper: true })).json;
+    if (first === "tap") await sign(how);
+    const now = (await p.teacher.api("/taught/lesson", { cls: c8, lesson: L })).json;
+    assert.deepEqual([r.paper, now.paper, now.undo, now.due], [true, true, false, null], `${how}, ${first} first`);
+    assert.deepEqual((await p.teacher.api("/taught/class", { cls: c8 })).json.asks, [], "nobody is asked who was absent");
+    const back = (await tap("teacher", false)).json;
+    assert.deepEqual([back.taught.at, back.paper, back.due.at], ["2027-01-12T10:00:00.000Z", false, deadline]);
+    // and much later, it isn't suddenly overdue
+    await tap("teacher", true, { paper: true }); at("2027-02-03T10:00:00Z");
+    for (let twice = 0; twice < 2; twice++) assert.equal((await tap("teacher", false)).json.due.at, "2027-02-08T08:00:00.000Z");
+  }
+});
+
+test("on paper for one class says nothing about another", async () => {
+  await tap("teacher", true, { paper: true });
+  await p.otherTeacher.api("/taught/button", { cls: c7, lesson: L, taught: true });
+  assert.deepEqual([await dueNow(), (await p.otherTeacher.api("/due/class", { cls: c7, lessons: [L] })).json.due[L].at], [null, "2027-01-18T08:00:00.000Z"]);
+});
+
 test("the button: the class's teachers and the school admin only, for a real lesson", async () => {
   const no = async (who, body, status, error) => { const r = await tap(who, true, body); assert.deepEqual([r.status, r.json.error], [status, error], `${who} ${JSON.stringify(body)}`); };
   await no("leader", {}, 403, "not-your-class");
@@ -296,6 +360,8 @@ test("the button: the class's teachers and the school admin only, for a real les
   await no("teacher", { lesson: "MA-Y8-U88-L1" }, 404, "no-lesson");
   await no("teacher", { lesson: "../x" }, 400, "lesson");
   await no("teacher", { taught: "yes" }, 400, "taught");
+  await no("teacher", { paper: "yes" }, 400, "paper");
+  await no("leader", { paper: true }, 403, "not-your-class");
   assert.deepEqual(await taught(), []);
   assert.equal((await tap("head")).json.ok, true, "a school admin who doesn't teach it can");
 });

@@ -2,6 +2,7 @@
 //   set        the date a teacher gave the class (none, if they took it off)
 //   automatic  taught but not set: 8am the next Monday, skipping holidays. Taught: noticed live, or a teacher says so
 //              (taught.js), or more than half the class has handed it in
+//   none       the teacher says it was done on paper (J, 31 Dec 2026), whatever else is known about it
 //   own        a student who first opened it after the class's date, and wasn't checked at it: 8am the next Monday after that
 import { settingsFor } from "./settings.js";
 import { classToRead, classTaughtBy, studentToRead, HAS_LEFT } from "./access.js";
@@ -28,15 +29,16 @@ const isDay = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 
 // The dates these classes' lessons are due, and when each was set and taught.
 // -> of(class id, lesson): { at, kind: "set" | "automatic" } or null (no date)
-//    about(class id, lesson): { due: the same, setAt (or null), taught: [{ at, how: "live" | "button" | "handed" }] }, the first of each
+//    about(class id, lesson): { due: the same, setAt (or null), taught: [{ at, how: "live" | "button" | "handed" }], the first of each,
+//      paper: it was done on paper, counted: false if it was only taught, and is marked "Don't count it" }
 export async function classDates(db, classIds, lessons) {
   const ids = [...new Set(classIds.filter(Boolean))];
-  const none = { due: null, setAt: null, taught: [] };
+  const none = { due: null, setAt: null, taught: [], paper: false, counted: true };
   if (!ids.length || !lessons.length) return { of: () => null, about: () => none, holidays: [] };
   const rows = (await db.query(
-    `select 'set' as kind, x.class_id, upper(x.lesson_id) as lesson, x.due as at, x.set_at as made, false as skip from set_lessons x where x.class_id = any($1) and upper(x.lesson_id) = any($2)
-      union all select y.how, y.class_id, y.lesson, y.at, null, exists (select 1 from not_counted n where n.class_id = y.class_id and upper(n.lesson_id) = y.lesson)
-        from (select x.how, x.class_id, upper(x.lesson_id) as lesson, min(x.at) as at from taught x where x.class_id = any($1) and upper(x.lesson_id) = any($2) group by 1, 2, 3) y
+    `select 'set' as kind, x.class_id, upper(x.lesson_id) as lesson, x.due as at, x.set_at as made, false as skip, false as paper, null::timestamptz as online_from from set_lessons x where x.class_id = any($1) and upper(x.lesson_id) = any($2)
+      union all select y.how, y.class_id, y.lesson, y.at, null, exists (select 1 from not_counted n where n.class_id = y.class_id and upper(n.lesson_id) = y.lesson), y.paper, y.online_from
+        from (select x.how, x.class_id, upper(x.lesson_id) as lesson, min(x.at) as at, bool_or(x.paper) as paper, max(x.online_from) as online_from from taught x where x.class_id = any($1) and upper(x.lesson_id) = any($2) group by 1, 2, 3) y
       order by made desc nulls last, at`, [ids, lessons])).rows;
   const holidays = await holidaysOf(db), settings = await settingsFor(db, ids);
   const made = new Map();
@@ -50,6 +52,13 @@ export async function classDates(db, classIds, lessons) {
     // a taught lesson has a date of its own only where nobody has set it: from the first time it counted as taught
     if (!x.setAt && !x.due && !r.skip && settings(r.class_id).due !== "none") x.due = { at: nextMonday(r.at.getTime(), holidays), kind: "automatic" };
     x.taught.push({ at: r.at.getTime(), how: r.kind });
+    if (r.paper) x.paper = true;
+    if (r.skip && x.setAt === null) x.counted = false;
+    if (r.online_from) x.onlineFrom = r.online_from.getTime();
+  }
+  for (const x of made.values()) {
+    if (x.paper) x.due = null;
+    else if (x.due && x.onlineFrom >= x.due.at) x.due = { ...x.due, at: nextMonday(x.onlineFrom, holidays) }; // it passed while the lesson was on paper: nobody is suddenly late
   }
   const about = (classId, lesson) => made.get(`${classId} ${lesson}`) || none;
   return { of: (classId, lesson) => about(classId, lesson).due, about, holidays };
@@ -122,13 +131,14 @@ export async function classView(t) {
 }
 
 // Staff who teach the class, and the school admin: { cls, lesson, due: a time ("2027-01-18T08:00:00Z"), or null to take the
-// date off } -> as classView gives. Set or automatic, any lesson's date can be changed or taken off (J, 25 Dec 2026). If the
-// old date has already passed, the work was checked then, and stays checked.
+// date off } -> as classView gives. Set or automatic, any lesson's date can be changed or taken off (J, 25 Dec 2026). One done on
+// paper can't be given a date: "Mark as taught" has to say "Hand in online" first. If the old date has already passed, the work was checked then, and stays checked.
 export async function change(t) {
   const { ctx, db, input } = t;
   const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson);
   const due = input.due === null ? null : typeof input.due === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/.test(input.due) ? new Date(input.due) : undefined;
   if (due === undefined || (due && Number.isNaN(due.getTime()))) throw new Refused(400, "due");
+  if (due && (await classDates(db, [cls.id], [lesson])).about(cls.id, lesson).paper) throw new Refused(409, "on-paper");
   await settleChecks(t, (await namesIn(db, cls.id)).map((p) => p.id)); // anything the old date made due, before it moves
   const had = (await db.query("select id from set_lessons where class_id = $1 and upper(lesson_id) = $2 order by set_at desc limit 1 for update", [cls.id, lesson])).rows[0];
   if (had) await db.query("update set_lessons set due = $2 where id = $1", [had.id, due]);

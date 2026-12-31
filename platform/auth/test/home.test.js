@@ -153,6 +153,82 @@ test("work missing: an excused student is left out for that lesson, and one with
   await setDue(day(7));
 });
 
+// ---------- J's answers of 31 Dec 2026 ----------
+
+const forClass = { online: (lesson, at) => teach(lesson, at), paper: (lesson, at) => sql("insert into taught (school_id, class_id, lesson_id, at, how, paper) values ('testa', $1, $2, $3, 'button', true)", [made.classes["8A"], lesson, at]) };
+const untaught = (...lessons) => sql("delete from taught where class_id = $1 and lesson_id = any($2)", [made.classes["8A"], lessons]);
+const supported = async () => { const { unit, count: n } = (await card("five", "8A")).support; return [unit, n]; };
+
+test("the count stays on the old unit until the new unit's first lesson is due", async () => {
+  await teach("MA-Y8-U6-L1", new Date(NOW).toISOString()); // on Wednesday: due next Monday, like Unit 5's last lesson
+  assert.deepEqual(await supported(), ["Unit 5", 4], "the old unit, though the new one has started");
+  await setDue(day(1)); // Unit 5's last lesson is due on Tuesday, before the new unit's first
+  assert.deepEqual(await supported(), ["Unit 5", 6], "so its two late students are seen");
+  clock.now = MONDAY + 7 * 864e5 - 1; assert.deepEqual(await supported(), ["Unit 5", 6]);
+  clock.now = MONDAY + 7 * 864e5; assert.deepEqual(await supported(), ["Unit 6", 28], "due now, and nobody has handed it in");
+  clock.now = NOW;
+  // with no deadline, "due" is when the next lesson is taught, as for work missing
+  await sql("insert into set_lessons (school_id, class_id, lesson_id, due, set_at) values ('testa', $1, 'MA-Y8-U6-L1', null, $2)", [made.classes["8A"], day(1)]);
+  clock.now = MONDAY + 30 * 864e5; assert.equal((await supported())[0], "Unit 5");
+  await teach("MA-Y8-U6-L2", day(9)); assert.equal((await supported())[0], "Unit 6"); clock.now = NOW;
+  await sql("delete from set_lessons where class_id = $1 and lesson_id = 'MA-Y8-U6-L1'", [made.classes["8A"]]); await untaught("MA-Y8-U6-L1", "MA-Y8-U6-L2"); await setDue(day(7));
+});
+
+test("a new unit that starts on paper: the first of its lessons that's due moves the count on", async () => {
+  await forClass.paper("MA-Y8-U6-L1", day(1)); await teach("MA-Y8-U6-L2", new Date(NOW).toISOString());
+  assert.equal((await supported())[0], "Unit 5");
+  clock.now = MONDAY + 7 * 864e5; assert.deepEqual(await supported(), ["Unit 6", 28], "for Lesson 2: Lesson 1 is never missing"); clock.now = NOW;
+  await untaught("MA-Y8-U6-L1", "MA-Y8-U6-L2");
+});
+
+test("work missing: a lesson marked \"Don't count it\" is left out. One that a teacher then sets counts again", async () => {
+  await teach(NEXT, new Date(NOW).toISOString()); clock.now = MONDAY + 60 * 864e5; await teach("MA-Y8-U5-L7", new Date(clock.now).toISOString());
+  assert.equal(await count(), 28, "nobody has handed in Lesson 6");
+  await sql("insert into not_counted (school_id, class_id, lesson_id) values ('testa', $1, $2)", [made.classes["8A"], NEXT]);
+  assert.equal(await count(), 6, "only the two who are late with Lesson 5, even though the next lesson has been taught");
+  await sql("insert into set_lessons (school_id, class_id, lesson_id, due, set_at) values ('testa', $1, $2, $3, $3)", [made.classes["8A"], NEXT, day(3)]);
+  assert.equal(await count(), 28);
+  clock.now = NOW; await sql("delete from set_lessons where class_id = $1 and lesson_id = $2", [made.classes["8A"], NEXT]); await sql("delete from not_counted"); await untaught(NEXT, "MA-Y8-U5-L7");
+});
+
+test("work missing: a student who joins late is left out for lessons taught before they came, and not for later ones", async () => {
+  await sql("insert into students (school_id, id, name) values ('testa', 'shomelate', 'Fennimore, Wren')");
+  await sql("insert into enrolments (school_id, student_id, class_id, name_then, from_at) values ('testa', 'shomelate', $1, 'Fennimore, Wren', $2)", [made.classes["8A"], day(1)]);
+  await setDue(day(1));
+  assert.deepEqual([await count(), (await card("five", "8A")).students], [6, 29], "Unit 5's five lessons were all taught before Tuesday");
+  await sql("update enrolments set from_at = $1 where student_id = 'shomelate'", [day(-100)]);
+  assert.equal(await count(), 7, "someone who was there from the start and has handed in nothing is listed");
+  await sql("update enrolments set from_at = $1 where student_id = 'shomelate'", [day(1)]);
+  await teach(NEXT, new Date(NOW).toISOString()); clock.now = MONDAY + 7 * 864e5;
+  assert.equal(await count(), 29, "Lesson 6 was taught once they'd come"); clock.now = NOW;
+  await untaught(NEXT); await setDue(day(7)); await sql("delete from students where id = 'shomelate'");
+});
+
+test("a lesson done on paper: nobody is missing it, it isn't overdue, and the card says it was on paper", async () => {
+  await forClass.paper(NEXT, new Date(NOW).toISOString()); await teach("MA-Y8-U5-L7", day(30)); clock.now = MONDAY + 31 * 864e5;
+  assert.equal(await count(), 6, "nobody has handed in Lesson 6, and only the two who are late with Lesson 5 are listed");
+  // the last lesson set, marked as on paper: Lesson 5's two late students aren't missing it now
+  const say = (paper) => t.request("/api/taught/button", { token: who.five, body: { cls: made.classes["8A"], lesson: LAST, taught: true, paper } });
+  assert.equal((await say(true)).json.paper, true);
+  assert.equal(await count(), 4);
+  let c = await card("five", "8A");
+  assert.deepEqual([c.set.id, c.set.paper, c.set.due, c.last.id, c.overdue], [LAST, true, null, "MA-Y8-U5-L7", 0]);
+  // and as an older one, it's never overdue
+  await sql("insert into set_lessons (school_id, class_id, lesson_id, due, set_at) values ('testa', $1, 'MA-Y8-U5-L7', $2, $3)", [made.classes["8A"], day(40), day(30)]);
+  c = await card("five", "8A"); assert.deepEqual([c.set.id, c.set.paper, c.overdue], ["MA-Y8-U5-L7", false, 0]);
+  await say(false); clock.now = MONDAY + 60 * 864e5; assert.equal((await card("five", "8A")).overdue, 1, "handed in online: overdue, once its new deadline has passed");
+  clock.now = NOW; await sql("delete from set_lessons where class_id = $1 and lesson_id = 'MA-Y8-U5-L7'", [made.classes["8A"]]); await sql("delete from taught where class_id = $1 and how = 'button'", [made.classes["8A"]]); await untaught(NEXT, "MA-Y8-U5-L7");
+});
+
+test("a reply brought over from today's system isn't new to anyone, unless the student answers it again", async () => {
+  const mine = async () => { const h = await get("five", "/home/teacher"); return [h.replies.map((r) => r.new), h.newReplies]; }, was = (await get("five", "/home/teacher")).replies[0];
+  await sql("update note_replies set opened_before = answered_at where id = $1", [was.id]);
+  assert.equal((await mine())[1], 1);
+  await sql("update note_replies set answered_at = answered_at + interval '1 second' where id = $1", [was.id]);
+  assert.equal((await mine())[1], 2);
+  await sql("update note_replies set answered_at = $2, opened_before = null where id = $1", [was.id, was.at]);
+});
+
 const opens = async (name, reply) => t.request("/api/notes/reply-opened", { token: who[name], body: { reply } });
 test("replies: the new ones first, then the newest, for this teacher's classes only", async () => {
   const { replies, newReplies } = await get("five", "/home/teacher");

@@ -21,11 +21,11 @@ const shown = (id, row, year, title = null) => ({ id, name: lessonName(row && { 
 //   The classes are the ones this person teaches, whatever their role.
 //   last: the lesson that counted as taught most recently, however it was noticed (taught.js): { id, name, at }, or null
 //   next: the one after it in the same subject and year, skipping any that aren't published: { id, name }, or null
-//   set: the newest lesson a teacher set: { id, name, due: { at, kind } or null, finished, of }, or null. finished: complete or
-//     excused, as today. of: the students in the class with a level set
-//   overdue: how many lessons set before that one are past their deadline with someone still to finish (Q4)
-//   support: { unit: "Unit 5", count }: support.js, in the newest unit they've been taught (or have work in, if none has been
-//     taught). unit null: neither yet
+//   set: the newest lesson a teacher set: { id, name, due: { at, kind } or null, paper: it was done on paper, finished, of }, or
+//     null. finished: complete or excused, as today. of: the students in the class with a level set
+//   overdue: how many lessons set before that one are past their deadline with someone still to finish (Q4). Not one
+//     done on paper: it has no deadline
+//   support: { unit: "Unit 5", count }: support.js, in one unit (unitOf, below). unit null: nothing taught, and no work yet
 //   replies: answers to notes in those classes, new ones first, then the newest: [{ id, student: { id, name }, cls: { id, name },
 //     note: what it answers, answer, at, new }]. newReplies: how many are new, shown or not (notes.js)
 export async function teacher(t) {
@@ -43,10 +43,10 @@ export async function teacher(t) {
   const sets = of((await db.query(
     `select * from (select distinct on (s.class_id, upper(s.lesson_id)) s.class_id, upper(s.lesson_id) as lesson, s.set_at, s.id, s.lesson_title, i.title, i.place, i.unit_place, i.year_group
         from set_lessons s left join lesson_info i on i.lesson_id = upper(s.lesson_id) where s.class_id = any($1) order by s.class_id, upper(s.lesson_id), s.set_at desc, s.id) x order by set_at desc, id`, [ids])).rows);
-  const dates = await classDates(db, ids, [...new Set(ids.flatMap((id) => sets(id).map((s) => s.lesson)))]);
+  const dates = await classDates(db, ids, [...new Set(ids.flatMap((id) => [...sets(id), ...taught(id)].map((s) => s.lesson)))]);
   const names = new Map();
   for (const c of classes) names.set(c.id, await namesIn(db, c.id));
-  const support = await supportIn(db, { classes, names, taught, now });
+  const support = await supportIn(db, { classes, names, taught, dates, now });
   const out = [];
   for (const c of classes) {
     const [last] = taught(c.id), [set, ...older] = sets(c.id);
@@ -56,7 +56,7 @@ export async function teacher(t) {
       ...aboutClass(c), students: names.get(c.id).length,
       last: last ? { ...shown(last.lesson, last.place && last, c.year_group, last.title), at: last.at } : null,
       next: last?.place ? await after(db, last, c) : null,
-      set: set ? { ...shown(set.lesson, set.place && set, c.year_group, set.lesson_title), due: showDue(dates.of(c.id, set.lesson)), ...done(set.lesson) } : null,
+      set: set ? { ...shown(set.lesson, set.place && set, c.year_group, set.lesson_title), due: showDue(dates.of(c.id, set.lesson)), paper: dates.about(c.id, set.lesson).paper, ...done(set.lesson) } : null,
       overdue: past.filter((s) => done(s.lesson).finished < done(s.lesson).of).length,
       support: support(c),
     });
@@ -97,24 +97,30 @@ const workOf = async (db, ids) => (await db.query(
     where m.class_id = any($1) and ${FOR_CLASS("h", "m.class_id")}
     order by m.class_id, h.student_id, upper(h.lesson_id), h.draft, h.handed_in_at desc, h.created_at desc, h.id`, [ids])).rows;
 
-// Students to support in each class, in one unit: the furthest one they've been taught anything in. A lesson's deadline is the class's, or the student's own if they have a later one (due.js). -> (class) => { unit, count }
-async function supportIn(db, { classes, names, taught, now }) {
+// Students to support in each class, in one unit. taught: each class's lessons when they first counted as taught. dates: from
+// classDates. A lesson's deadline is the class's, or the student's own if they have a later one (due.js).
+// Work missing leaves out (J, 30 and 31 Dec 2026): a lesson done on paper or marked "Don't count it", for everyone; and for one
+// student, a lesson they're excused from, or that was taught before they joined the class. -> (class) => { unit, count }
+async function supportIn(db, { classes, names, taught, dates, now }) {
   const ids = classes.map((c) => c.id), work = Map.groupBy(await workOf(db, ids), (r) => r.cls);
-  const newest = (rows) => rows.reduce((a, r) => (!a || r.year_group > a.year_group || (r.year_group === a.year_group && r.unit_place > a.unit_place) ? r : a), null);
-  const unit = new Map(classes.map((c) => [c.id, newest(taught(c.id).filter((r) => r.unit)) || newest(work.get(c.id) || [])]));
-  const inUnit = (c) => taught(c.id).filter((r) => r.unit && r.unit === unit.get(c.id).unit).map((r) => r.lesson);
-  const lessons = [...new Set(classes.flatMap((c) => (unit.get(c.id) ? inUnit(c) : [])))];
+  const first = new Map(classes.map((c) => [c.id, new Map(taught(c.id).map((r) => [r.lesson, r.at.getTime()]))]));
+  const counted = new Map(classes.map((c) => [c.id, taught(c.id).filter((r) => { const x = dates.about(c.id, r.lesson); return r.unit && x.counted && !x.paper; })]));
+  const missingFrom = (c, lesson, due) => { const from = countsFrom(lesson, first.get(c.id), due ?? null); return from !== null && from <= now; };
+  // The furthest unit with a lesson that's due. So the count stays on the old unit until the new one's first lesson is due
+  // (J, 31 Dec 2026). With nothing due yet, the furthest they've been taught anything in; and with nothing taught, that they have work in
+  const furthest = (rows) => rows.reduce((a, r) => (!a || r.year_group > a.year_group || (r.year_group === a.year_group && r.unit_place > a.unit_place) ? r : a), null);
+  const unitOf = (c) => furthest(counted.get(c.id).filter((r) => missingFrom(c, r.lesson, dates.of(c.id, r.lesson)?.at))) || furthest(taught(c.id).filter((r) => r.unit)) || furthest(work.get(c.id) || []);
+  const unit = new Map(classes.map((c) => [c.id, unitOf(c)])), inUnit = (c) => counted.get(c.id).filter((r) => r.unit === unit.get(c.id)?.unit).map((r) => r.lesson);
+  const lessons = [...new Set(classes.flatMap(inUnit))];
   const people = classes.flatMap((c) => names.get(c.id).map((s) => ({ id: s.id, class_id: c.id, class_name: c.name }))), who = [...new Set(people.map((p) => p.id))];
   const due = await dueDates(db, people, lessons, await openedBy(db, who, lessons));
   const excused = new Set((await db.query("select student_id, upper(lesson_id) as lesson from excused where student_id = any($1) and upper(lesson_id) = any($2)", [who, lessons])).rows.map((r) => `${r.student_id} ${r.lesson}`));
+  const joined = new Map((await db.query("select class_id, student_id, joined from class_students where class_id = any($1)", [ids])).rows.map((r) => [`${r.class_id} ${r.student_id}`, r.joined.getTime()]));
   return (c) => {
     const u = unit.get(c.id);
     if (!u) return { unit: null, count: 0 };
-    const here = new Set(names.get(c.id).map((s) => s.id)), first = new Map(taught(c.id).map((r) => [r.lesson, r.at.getTime()])), theirs = inUnit(c); // here: not the ones who've left
-    const expected = (id) => theirs.filter((l) => {
-      const from = countsFrom(l, first, due(id, l).find((d) => d.cls.id === c.id)?.at ?? null);
-      return from !== null && from <= now && !excused.has(`${id} ${l}`);
-    });
+    const here = new Set(names.get(c.id).map((s) => s.id)), theirs = inUnit(c); // here: not the ones who've left
+    const expected = (id) => theirs.filter((l) => joined.get(`${c.id} ${id}`) <= first.get(c.id).get(l) && !excused.has(`${id} ${l}`) && missingFrom(c, l, due(id, l).find((d) => d.cls.id === c.id)?.at));
     return {
       unit: `${u.year_group === c.year_group ? "" : `Year ${u.year_group}, `}Unit ${u.unit_place}`,
       count: Object.keys(toSupport([...here], (work.get(c.id) || []).filter((r) => here.has(r.student) && r.unit === u.unit), expected)).length,

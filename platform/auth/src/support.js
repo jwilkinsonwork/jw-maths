@@ -1,6 +1,7 @@
 // "Students to support" on the teacher Home (build step 6b). Decisions: platform/DECISIONS.md, "Step 6b", Q11. In words:
 // platform/sites/INVENTORY.md. Any one of these lists a student:
-//   work missing    a lesson that counts as missing (countsFrom, below) and they haven't handed in, unless they're excused from it
+//   work missing    a lesson that counts as missing (countsFrom, below) and they haven't handed in. Not one that was done on paper
+//                   or marked "Don't count it", that they're excused from, or that was taught before they joined (home.js)
 //   first tries     under 50% right first time, with at least 5 answers
 //   exit tickets    Exit ticket A under 50% right first time, with at least 2 answered
 // The last two are compute() in src/analysis.js, unchanged. Its fourth, book questions, is retired.
