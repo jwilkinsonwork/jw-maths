@@ -16,14 +16,14 @@ Each lesson has a number in its year (the # column). For lesson #n:
 
 Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ not built. A * after the lesson code means the programme marks that lesson with *.
 
-## Year 7 (1 of 140 built)
+## Year 7 (2 of 140 built)
 
 ### Year 7 Unit 1: Place value
 
 | # | Lesson | Title | Status |
 |---|---|---|---|
 | 1 | y7-u1-l1 | Base 10 – integers | ✅ |
-| 2 | y7-u1-l2 | Addition and subtraction | ☐ |
+| 2 | y7-u1-l2 | Addition and subtraction | ✅ |
 | 3 | y7-u1-l3 | Base 10 – decimals | ☐ |
 | 4 | y7-u1-l4 | Multiplying and dividing by 10 and 100 | ☐ |
 

@@ -1067,3 +1067,102 @@ function mountB10(host, cfg) {
   render();
   return { get: () => ({ ...n }), set: (v) => { n = { ...v }; render(); } };
 }
+
+// ---------- column addition and subtraction, with carries and exchanges shown ----------
+// {colm: {a: "352", b: "127", op: "+" | "−", done: 3 (answer columns filled from the right; default all; 0 = a blank answer row), marks: true (carries / exchanges for the done columns),
+//         heads: true (place headings), hl: 1 (pick out a column, counted from the right)}}
+// Decimals line up on the point; the shorter number gets placeholder zeros (shown in grey).
+function colmWork(a, b, op) {
+  const sa = String(a), sb = String(b), dp = Math.max((sa.split(".")[1] || "").length, (sb.split(".")[1] || "").length);
+  const sc = (s) => { const [i, d = ""] = s.split("."); return (i + d.padEnd(dp, "0")).split("").map(Number).reverse(); };
+  const A = sc(sa), B = sc(sb), sub = op !== "+", n0 = Math.max(A.length, B.length), T = A.slice(), res = [], carry = [], marks = [];
+  for (let i = 0; i < n0; i++) { const x = T[i] || 0, y = B[i] || 0;
+    if (!sub) { const s = x + y + (carry[i] || 0); res[i] = s % 10; if (s >= 10) carry[i + 1] = 1; }
+    else { if (x < y) { let j = i + 1; while ((T[j] || 0) === 0 && j < n0) j++; T[j] -= 1; marks[j] = { ...(marks[j] || {}), nw: T[j], at: i }; for (let k = j - 1; k > i; k--) { T[k] = 9; marks[k] = { nw: 9, via10: true, at: i }; } T[i] = x + 10; marks[i] = { ...(marks[i] || {}), plus: true, at: i }; } res[i] = T[i] - y; } }
+  if (!sub && carry[n0]) res[n0] = 1;
+  if (sub) while (res.length > 1 && res[res.length - 1] === 0 && res.length > dp + 1) res.pop();
+  return { A, B, res, carry, marks, dp, sub, n: Math.max(n0, res.length), pad: (s) => (s.split(".")[1] || "").length };
+}
+EXTRA_GRAPHS.colm = (o, px = 360) => {
+  const W = colmWork(o.a, o.b, o.op || "+"), n = W.n, done = o.done == null ? n : o.done, mk = o.mk == null ? done : o.mk, dp = W.dp, hasPt = dp > 0;
+  const PV = ["ones", "tens", "hundreds", "thousands", "ten thous.", "hundred th."], DP = ["tenths", "hundredths", "thousandths"];
+  const cols = n + 1, cw = Math.min(54, px / (cols + 0.6 + (hasPt ? 0.35 : 0))), fs = cw * 0.66, sm = cw * 0.34, hd = o.heads === false ? 0 : Math.max(11, cw * 0.22) + 6;
+  const top = hd + sm * 1.6, rowH = cw * 1.12, Wd = cols * cw + (hasPt ? cw * 0.35 : 0), x0 = (px - Wd) / 2;
+  const X = (i) => x0 + (cols - 1 - i) * cw + (hasPt && i >= dp ? 0 : hasPt ? cw * 0.35 : 0) + cw / 2;   // centre of place i (0 = smallest)
+  const T = (x, y, s, f, c = "#23264A", w = 800, a = "middle") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${f.toFixed(1)}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
+  const realA = String(o.a), realB = String(o.b), lenI = (s) => s.split(".")[0].length, padA = dp - (realA.split(".")[1] || "").length, padB = dp - (realB.split(".")[1] || "").length;
+  const H = top + rowH * 3 + sm * 1.8 + 6; let g = `<svg viewBox="0 0 ${px} ${H.toFixed(1)}" role="img" aria-label="Column ${W.sub ? "subtraction" : "addition"}: ${realA} ${W.sub ? "minus" : "plus"} ${realB}" style="font-family:Nunito,sans-serif">`;
+  for (let i = 0; i < n; i++) { const x = X(i);
+    if (o.hl === i) g += `<rect x="${(x - cw / 2 + 2).toFixed(1)}" y="${(hd - 2).toFixed(1)}" width="${(cw - 4).toFixed(1)}" height="${(H - hd - 2).toFixed(1)}" rx="8" fill="#FFF6DC"/>`;
+    if (hd) { const lab = (i < dp ? DP[dp - 1 - i] : PV[i - dp]) || ""; g += T(x, hd - 6, lab, Math.min(12, cw * 0.26, (cw * 0.96) / (Math.max(4, lab.length) * 0.56)), "#6B7390", 700); } }
+  const y1 = top + rowH * 0.78, y2 = y1 + rowH, yl = y2 + rowH * 0.28, y3 = yl + rowH * 0.85;
+  const dig = (D, i, y, padN, real) => { const isPad = i < padN, inI = i >= dp ? i - dp < lenI(real) : true; if (!inI && !(i < dp)) return ""; const m = W.sub && D === W.A ? W.marks[i] : null, on = m && o.marks !== false && m.at < mk;
+    let s = T(X(i), y, isPad ? "0" : String(D[i] ?? 0), fs, isPad ? "#A3A9BA" : "#23264A", 800);
+    if (on && m.nw != null) s += `<line x1="${(X(i) - fs * 0.36).toFixed(1)}" y1="${(y - fs * 0.05).toFixed(1)}" x2="${(X(i) + fs * 0.36).toFixed(1)}" y2="${(y - fs * 0.62).toFixed(1)}" stroke="#E5484D" stroke-width="2.2"/>` + T(X(i) + cw * 0.05, y - fs * 0.86, String(m.nw), sm * 1.05, "#E5484D", 900);
+    if (on && m.plus) s += T(X(i) - fs * 0.42, y - fs * 0.34, "1", sm, "#E5484D", 900, "end");
+    return s; };
+  for (let i = 0; i < Math.max(W.A.length, 1); i++) g += dig(W.A, i, y1, padA, realA);
+  for (let i = 0; i < W.B.length; i++) g += dig(W.B, i, y2, padB, realB);
+  g += T(X(n) , y2, W.sub ? "−" : "+", fs, "#23264A", 800);
+  if (hasPt) { const xp = X(dp) + cw / 2 + cw * 0.175; [y1, y2, y3].forEach((y) => (g += T(xp, y, ".", fs, "#23264A", 900))); }
+  g += `<line x1="${(X(n) - cw * 0.4).toFixed(1)}" y1="${yl.toFixed(1)}" x2="${(X(0) + cw * 0.45).toFixed(1)}" y2="${yl.toFixed(1)}" stroke="#23264A" stroke-width="2.2"/><line x1="${(X(n) - cw * 0.4).toFixed(1)}" y1="${(y3 + rowH * 0.3).toFixed(1)}" x2="${(X(0) + cw * 0.45).toFixed(1)}" y2="${(y3 + rowH * 0.3).toFixed(1)}" stroke="#23264A" stroke-width="2.2"/>`;
+  for (let i = 0; i < W.res.length; i++) { if (i < done) g += T(X(i), y3, String(W.res[i]), fs, "#1E7A4F", 900); else g += `<rect x="${(X(i) - cw * 0.36).toFixed(1)}" y="${(y3 - fs * 0.78).toFixed(1)}" width="${(cw * 0.72).toFixed(1)}" height="${(fs * 0.95).toFixed(1)}" rx="5" fill="none" stroke="#C9D1E3" stroke-dasharray="4 3"/>`;
+    if (!W.sub && W.carry[i] && o.marks !== false && i - 1 < mk) g += T(X(i), y3 + rowH * 0.3 + sm * 1.15, "1", sm, "#E5484D", 900); }
+  return g + `</svg>`;
+};
+const COLM = (a, b, op = "+", o = {}) => ({ colm: { a: String(a), b: String(b), op, ...o } });
+
+// ---------- the column method board: type each answer digit from the right; press Exchange when a column needs it; base 10 blocks show the exchange ----------
+// cfg: {steps: [{a, b, op, t, how}], free: true}
+function mountColm(host, cfg) {
+  ["click", "keydown", "pointerdown", "touchstart", "wheel", "input"].forEach((ev) => host.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+  const steps = cfg.steps || [], KEYS = ["o", "t", "h", "th"], PL = ["ones", "tens", "hundreds", "thousands", "ten thousands"];
+  let si = 0, free = false, Q, W, done, exch, cnt, addHl, fb = "", fin = false, chain = 1, nEx = 0;
+  host.innerHTML = `<div class="u6x" style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start">
+    <div><div data-c style="background:#fff;border-radius:14px;padding:4px"></div><div data-g style="background:#fff;border-radius:14px;margin-top:8px"></div></div>
+    <div><div data-dots style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px"></div><div data-head style="font-size:18px;font-weight:900;margin-bottom:4px"></div>
+      <div data-how style="font-size:15px;line-height:1.45;margin-bottom:8px"></div>
+      <div data-own style="display:none;margin-bottom:8px;font-size:15px"><input data-a type="text" inputmode="numeric" style="width:5.5em" aria-label="First number"> <select data-op aria-label="Add or subtract"><option>+</option><option>−</option></select> <input data-b type="text" inputmode="numeric" style="width:5.5em" aria-label="Second number"> <button type="button" data-x="go">Use these</button> <button type="button" data-x="rand">New question</button></div>
+      <div data-ask style="font-size:16px;margin-bottom:6px"></div>
+      <div data-fb class="u6x-why" style="font-size:15px;min-height:3em"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" data-x="next">Next step</button><button type="button" data-x="free">Skip to free play</button><button type="button" data-x="guide">Guided steps</button></div></div></div>`;
+  const q = (x) => host.querySelector(x);
+  function load(a, b, op) { Q = { a: String(a), b: String(b), op }; W = colmWork(Q.a, Q.b, op); done = 0; exch = new Set(); fin = false; fb = ""; addHl = null; nEx = 0;
+    const A = W.A, B = W.B; cnt = KEYS.map((_, i) => (op === "+" ? (A[i] || 0) + (B[i] || 0) : A[i] || 0)); }
+  const need = (i) => { if (Q.op === "+") return cnt[i] >= 10; return cnt[i] < (W.B[i] || 0); };
+  function exchange() { const i = done; if (!need(i) || exch.has(i)) return false;
+    if (Q.op === "+") { cnt[i] -= 10; cnt[i + 1] = (cnt[i + 1] || 0) + 1; addHl = { [KEYS[i + 1]]: 1 }; }
+    else { let j = i + 1; while (!cnt[j]) j++; cnt[j] -= 1; for (let k = j - 1; k > i; k--) cnt[k] += 9; cnt[i] += 10; addHl = { [KEYS[i]]: 10 }; chain = j - i; }
+    exch.add(i); nEx += Q.op === "+" ? 1 : chain; return true; }
+  function render() {
+    const n = W.res.length, small = W.dp === 0 && W.n <= 4 && Math.max(+Q.a, +Q.b) < 10000;
+    q("[data-c]").innerHTML = EXTRA_GRAPHS.colm({ a: Q.a, b: Q.b, op: Q.op, done, mk: exch.has(done) ? done + 1 : done, hl: fin ? undefined : done }, 520);
+    q("[data-g]").style.display = small ? "" : "none";
+    if (small) { const nn = {}; KEYS.forEach((k, i) => (nn[k] = cnt[i] || 0)); q("[data-g]").innerHTML = EXTRA_GRAPHS.b10({ n: nn, cols: W.n >= 4 || nn.th ? KEYS.slice().reverse() : ["h", "t", "o"], add: addHl || undefined, digits: true, heads: true }, 520); }
+    q("[data-dots]").innerHTML = steps.map((x, i) => `<span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;${!free && i === si ? "background:#23264A;color:#fff" : i < si || free ? "background:#D7F2E5;color:#1E7A4F" : "background:#EEF1F6;color:#6B7280"}">${i + 1}</span>`).join("") + `<span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;${free ? "background:#23264A;color:#fff" : "background:#EEF1F6;color:#6B7280"}">Free play</span>`;
+    q("[data-head]").textContent = free ? "Free play" : `Step ${si + 1} of ${steps.length}: ${steps[si].t}`;
+    q("[data-how]").innerHTML = free ? "Type your own numbers, or press New question. Work from the ones column to the left." : steps[si].how;
+    q("[data-own]").style.display = free ? "" : "none";
+    q("[data-ask]").innerHTML = fin ? `<b>${Q.a} ${Q.op} ${Q.b} = ${W.res.slice().reverse().join("").replace(/^0+(?=\d)/, "")}</b>` : `${PL[done - W.dp] || "the " + (done < W.dp ? ["tenths", "hundredths", "thousandths"][W.dp - 1 - done] : "next")} column: <input data-d type="text" inputmode="numeric" maxlength="2" style="width:3em" aria-label="Answer digit"> <button type="button" data-x="chk">Check</button> <button type="button" data-x="ex" ${need(done) && !exch.has(done) ? "" : "disabled"}>Exchange</button>`;
+    q("[data-fb]").innerHTML = fb;
+    q('[data-x="next"]').style.display = free ? "none" : ""; q('[data-x="next"]').disabled = !fin; q('[data-x="free"]').style.display = free ? "none" : ""; q('[data-x="guide"]').style.display = free ? "" : "none";
+    const inp = q("[data-d]"); if (inp) { inp.addEventListener("keydown", (e) => { if (e.key === "Enter") act("chk"); }); }
+    [["[data-c] svg", 212], ["[data-g] svg", 222]].forEach(([sel, h]) => { const sv = q(sel); if (sv) Object.assign(sv.style, { maxHeight: h + "px", width: "auto", maxWidth: "100%", display: "block", margin: "0 auto" }); }); // both fit on one slide
+  }
+  function act(x) {
+    const i = done, colName = PL[i - W.dp] || "this";
+    if (x === "ex") { if (exchange()) fb = Q.op === "+" ? `${cnt[i] + 10} ${colName} is 1 ${PL[i + 1 - W.dp].replace(/s$/, "")} and ${cnt[i]} ${colName}: the 1 is carried into the next column.` : (chain > 1 ? `There ${chain > 2 ? "were no " + PL.slice(i + 1 - W.dp, i + chain - W.dp).join(" or ") : "were no " + PL[i + 1 - W.dp]}, so 1 ${PL[i + chain - W.dp].replace(/s$/, "")} was exchanged on the way down, leaving 9 in each empty column. ` : "") + `Exchange 1 from the column on the left for 10 ${colName}. Now there are ${cnt[i]} ${colName}, enough to take away ${W.B[i] || 0}.`; }
+    if (x === "chk") { const v = (q("[data-d]") || {}).value; if (v === "" || v == null) return; const d = +v;
+      if (need(i) && !exch.has(i)) fb = Q.op === "+" ? `This column makes ${cnt[i]}. That's more than 9: press Exchange to swap 10 ${colName} for 1 in the next column.` : `You can't take ${W.B[i] || 0} from ${cnt[i]}. Press Exchange to get 10 more ${colName} from the next column.`;
+      else if (d === W.res[i]) { done++; addHl = null; fb = `✓ ${d}.`; if (done >= W.res.length) { fin = true; fb = `✓ ${Q.a} ${Q.op} ${Q.b} = ${W.res.slice().reverse().join("").replace(/^0+(?=\d)/, "")}.` + (nEx ? ` You made ${nEx} exchange${nEx > 1 ? "s" : ""}.` : ""); } }
+      else fb = Q.op === "+" ? `Add the ${colName}${i > 0 && exch.has(i - 1) ? ", including the 1 you carried" : ""}: ${(W.A[i] || 0)} + ${(W.B[i] || 0)}${i > 0 && exch.has(i - 1) ? " + 1" : ""}. Write the ones digit of the total.` : `${cnt[i]} − ${W.B[i] || 0} in the ${colName} column.`; }
+    if (x === "next" && fin) { si++; if (si >= steps.length) { free = true; si = steps.length - 1; rand(); } else load(steps[si].a, steps[si].b, steps[si].op); }
+    if (x === "free") { free = true; rand(); }
+    if (x === "guide") { free = false; si = 0; load(steps[0].a, steps[0].b, steps[0].op); }
+    if (x === "rand") rand();
+    if (x === "go") { const a = q("[data-a]").value.replace(/[,\s]/g, ""), b = q("[data-b]").value.replace(/[,\s]/g, ""), op = q("[data-op]").value; if (/^\d{1,5}$/.test(a) && /^\d{1,5}$/.test(b) && (op === "+" || +a >= +b)) load(a, b, op); else fb = op === "−" && +a < +b ? "Put the bigger number first to subtract." : "Type two whole numbers up to 5 digits."; }
+    render(); }
+  function rand() { const op = Math.random() < 0.5 ? "+" : "−", a = 200 + Math.floor(Math.random() * 7800), b = 100 + Math.floor(Math.random() * (op === "+" ? 7000 : a - 150)); load(a, Math.min(b, op === "−" ? a - 1 : b), op); }
+  host.addEventListener("click", (e) => { const b = e.target.closest("button[data-x]"); if (b) act(b.dataset.x); });
+  load(steps[0].a, steps[0].b, steps[0].op); render();
+}
