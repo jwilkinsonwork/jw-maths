@@ -46,4 +46,17 @@
 - Answers no longer start a sentence with a number followed by a bracket ("53 (51 = …", "(a) 300 + …"): the formatter makes it one piece of maths and the space disappears. Fixed in U3-L1 to U3-L4 (answers and generators).
 - Tests: texC4, tsimC4 (flags only the test's whole-number check on decimal answers), tuC4, and a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l4.py). All pass; 42 slides, no page errors.
 - pmap u3-l4, test_rules U3-L4, publish entry. Unit test bank u3: U3-L1 to U3-L4 (U3-L4: easy 154, medium 216, hard 192).
-- Next: U3-L5 Forming inequalities (perimeter, angle and length).
+- (Next was U3-L5: built 31 Dec, below.)
+
+## 31 Dec 2026 — U3-L5 Forming inequalities
+- make_u3l5.py, u3-l5.lesson.js, u3-l5.checks.js, psim/u3-l5.js. Key words added to u3lib/kw.py: perimeter (reuses the Unit 2 translations), acute angle, obtuse angle, at least, at most.
+- L.O.1 perimeter and length (write the quantity with x, choose the symbol from the words, solve; a length must be positive). L.O.2 angles (third angle 180 − kx, acute < 90°, obtuse > 90°, straight line 180°, around a point 360°; add the x term to both sides so x stays positive). Problem: the garden pen (4w + 8 ≤ 40, w ≤ 8, largest area 96 m²).
+- Gold 4 (Ravi: obtuse third angle when x > 30) is solved by adding 3x to both sides, not by dividing by a negative. Multiplying by a negative stays in U3-L8.
+- Explorer "the shape stretcher": a slider for x redraws a rectangle, a triangle with sides in x, or a triangle with angles in x; each test is logged ✓/✗ and the set of values is shown on a number line once in, out and the boundary have been tested. 4 guided steps (rectangle perimeter < 30, triangle perimeter ≤ 26, obtuse third angle, acute top angle of an isosceles triangle), then free play.
+- Polygon side labels (u3.common.js): labels on upright sides now sit beside the side, with a white halo, instead of across it. Only U3-L5 uses side labels in this unit.
+- Writing: a lone "m" after maths (‘(x + 4) m’, ‘x m by 2x m’) is drawn as the letter m, so metres are written in full there; "cm" and "m²" are fine. Angle letters must be ones the formatter treats as letters (x, y, w…), not "a" (it stays upright, as in "a triangle").
+- Activity columns are overflow: hidden: questions were shortened so every revealed answer fits (checked with /home/claude/tools/actfit.py). Red 13 is an equilateral-triangle perimeter; the triangle-inequality question is Gold 1.
+- Practice similar questions: psim/u3-l5.js writes Silver 5 (when is kx the bigger angle), Gold 1 (third side of a triangle), Gold 2 (perimeter between two values) and Gold 4 (is the claim right?); the rest use the activity generators through pmap.
+- Tests: texC5, tsimC5 (flags only the test's whole-number check on decimal answers), tuC5, a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l5.py) and of 1,600 practice questions (psimcheck_u3l5.py). The brute force caught isosceles triangles that couldn't exist (2x ≤ base): fixed. All pass; 42 slides, no page errors.
+- pmap u3-l5, test_rules U3-L5, publish entry. Unit test bank u3: U3-L1 to U3-L5 (U3-L5: easy 114, medium 183, hard 153).
+- Next: U3-L6 Forming and solving inequalities (bar models, unknowns on both sides).
