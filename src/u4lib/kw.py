@@ -93,4 +93,9 @@ KW = {
    ["مقلوب", "অন্যোন্যক", "倒数", "Inverse", "Odwrotność", "Inverso", "Invers", "Recíproco", "Çarpmaya göre ters", "Обернене число", "معکوس"]),
  "negative reciprocal": k("Negative reciprocal", "Flip a number and change its sign. A perpendicular gradient is the negative reciprocal of the gradient.", "The negative reciprocal of 3 is −⅓", "Flip it and change the sign.",
    ["المقلوب السالب", "ঋণাত্মক অন্যোন্যক", "负倒数", "Opposé de l'inverse", "Ujemna odwrotność", "Inverso simétrico", "Opusul inversului", "Recíproco negativo", "Negatif ters", "Від'ємне обернене число", "منفی معکوس"]),
+ # U4-L10 Equation of a line (2) (translations from J's earlier L10)
+ "y-intercept": k("y-intercept", "Where a line crosses the y-axis: the point (0, c). In y = mx + c it is c.", "y = 3x − 2 crosses the y-axis at (0, −2)", "Where a line crosses the y-axis.",
+   ["المقطع الصادي", "y-অক্ষের ছেদবিন্দু", "y轴截距", "Ordonnée à l'origine", "Punkt przecięcia z osią y", "Ordenada na origem", "Intersecția cu axa Oy", "Ordenada en el origen", "y-kesişim noktası", "Точка перетину з віссю y", "y محور کا قطع"]),
+ "linear equation": k("Linear equation", "An equation whose graph is a straight line.", "y = 2x + 1", "An equation whose graph is a straight line, such as y = 2x + 1.",
+   ["معادلة خطية", "রৈখিক সমীকরণ", "一次方程（直线方程）", "Équation linéaire", "Równanie liniowe", "Equação linear", "Ecuație liniară", "Ecuación lineal", "Doğrusal denklem", "Лінійне рівняння", "خطی مساوات"]),
 }
