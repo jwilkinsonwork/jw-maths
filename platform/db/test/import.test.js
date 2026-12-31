@@ -75,6 +75,12 @@ test("the report lists rejected rows by tab and row, with a reason, and never na
   for (const n of [...NAMES, ...FILLERS.map((f) => f.name)]) for (const part of n.split(", ")) assert.ok(!text.includes(part), `the report mentions "${part}"`);
 });
 
+test("replies to notes count as already opened: today's system never recorded who had read one", async () => {
+  const replies = await all("select answer, answered_at, opened_before from note_replies where school_id = $1 order by answered_at", [C]);
+  assert.deepEqual(replies.map((r) => [r.answer, r.opened_before?.toISOString() ?? null]), [["Thank you", "2026-12-05T13:00:00.000Z"], [null, null]], "the second only says the note was seen");
+  assert.ok(replies.every((r) => +r.opened_before === +r.answered_at));
+});
+
 test("students are matched by Code.gs's rules: renamed, moved, flipped names, CLASS|name and left students", async () => {
   // Marks: "Bea Applewick" = "Applewick, Bea"; a mark given to "Cinderford, Dorothy" in 8A2 before she moved and was renamed
   const marks = await all("select student_id, question from marks where school_id = $1 order by student_id, question", [C]);

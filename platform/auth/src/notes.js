@@ -1,11 +1,11 @@
 // Notes to students, so far only what the staff Home needs (build step 6b). The rest comes with its screen.
 // A reply is new until the teacher opens it (J, 30 Dec 2026). Kept for each member of staff who teaches the class. If the
-// student has answered again since, it's new again.
+// student has answered again since, it's new again. One the import brought over counts as opened already (J, 31 Dec 2026).
 import { Refused } from "./requests.js";
 import { classTaughtBy } from "./access.js";
 
 // in a query: whether reply r is new to this member of staff
-export const IS_NEW = (r, staff) => `not exists (select 1 from note_replies_opened o where o.reply_id = ${r}.id and o.staff_id = ${staff} and o.opened_at >= ${r}.answered_at)`;
+export const IS_NEW = (r, staff) => `coalesce(${r}.opened_before < ${r}.answered_at, true) and not exists (select 1 from note_replies_opened o where o.reply_id = ${r}.id and o.staff_id = ${staff} and o.opened_at >= ${r}.answered_at)`;
 
 // Staff who teach the class, and the school admin: { reply: its id } -> { opened: when }. Only the first time since the
 // student answered is kept
