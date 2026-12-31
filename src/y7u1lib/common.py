@@ -230,3 +230,5 @@ def B10(n, **o): return {"b10": {"n": n, **o}}
 def VAL(n): return sum(n.get(k, 0) * v for k, v in (("th", 1000), ("h", 100), ("t", 10), ("o", 1)))
 def VALD(n): return round(VAL(n) / 100, 2)  # a decimal grid (B10(..., dec=True)): a flat is 1
 def COLM(a, b, op="+", **o): return {"colm": {"a": str(a), "b": str(b), "op": op, **o}}
+def SHIFT(num, by, **o): return {"shift": {"num": str(num), "by": by, **o}}
+def REL(top, bot, arr): return {"rel": {"top": top, "bot": bot, "arr": arr}}

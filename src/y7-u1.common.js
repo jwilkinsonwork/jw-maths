@@ -1172,3 +1172,43 @@ function mountColm(host, cfg) {
   host.addEventListener("click", (e) => { const b = e.target.closest("button[data-x]"); if (b) act(b.dataset.x); });
   load(steps[0].a, steps[0].b, steps[0].op); render();
 }
+
+// ---------- multiplying and dividing by 10 and 100: the digits move through a place value chart, the point stays ----------
+// {shift: {num: "3.4", by: 1 (columns left; −2 means ÷ 100), blank: false (empty boxes for the answer), op: true (the × 10 label)}}
+// The moving digits run from the first non-zero digit to the last; zeros between them and the point are placeholders (grey).
+const SHIFTD = (s) => { s = String(s).replace(/,/g, ""); const [ip, dp = ""] = s.split("."), D = [...ip.split("").map((d, k) => [+d, ip.length - 1 - k]), ...dp.split("").map((d, k) => [+d, -1 - k])], nz = D.filter(([d]) => d); if (!nz.length) return [];
+  const hi = nz[0][1], lo = nz[nz.length - 1][1]; return D.filter(([, p]) => p <= hi && p >= lo); };
+const SHIFTZ = (M) => { if (!M.length) return [[0, 0]]; const hi = M[0][1], lo = M[M.length - 1][1], Z = []; if (lo > 0) for (let p = 0; p < lo; p++) Z.push([0, p]); if (hi < 0) for (let p = 0; p > hi; p--) Z.push([0, p]); return Z; };
+const SHIFTS = (M) => { const all = [...M, ...SHIFTZ(M)], hi = Math.max(...all.map(([, p]) => p)), lo = Math.min(0, ...all.map(([, p]) => p)); let s = ""; for (let p = hi; p >= lo; p--) { const c = all.find(([, q]) => q === p); s += (c ? c[0] : 0) + (p === 0 && lo < 0 ? "." : ""); } return s; }; // digits → "0.07"
+const SHIFTF = (s) => { const [i, d] = String(s).split("."); return (+i).toLocaleString("en-GB") + (d ? "." + d : ""); };
+let SHIFTN = 0;
+EXTRA_GRAPHS.shift = (o, px = 420) => {
+  const by = o.by || 0, A = SHIFTD(o.num), B = A.map(([d, p]) => [d, p + by]), ZA = SHIFTZ(A), ZB = SHIFTZ(B), all = [...A, ...B, ...ZA, ...ZB].map(([, p]) => p);
+  const hi = Math.max(0, ...all), lo = Math.min(0, ...all), n = hi - lo + 1, NM = { 5: "hundred thousands", 4: "ten thousands", 3: "thousands", 2: "hundreds", 1: "tens", 0: "ones", "-1": "tenths", "-2": "hundredths", "-3": "thousandths", "-4": "ten thousandths", "-5": "hundred thousandths" };
+  const lw = o.op === false ? 0 : px * 0.17, cw = Math.min((px - lw) / n, px * 0.15), x0 = (px - lw - cw * n) / 2, bs = cw * 0.8, fh = Math.max(11, Math.min(15, cw / 5.6)), y1 = fh * 2.2, gap = Math.max(bs * 1.1, 46), y2 = y1 + bs + gap, H = y2 + bs + 10, id = `shm${++SHIFTN}`;
+  const X = (p) => x0 + (hi - p) * cw + cw / 2, f = (v) => v.toFixed(1), col = "#0E7C86";
+  let g = `<svg viewBox="0 0 ${px} ${f(H)}" role="img" aria-label="${esc(SHIFTF(SHIFTS(A)))} ${by > 0 ? "×" : "÷"} ${10 ** Math.abs(by)}: the digits move ${Math.abs(by)} column${Math.abs(by) > 1 ? "s" : ""} ${by > 0 ? "left" : "right"}" style="font-family:Nunito,sans-serif"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker></defs>`;
+  for (let p = hi; p >= lo; p--) { const fs = Math.min(fh, (cw * 0.95) / (NM[p].length * 0.52)); g += `<text x="${f(X(p))}" y="${f(fh * 1.3)}" font-size="${f(fs)}" font-weight="800" text-anchor="middle" fill="#6B7390">${NM[p]}</text>`; }
+  if (lo < 0) { const xb = x0 + (hi + 1) * cw; g += `<line x1="${f(xb)}" y1="${f(y1 - 4)}" x2="${f(xb)}" y2="${f(y2 + bs + 4)}" stroke="#23264A" stroke-width="1.4" stroke-dasharray="4 4" opacity=".45"/>`;
+    [[A, ZA, y1], [B, ZB, y2]].forEach(([M, Z, y]) => { if ([...M, ...Z].some(([, p]) => p < 0)) g += `<circle cx="${f(xb)}" cy="${f(y + bs * 0.82)}" r="${f(bs * 0.07)}" fill="#23264A"/>`; }); }
+  const box = (p, y, d, grey, blank) => `<rect x="${f(X(p) - bs / 2)}" y="${f(y)}" width="${f(bs)}" height="${f(bs)}" rx="${f(bs * 0.14)}" fill="#fff" stroke="${grey || blank ? "#A3A9BA" : "#C9D1E3"}" stroke-width="1.6" ${blank ? 'stroke-dasharray="5 4"' : ""}/>` + (blank ? "" : `<text x="${f(X(p))}" y="${f(y + bs * 0.7)}" font-size="${f(bs * 0.58)}" font-weight="900" text-anchor="middle" fill="${grey ? "#A3A9BA" : "#23264A"}">${d}</text>`);
+  A.forEach(([d, p]) => (g += box(p, y1, d))); ZA.forEach(([d, p]) => (g += box(p, y1, d, true)));
+  B.forEach(([d, p]) => (g += box(p, y2, d, false, o.blank))); ZB.forEach(([d, p]) => (g += box(p, y2, d, true, o.blank)));
+  A.forEach(([, p]) => { const xa = X(p), xb = X(p + by), ya = y1 + bs + 3, yb = y2 - 4; g += `<path d="M${f(xa)} ${f(ya)} Q${f((xa + xb) / 2)} ${f((ya + yb) / 2 + 6)} ${f(xb)} ${f(yb)}" fill="none" stroke="${col}" stroke-width="2" marker-end="url(#${id})"/>`; });
+  if (lw) g += `<text x="${f(px - lw / 2)}" y="${f(y1 + bs + gap / 2 + 8)}" font-size="${f(Math.min(26, lw / 3))}" font-weight="900" text-anchor="middle" fill="${col}">${by > 0 ? "×" : "÷"} ${10 ** Math.abs(by)}</text>`;
+  return g + `</svg>`;
+};
+const SHIFT = (num, by, o = {}) => ({ shift: { num: String(num), by, ...o } });
+
+// ---------- related calculations: a known fact above, the new calculation below, with the changes on arrows ----------
+// {rel: {top: ["36", "×", "7", "=", "252"], bot: ["3.6", "×", "7", "=", "?"], arr: [[0, "÷ 10"], [4, "÷ 10"]]}}
+let RELN = 0;
+EXTRA_GRAPHS.rel = (o, px = 420) => {
+  const n = Math.max(o.top.length, o.bot.length), tw = px / n, fs = Math.min(34, tw * 0.42, ...[...o.top, ...o.bot].map((t) => (tw * 0.92) / (String(t).length * 0.6))), y1 = fs * 1.2, y2 = y1 + fs * 3.4, H = y2 + fs * 0.6, id = `rlm${++RELN}`, col = "#0E7C86", f = (v) => v.toFixed(1), X = (i) => tw * (i + 0.5);
+  let g = `<svg viewBox="0 0 ${px} ${f(H)}" role="img" aria-label="${esc(o.top.join(" "))}, so ${esc(o.bot.join(" "))}" style="font-family:Nunito,sans-serif"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker></defs><rect x="1" y="1" width="${px - 2}" height="${f(H - 2)}" rx="12" fill="#fff"/>`; // white card, so it reads on the dark objective slides
+  const tok = (t, i, y) => { const q = String(t) === "?", w = Math.max(fs * 1.3, String(t).length * fs * 0.6 + fs * 0.4); return (q ? `<rect x="${f(X(i) - w / 2)}" y="${f(y - fs * 0.95)}" width="${f(w)}" height="${f(fs * 1.25)}" rx="${f(fs * 0.2)}" fill="#FFE1DD" stroke="#E5484D" stroke-width="1.5"/>` : "") + `<text x="${f(X(i))}" y="${f(y)}" font-size="${f(fs)}" font-weight="${/^[×÷=+−]$/.test(t) ? 700 : 900}" text-anchor="middle" fill="${q ? "#E5484D" : "#23264A"}">${esc(String(t))}</text>`; };
+  o.top.forEach((t, i) => (g += tok(t, i, y1))); o.bot.forEach((t, i) => (g += tok(t, i, y2)));
+  (o.arr || []).forEach(([i, lab]) => { const x = X(i), left = x + 6 + String(lab).length * fs * 0.36 > px; g += `<line x1="${f(x)}" y1="${f(y1 + fs * 0.4)}" x2="${f(x)}" y2="${f(y2 - fs * 1.15)}" stroke="${col}" stroke-width="2.2" marker-end="url(#${id})"/><text x="${f(left ? x - 6 : x + 6)}" y="${f((y1 + y2) / 2 - fs * 0.1)}" font-size="${f(fs * 0.55)}" font-weight="900" text-anchor="${left ? "end" : "start"}" fill="${col}">${esc(lab)}</text>`; }); // labels that would run off the right go on the left
+  return g + `</svg>`;
+};
+const REL = (top, bot, arr) => ({ rel: { top, bot, arr } });
