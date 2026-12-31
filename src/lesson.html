@@ -3758,7 +3758,7 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
     const lab = p.label ? `<label>${esc(p.label)}</label>` : "";
     if (p.t === "yn") return `<div class="part" data-p="${i}">${lab}<button data-val="true">Yes</button><button data-val="false">No</button><span class="res"></span></div>`;
     if (p.t === "choice") return `<div class="part" data-p="${i}">${lab}${p.opts.map((o, k) => `<button data-val="${k}">${tex(o)}</button>`).join("")}<span class="res"></span></div>`;
-    const ph = { num: p.ph || (typeof NUM_PH !== "undefined" ? NUM_PH : "e.g. −1/2"), eq: "e.g. y = 2x + 1", lines2: "e.g. y = 2x + 1", coords: "e.g. (1, 4), (2, 5)", text: "", ratio: "e.g. 3 : 5" }[p.t] || "";
+    const ph = { num: p.ph || (typeof NUM_PH !== "undefined" ? NUM_PH : "e.g. −1/2"), eq: "e.g. y = 2x + 1", lines2: "e.g. y = 2x + 1", coords: p.ph || "e.g. (1, 4), (2, 5)", text: "", ratio: "e.g. 3 : 5" }[p.t] || "";
     return `<div class="part" data-p="${i}">${lab}<input type="text" placeholder="${ph}" aria-label="${esc(p.label || "Answer")}"><span class="res"></span></div>`;
   }).join("");
   const ladder = !/^ex[AB]/.test(key) && (LIVE.url || (retry && (retry.hint || retry.how)));
@@ -5351,7 +5351,7 @@ const RELEARN = (() => {
   const qInputs = (parts, v) => parts.map((p, i) => { const lab = p.label ? `<label>${esc(p.label)}</label>` : "";
     if (p.t === "yn") return `<div class="rl-part" data-p="${i}">${lab}<button type="button" class="rl-opt${v[i] === true ? " sel" : ""}" data-val="true">Yes</button><button type="button" class="rl-opt${v[i] === false ? " sel" : ""}" data-val="false">No</button></div>`;
     if (p.t === "choice") return `<div class="rl-part" data-p="${i}">${lab}${p.opts.map((o, k) => `<button type="button" class="rl-opt${v[i] === k ? " sel" : ""}" data-val="${k}">${tex(o)}</button>`).join("")}</div>`;
-    const ph = { num: p.ph || (typeof NUM_PH !== "undefined" ? NUM_PH : "e.g. −1/2"), eq: "e.g. y = 2x + 1", lines2: "e.g. y = 2x + 1", coords: "e.g. (1, 4), (2, 5)", ratio: "e.g. 3 : 5" }[p.t] || "";
+    const ph = { num: p.ph || (typeof NUM_PH !== "undefined" ? NUM_PH : "e.g. −1/2"), eq: "e.g. y = 2x + 1", lines2: "e.g. y = 2x + 1", coords: p.ph || "e.g. (1, 4), (2, 5)", ratio: "e.g. 3 : 5" }[p.t] || "";
     return `<div class="rl-part" data-p="${i}">${lab}<input type="text" placeholder="${esc(ph)}" aria-label="${esc(p.label || "Answer")}" value="${esc(v[i] == null ? "" : v[i])}"></div>`; }).join("");
   const gHTML = (g, px) => { if (!g) return ""; try { return `<div class="rl-g svgwrap">${graph(g, px || 240)}</div>`; } catch (e) { return ""; } };
   const firstPut = (o) => { const l = (o.log || []).filter((x) => x && Array.isArray(x.v)).slice(-1)[0]; return l ? l.v.join(", ") : ""; };
