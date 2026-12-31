@@ -983,22 +983,26 @@ if (typeof checkPart === "function") {
 
 // ---------- Year 7 Unit 1: base 10 blocks and place value counters in a place value grid ----------
 // {b10: {n: {th, h, t, o}, cols: ["h", "t", "o"] (default: the biggest column used down to ones), counters: false, cross: {h: 1} (crossed out: exchanged),
-//        add: {t: 10} (new from an exchange, in coral), digits: true (the count under each column), hl: "t", heads: true}}
+//        add: {t: 10} (new from an exchange, in coral), digits: true (the count under each column), hl: "t", heads: true,
+//        dec: true (decimals: a flat is 1 whole, so the columns are tens, ones, tenths and hundredths, with a decimal point between ones and tenths)}}
 const B10C = { th: ["thousands", 1000, "#7C5CD6"], h: ["hundreds", 100, "#1E9E6A"], t: ["tens", 10, "#3A6FE0"], o: ["ones", 1, "#E0A21B"] };
 const B10K = ["th", "h", "t", "o"];
+const B10D = { th: ["tens", 10, "#7C5CD6"], h: ["ones", 1, "#1E9E6A"], t: ["tenths", 0.1, "#3A6FE0"], o: ["hundredths", 0.01, "#E0A21B"] };
+const B10M = (dec) => (dec ? B10D : B10C);
+const B10F = (x) => (+x.toFixed(2)).toLocaleString("en-GB", { maximumFractionDigits: 2 });
 EXTRA_GRAPHS.b10 = (o, px = 420) => {
   const n = o.n || {}, used = B10K.filter((k) => (n[k] || 0) > 0 || (o.cross && o.cross[k]) || (o.add && o.add[k]));
-  const cols = o.cols || B10K.slice(Math.min(B10K.indexOf(used[0] || "o"), 2));
+  const C = B10M(o.dec), cols = o.cols || (o.dec ? B10K.slice(Math.min(B10K.indexOf(used[0] || "h"), 1), Math.max(B10K.indexOf(used[used.length - 1] || "t"), 2) + 1) : B10K.slice(Math.min(B10K.indexOf(used[0] || "o"), 2)));
   const cw = px / cols.length, u = Math.min(cw / 13, 13), pad = u * 0.9, top = o.top || 0, hh = top + (o.heads === false ? 4 : Math.max(16, Math.min(22, cw / 6.2)) + 10);
   const T = (x, y, s, fs, c = "#23264A", w = 800) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="${w}" text-anchor="middle" fill="${c}">${s}</text>`;
-  const look = (k, i, tot) => { const cr = o.cross && o.cross[k] && i >= tot - o.cross[k], ad = o.add && o.add[k] && i >= tot - o.add[k]; return { cr, f: ad ? "#FFE1DD" : cr ? "#F1F2F6" : o.counters ? "#fff" : "#DCEBFF", s: ad ? "#E5484D" : cr ? "#A3A9BA" : o.counters ? B10C[k][2] : "#3A6FE0" }; };
+  const look = (k, i, tot) => { const cr = o.cross && o.cross[k] && i >= tot - o.cross[k], ad = o.add && o.add[k] && i >= tot - o.add[k]; return { cr, f: ad ? "#FFE1DD" : cr ? "#F1F2F6" : o.counters ? "#fff" : "#DCEBFF", s: ad ? "#E5484D" : cr ? "#A3A9BA" : o.counters ? C[k][2] : "#3A6FE0" }; };
   const X = (x, y, w, h) => `<path d="M${x} ${y}L${x + w} ${y + h}M${x + w} ${y}L${x} ${y + h}" stroke="#E5484D" stroke-width="${Math.max(1.6, u * 0.22)}" stroke-linecap="round"/>`;
   let body = "", H = 0;
   cols.forEach((k, ci) => {
     const tot = n[k] || 0, x0 = ci * cw + pad, y0 = hh + pad, w = cw - 2 * pad; let g = "", h = 0;
-    if (o.counters) { const r = tot <= 2 ? Math.min(u * 2.3, w / 4.6) : tot <= 6 ? Math.min(u * 1.9, w / 5.4) : Math.min(u * 1.55, w / 6.6), per = Math.max(1, Math.floor(w / (2 * r + r * 0.35))), fs = r * (k === "th" ? 0.56 : k === "h" ? 0.7 : 0.85);
+    if (o.counters) { const r = tot <= 2 ? Math.min(u * 2.3, w / 4.6) : tot <= 6 ? Math.min(u * 1.9, w / 5.4) : Math.min(u * 1.55, w / 6.6), per = Math.max(1, Math.floor(w / (2 * r + r * 0.35))), lab = o.dec ? String(C[k][1]) : C[k][1].toLocaleString("en-GB"), fs = o.dec ? r * Math.min(0.85, 2.2 / lab.length) : r * (k === "th" ? 0.56 : k === "h" ? 0.7 : 0.85);
       for (let i = 0; i < tot; i++) { const L = look(k, i, tot), cx = x0 + r + (i % per) * (2 * r + r * 0.35), cy = y0 + r + Math.floor(i / per) * (2 * r + r * 0.35);
-        g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${L.f}" stroke="${L.s}" stroke-width="${(r * 0.16).toFixed(1)}"/>` + T(cx, cy + fs * 0.36, B10C[k][1].toLocaleString("en-GB"), fs, L.cr ? "#A3A9BA" : L.s, 900) + (L.cr ? X(cx - r * 0.7, cy - r * 0.7, r * 1.4, r * 1.4) : "");
+        g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${L.f}" stroke="${L.s}" stroke-width="${(r * 0.16).toFixed(1)}"/>` + T(cx, cy + fs * 0.36, lab, fs, L.cr ? "#A3A9BA" : L.s, 900) + (L.cr ? X(cx - r * 0.7, cy - r * 0.7, r * 1.4, r * 1.4) : "");
         h = Math.max(h, cy + r - y0); } }
     else if (k === "o") { const s = Math.min(u * 1.35, w / 6.6), per = 5; for (let i = 0; i < tot; i++) { const L = look(k, i, tot), x = x0 + (i % per) * s * 1.25, y = y0 + Math.floor(i / per) * s * 1.25; g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" rx="${(s * 0.12).toFixed(1)}" fill="${L.f}" stroke="${L.s}" stroke-width="1.3"/>` + (L.cr ? X(x, y, s, s) : ""); h = Math.max(h, y + s - y0); } }
     else if (k === "t") { const per = Math.max(1, Math.floor((w + u * 0.45) / (u * 1.45))); for (let i = 0; i < tot; i++) { const L = look(k, i, tot), x = x0 + (i % per) * u * 1.45, y = y0 + Math.floor(i / per) * u * 10.8;
@@ -1016,20 +1020,22 @@ EXTRA_GRAPHS.b10 = (o, px = 420) => {
   H = Math.max(H, u * 4); const fsD = Math.max(16, Math.min(30, cw / 4.4)), dig = o.digits === false ? 0 : fsD * 1.6, tH = hh + pad * 2 + H + dig;
   let s = `<svg viewBox="0 0 ${px} ${tH.toFixed(1)}" role="img" aria-label="Place value grid with ${o.counters ? "place value counters" : "base 10 blocks"}" style="font-family:Nunito,sans-serif">`;
   cols.forEach((k, ci) => { const x = ci * cw; s += `<rect x="${(x + 1.5).toFixed(1)}" y="${(1.5 + top).toFixed(1)}" width="${(cw - 3).toFixed(1)}" height="${(tH - 3 - top).toFixed(1)}" rx="10" fill="${o.hl === k ? "#FFF6DC" : "#fff"}" stroke="${o.hl === k ? "#E0A21B" : "#C9D1E3"}" stroke-width="${o.hl === k ? 2.5 : 1.5}"/>`;
-    if (o.heads !== false) s += T(x + cw / 2, hh - 9, B10C[k][0], Math.max(13, Math.min(19, cw / 6.4)), "#6B7390", 800);
+    if (o.heads !== false) s += T(x + cw / 2, hh - 9, C[k][0], Math.max(13, Math.min(19, cw / 6.4)), "#6B7390", 800);
     if (dig) s += `<line x1="${x + 8}" y1="${(tH - dig).toFixed(1)}" x2="${x + cw - 8}" y2="${(tH - dig).toFixed(1)}" stroke="#E1E6F0"/>` + T(x + cw / 2, tH - dig * 0.3, String(n[k] || 0), fsD, (n[k] || 0) > 9 ? "#E5484D" : "#23264A", 900); });
+  const ip = cols.indexOf("t"); if (o.dec && dig && ip > 0 && cols[ip - 1] === "h") s += `<circle cx="${(ip * cw).toFixed(1)}" cy="${(tH - dig * 0.42).toFixed(1)}" r="${(fsD * 0.13).toFixed(1)}" fill="#23264A"/>`; // the decimal point, between ones and tenths
   return s + body + `</svg>`;
 };
 const B10 = (n, o = {}) => ({ b10: { n, ...o } });
 const B10VAL = (n) => B10K.reduce((a, k) => a + (n[k] || 0) * B10C[k][1], 0);
-const B10TXT = (n, cols = B10K) => cols.filter((k) => n[k]).map((k) => `${n[k]} ${n[k] === 1 ? B10C[k][0].replace(/s$/, "") : B10C[k][0]}`).join(", ") || "nothing";
-const B10SUM = (n, cols = B10K) => cols.filter((k) => n[k]).map((k) => (n[k] * B10C[k][1]).toLocaleString("en-GB")).join(" + ");
+const B10TXT = (n, cols = B10K, dec) => cols.filter((k) => n[k]).map((k) => `${n[k]} ${n[k] === 1 ? B10M(dec)[k][0].replace(/s$/, "") : B10M(dec)[k][0]}`).join(", ") || "nothing";
+const B10SUM = (n, cols = B10K, dec) => cols.filter((k) => n[k]).map((k) => (dec ? B10F((n[k] * B10C[k][1]) / 100) : (n[k] * B10C[k][1]).toLocaleString("en-GB"))).join(" + ");
+const B10DV = (n) => B10VAL(n) / 100; // the value of a decimal grid (a flat is 1)
 
 // ---------- the base 10 board: add and take away blocks, exchange 1 for 10 (and 10 for 1), with guided steps then free play ----------
 // cfg: {cols: ["h","t","o"], start: {h, t, o}, counters: false, steps: [{t, how, ok(n, v) → true | "feedback"}], free: {how}}
 function mountB10(host, cfg) {
   ["click", "keydown", "pointerdown", "touchstart", "wheel", "input"].forEach((ev) => host.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
-  const cols = cfg.cols || ["h", "t", "o"], steps = cfg.steps || [];
+  const cols = cfg.cols || ["h", "t", "o"], steps = cfg.steps || [], dec = !!cfg.dec, C = B10M(dec), VAL = (m) => (dec ? B10DV(m) : B10VAL(m));
   let n = { ...(cfg.start || {}) }, step = 0, free = !steps.length, done = false, counters = !!cfg.counters, fb = "";
   host.innerHTML = `<div class="u6x" style="display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;align-items:start">
     <div><div data-g style="background:#fff;border-radius:14px"></div>
@@ -1041,10 +1047,10 @@ function mountB10(host, cfg) {
   const q = (s) => host.querySelector(s);
   const btn = (k, a, t, dis) => `<button type="button" data-k="${k}" data-a="${a}" ${dis ? "disabled" : ""} style="font-size:13px;padding:4px 6px">${t}</button>`;
   function render() {
-    q("[data-g]").innerHTML = EXTRA_GRAPHS.b10({ n, cols, counters, digits: true }, 640);
-    q("[data-btn]").innerHTML = cols.map((k, i) => `<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${btn(k, "add", "+ 1", (n[k] || 0) >= 19)}${btn(k, "sub", "− 1", !(n[k] > 0))}${i < cols.length - 1 ? btn(k, "down", "1 → 10 " + B10C[cols[i + 1]][0], !(n[k] > 0) || (n[cols[i + 1]] || 0) > 9) : ""}${i > 0 ? btn(k, "up", "10 → 1 " + B10C[cols[i - 1]][0].replace(/s$/, ""), (n[k] || 0) < 10) : ""}</div>`).join("");
-    const v = B10VAL(n);
-    q("[data-read]").innerHTML = `<b>${B10TXT(n, cols)}</b><br>${B10SUM(n, cols) || "0"} = <b>${v.toLocaleString("en-GB")}</b>`;
+    q("[data-g]").innerHTML = EXTRA_GRAPHS.b10({ n, cols, counters, digits: true, dec }, 640);
+    q("[data-btn]").innerHTML = cols.map((k, i) => `<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${btn(k, "add", "+ 1", (n[k] || 0) >= 19)}${btn(k, "sub", "− 1", !(n[k] > 0))}${i < cols.length - 1 ? btn(k, "down", "1 → 10 " + C[cols[i + 1]][0], !(n[k] > 0) || (n[cols[i + 1]] || 0) > 9) : ""}${i > 0 ? btn(k, "up", "10 → 1 " + C[cols[i - 1]][0].replace(/s$/, ""), (n[k] || 0) < 10) : ""}</div>`).join("");
+    const v = VAL(n);
+    q("[data-read]").innerHTML = `<b>${B10TXT(n, cols, dec)}</b><br>${B10SUM(n, cols, dec) || "0"} = <b>${dec ? B10F(v) : v.toLocaleString("en-GB")}</b>`;
     q("[data-dots]").innerHTML = steps.map((x, i) => `<span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;${!free && i === step ? "background:#23264A;color:#fff" : i < step || free ? "background:#D7F2E5;color:#1E7A4F" : "background:#EEF1F6;color:#6B7280"}">${i + 1}</span>`).join("") + (steps.length ? `<span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;${free ? "background:#23264A;color:#fff" : "background:#EEF1F6;color:#6B7280"}">Free play</span>` : "");
     q("[data-head]").textContent = free ? "Free play" : `Step ${step + 1} of ${steps.length}: ${steps[step].t}`;
     q("[data-how]").innerHTML = free ? (cfg.free && cfg.free.how) || "Make any number. Exchange to show it in different ways." : steps[step].how;
@@ -1052,7 +1058,7 @@ function mountB10(host, cfg) {
     q('[data-b="next"]').style.display = free ? "none" : ""; q('[data-b="next"]').disabled = !done; q('[data-b="free"]').style.display = free || !steps.length ? "none" : ""; q('[data-b="guide"]').style.display = free && steps.length ? "" : "none";
     q('[data-b="look"]').textContent = counters ? "Show blocks" : "Show counters";
   }
-  function check() { if (free || done) return; const r = steps[step].ok(n, B10VAL(n)); if (r === true) { done = true; fb = "✓ " + (steps[step].yes || "Correct."); } else fb = r || ""; }
+  function check() { if (free || done) return; const r = steps[step].ok(n, VAL(n)); if (r === true) { done = true; fb = "✓ " + (steps[step].yes || "Correct."); } else fb = r || ""; }
   host.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k, a = b.dataset.a, i = cols.indexOf(k);
     if (k) { if (a === "add") n[k] = (n[k] || 0) + 1; if (a === "sub") n[k]--; if (a === "down") { n[k]--; n[cols[i + 1]] = (n[cols[i + 1]] || 0) + 10; } if (a === "up") { n[k] -= 10; n[cols[i - 1]] = (n[cols[i - 1]] || 0) + 1; } check(); }
