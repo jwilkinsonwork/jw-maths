@@ -1,3 +1,4 @@
+import re
 # Build one lesson into a single self-contained HTML file.
 #   python3 build.py L9      -> out_l9.html (and the style C preview for L9)
 #   python3 build.py L10     -> out_l10.html
@@ -18,7 +19,7 @@ if LID.startswith('u'):  # multiple-choice answers in balanced, unpredictable pl
         if _pm: L['pmap'] = _pm; data = json.dumps(L, ensure_ascii=False)
     except FileNotFoundError: pass
     try:  # Mind the Gap: the subtopic and type of the lesson's own Do Now and exit ticket questions (gap/<unit>_map.json)
-        _gm = json.load(open(W + f"gap/{LID.split('-')[0]}_map.json")).get(LID.upper())
+        _gm = json.load(open(W + f"gap/{re.match(r'(y\d+-)?u\d+', LID).group(0)}_map.json")).get(LID.upper())  # u5-l1 → u5; y7-u1-l1 → y7-u1
         if _gm: L['gapMap'] = _gm; data = json.dumps(L, ensure_ascii=False)
     except FileNotFoundError: pass
 checks = open(W + ('checks.js' if LID == 'l9' else f'{LID}.checks.js')).read()
@@ -55,7 +56,7 @@ if _fb and not _fb.get('test'):
         _fbjs += '<script data-fb>' + _src + '</script>\n'
 assert s.count('<script>window.__BODY0') == 1
 s = s.replace('<script>window.__BODY0', _fbjs + '<script>window.__BODY0', 1)
-_common = W + LID.split('-')[0] + '.common.js'  # each unit's shared helpers (u5.common.js, u6.common.js, ...)
+_common = W + ('-'.join(LID.split('-')[:2]) if re.match(r'y\d+-u\d+', LID) else LID.split('-')[0]) + '.common.js'  # each unit's shared helpers (u5.common.js, ...; Year 7 and 9: y7-u1.common.js)
 s = s.replace('/*LESSON_JS*/', (open(_common).read() + '\n' if '-' in LID and _os.path.exists(_common) else '') + open(W + f'{LID}.lesson.js').read() + ('\n' + open(W + f'psim/{LID}.js').read() if _os.path.exists(W + f'psim/{LID}.js') else ''))
 s = s.replace('/*TITLE*/', f"{L['id']} · {L['title']}")
 kd = '/tmp/kx/package/dist/'

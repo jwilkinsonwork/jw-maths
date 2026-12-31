@@ -16,16 +16,16 @@ Each lesson has a number in its year (the # column). For lesson #n:
 
 Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ not built. A * after the lesson code means the programme marks that lesson with *.
 
-## Year 7 (0 of 140 built)
+## Year 7 (4 of 140 built)
 
 ### Year 7 Unit 1: Place value
 
 | # | Lesson | Title | Status |
 |---|---|---|---|
-| 1 | y7-u1-l1 | Base 10 – integers | ☐ |
-| 2 | y7-u1-l2 | Addition and subtraction | ☐ |
-| 3 | y7-u1-l3 | Base 10 – decimals | ☐ |
-| 4 | y7-u1-l4 | Multiplying and dividing by 10 and 100 | ☐ |
+| 1 | y7-u1-l1 | Base 10 – integers | ✅ |
+| 2 | y7-u1-l2 | Addition and subtraction | ✅ |
+| 3 | y7-u1-l3 | Base 10 – decimals | ✅ |
+| 4 | y7-u1-l4 | Multiplying and dividing by 10 and 100 | ✅ |
 
 ### Year 7 Unit 2: Axioms and arrays
 
@@ -243,7 +243,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 139 | y7-u17-l7 | Percentages greater than 100% | ☐ |
 | 140 | y7-u17-l8 | Percentage increase and decrease | ☐ |
 
-## Year 8 (119 of 128 built)
+## Year 8 (128 of 128 built)
 
 ### Year 8 Unit 1: Sequences
 
@@ -291,15 +291,15 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 25 | u4-l1 | Coordinate grids | ✅ |
 | 26 | u4-l2 | Coordinate grid geometry | ✅ |
 | 27 | u4-l3 | Coordinate grid inequalities | ✅ |
-| 28 | u4-l4 | Lattice points | ☐ |
-| 29 | u4-l5 | Relating ordinates | ☐ |
-| 30 | u4-l6 | Linear graphs | ☐ |
-| 31 | u4-l7 | Gradient | ☐ |
-| 32 | u4-l8 | Equation of a line (1) | ☐ |
-| 33 | u4-l9 | Parallel and perpendicular line graphs | ◐ |
-| 34 | u4-l10 | Equation of a line (2) | ◐ |
-| 35 | u4-l11 | Equation of a line (3) | ◐ |
-| 36 | u4-l12 | Shared coordinates | ◐ |
+| 28 | u4-l4 | Lattice points | ✅ |
+| 29 | u4-l5 | Relating ordinates | ✅ |
+| 30 | u4-l6 | Linear graphs | ✅ |
+| 31 | u4-l7 | Gradient | ✅ |
+| 32 | u4-l8 | Equation of a line (1) | ✅ |
+| 33 | u4-l9 | Parallel and perpendicular line graphs | ✅ |
+| 34 | u4-l10 | Equation of a line (2) | ✅ |
+| 35 | u4-l11 | Equation of a line (3) | ✅ |
+| 36 | u4-l12 | Shared coordinates | ✅ |
 
 ### Year 8 Unit 5: Accuracy and estimation
 
