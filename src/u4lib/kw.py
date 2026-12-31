@@ -84,4 +84,13 @@ KW = {
    ["حدّ", "পদ", "项", "Terme", "Wyraz", "Termo", "Termen", "Término", "Terim", "Член", "رکن"]),
  "variable": k("Variable", "A letter that stands for a value that can change.", "In y = 2x + 1, x and y are variables", "A letter for a value that can change.",
    ["متغيّر", "চলক", "变量", "Variable", "Zmienna", "Variável", "Variabilă", "Variable", "Değişken", "Змінна", "متغیر"]),
+ # U4-L9 Parallel and perpendicular line graphs
+ "perpendicular": k("Perpendicular", "Lines that meet at a right angle (90°).", "y = 2x and y = −½x are perpendicular", "Meet at a right angle.",
+   ["متعامد", "লম্ব", "垂直", "Perpendiculaire", "Prostopadły", "Perpendicular", "Perpendicular", "Perpendicular", "Dik", "Перпендикулярний", "عمودی"]),
+ "right angle": k("Right angle", "A quarter turn: an angle of exactly 90°.", "The corner of a square is a right angle", "An angle of 90°.",
+   ["زاوية قائمة", "সমকোণ", "直角", "Angle droit", "Kąt prosty", "Ângulo reto", "Unghi drept", "Ángulo recto", "Dik açı", "Прямий кут", "قائمہ زاویہ"]),
+ "reciprocal": k("Reciprocal", "1 divided by a number. To find the reciprocal of a fraction, flip it upside down.", "The reciprocal of ⅔ is 3/2, and the reciprocal of 4 is ¼", "A number flipped upside down.",
+   ["مقلوب", "অন্যোন্যক", "倒数", "Inverse", "Odwrotność", "Inverso", "Invers", "Recíproco", "Çarpmaya göre ters", "Обернене число", "معکوس"]),
+ "negative reciprocal": k("Negative reciprocal", "Flip a number and change its sign. A perpendicular gradient is the negative reciprocal of the gradient.", "The negative reciprocal of 3 is −⅓", "Flip it and change the sign.",
+   ["المقلوب السالب", "ঋণাত্মক অন্যোন্যক", "负倒数", "Opposé de l'inverse", "Ujemna odwrotność", "Inverso simétrico", "Opusul inversului", "Recíproco negativo", "Negatif ters", "Від'ємне обернене число", "منفی معکوس"]),
 }

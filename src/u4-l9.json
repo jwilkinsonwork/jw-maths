@@ -1,0 +1,1590 @@
+{
+ "id": "U4-L9",
+ "unit": "Year 8 · Linear graphs",
+ "title": "Parallel and perpendicular line graphs",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Parallel lines",
+   "head": "Parallel lines have equal gradients",
+   "text": "I can tell whether two lines are parallel by comparing their gradients, from equations, from two points or from a graph.",
+   "pos": "Be able to identify whether linear graphs are parallel and perpendicular; be able to calculate the gradient of a linear graph",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Perpendicular lines",
+   "head": "Perpendicular lines meet at a right angle",
+   "text": "I can find a perpendicular gradient, and tell whether two lines are perpendicular because their gradients multiply to −1.",
+   "pos": "Understand perpendicular lines cross at a right angle; be able to identify whether linear graphs are parallel and perpendicular",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: parallel lines have equal gradients"
+  ],
+  [
+   "24–39",
+   "Part 2: perpendicular lines meet at a right angle (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Squared paper or printed grids, rulers, set squares. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Gradient",
+   "remind": "Gradient = change in y ÷ change in x. In y = mx + c it is the coefficient of x.",
+   "eg": "y = 3x − 1 has gradient 3"
+  },
+  {
+   "title": "Fractions",
+   "remind": "Any whole number can be written as a fraction over 1.",
+   "eg": "3 = ³⁄₁"
+  },
+  {
+   "title": "Multiplying negatives",
+   "remind": "A positive times a negative is negative.",
+   "eg": "2 × (−½) = −1"
+  }
+ ],
+ "explore": {
+  "title": "parallel and perpendicular lines",
+  "intro": "Drag the dots to turn the lines, or type equations. Make B parallel to A, then perpendicular to A, and watch the gradients.",
+  "prompts": [
+   "What stays the same when you slide line B up or down?",
+   "Turn B through 90°. What happens to its triangle?",
+   "Multiply the two gradients when the lines are perpendicular. What do you notice?",
+   "Can two lines with gradients 2 and −2 be perpendicular?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Parallel",
+   "meaning": "Lines that go in the same direction and never meet. They stay the same distance apart.",
+   "eg": "y = 1 and y = 5 are parallel",
+   "match": "Same direction, never meet.",
+   "tr": {
+    "ar": "متوازي",
+    "bn": "সমান্তরাল",
+    "zh": "平行",
+    "fr": "Parallèle",
+    "pl": "Równoległy",
+    "pt": "Paralelo",
+    "ro": "Paralel",
+    "es": "Paralelo",
+    "tr": "Paralel",
+    "uk": "Паралельний",
+    "ur": "متوازی"
+   }
+  },
+  {
+   "word": "Perpendicular",
+   "meaning": "Lines that meet at a right angle (90°).",
+   "eg": "y = 2x and y = −½x are perpendicular",
+   "match": "Meet at a right angle.",
+   "tr": {
+    "ar": "متعامد",
+    "bn": "লম্ব",
+    "zh": "垂直",
+    "fr": "Perpendiculaire",
+    "pl": "Prostopadły",
+    "pt": "Perpendicular",
+    "ro": "Perpendicular",
+    "es": "Perpendicular",
+    "tr": "Dik",
+    "uk": "Перпендикулярний",
+    "ur": "عمودی"
+   }
+  },
+  {
+   "word": "Right angle",
+   "meaning": "A quarter turn: an angle of exactly 90°.",
+   "eg": "The corner of a square is a right angle",
+   "match": "An angle of 90°.",
+   "tr": {
+    "ar": "زاوية قائمة",
+    "bn": "সমকোণ",
+    "zh": "直角",
+    "fr": "Angle droit",
+    "pl": "Kąt prosty",
+    "pt": "Ângulo reto",
+    "ro": "Unghi drept",
+    "es": "Ángulo recto",
+    "tr": "Dik açı",
+    "uk": "Прямий кут",
+    "ur": "قائمہ زاویہ"
+   }
+  },
+  {
+   "word": "Reciprocal",
+   "meaning": "1 divided by a number. To find the reciprocal of a fraction, flip it upside down.",
+   "eg": "The reciprocal of ⅔ is ³⁄₂, and the reciprocal of 4 is ¼",
+   "match": "A number flipped upside down.",
+   "tr": {
+    "ar": "مقلوب",
+    "bn": "অন্যোন্যক",
+    "zh": "倒数",
+    "fr": "Inverse",
+    "pl": "Odwrotność",
+    "pt": "Inverso",
+    "ro": "Invers",
+    "es": "Recíproco",
+    "tr": "Çarpmaya göre ters",
+    "uk": "Обернене число",
+    "ur": "معکوس"
+   }
+  },
+  {
+   "word": "Negative reciprocal",
+   "meaning": "Flip a number and change its sign. A perpendicular gradient is the negative reciprocal of the gradient.",
+   "eg": "The negative reciprocal of 3 is −⅓",
+   "match": "Flip it and change the sign.",
+   "tr": {
+    "ar": "المقلوب السالب",
+    "bn": "ঋণাত্মক অন্যোন্যক",
+    "zh": "负倒数",
+    "fr": "Opposé de l'inverse",
+    "pl": "Ujemna odwrotność",
+    "pt": "Inverso simétrico",
+    "ro": "Opusul inversului",
+    "es": "Recíproco negativo",
+    "tr": "Negatif ters",
+    "uk": "Від'ємне обернене число",
+    "ur": "منفی معکوس"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U4 L8 Equation of a line (1)",
+   "q": "Does (−2, −3) lie on y = 2x + 1?",
+   "a": "Yes: 2 × (−2) + 1 = −3"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U4 L2 Coordinate grid geometry",
+   "q": "Which line is parallel to the x-axis: x = 3 or y = 3?",
+   "a": "y = 3"
+  },
+  {
+   "tag": "LAST MONTH · Y8 U3 L4 Solving inequalities",
+   "q": "What is the largest integer x for which 3x − 2 < 13?",
+   "a": "4, because x < 5"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U5 L8 Negative scale factors",
+   "q": "Work out 2 × (−½).",
+   "a": "−1"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Parallel lines",
+   "title": "Parallel lines have equal gradients",
+   "los": "Objective 1",
+   "sectionAnim": "parallel",
+   "concept": {
+    "title": "Same gradient, never meet",
+    "points": [
+     "Parallel lines go in the same direction and never meet.",
+     "Parallel lines have the same gradient: A, B and C all have gradient 2.",
+     "Where the lines cross the y-axis doesn't matter. Only the gradient decides whether lines are parallel."
+    ],
+    "key": "Parallel lines have equal gradients",
+    "graph": {
+     "xr": [
+      -6,
+      6,
+      1
+     ],
+     "yr": [
+      -6,
+      6,
+      1
+     ],
+     "lines": [
+      {
+       "m": 2,
+       "c": 3,
+       "color": "accent3",
+       "label": "A",
+       "lx": 1.4,
+       "ly": 4.6
+      },
+      {
+       "m": 2,
+       "c": 0,
+       "color": "accent1",
+       "label": "B",
+       "lx": 2.9,
+       "ly": 4.6
+      },
+      {
+       "m": 2,
+       "c": -3,
+       "color": "accent2",
+       "label": "C",
+       "lx": 4.4,
+       "ly": 4.6
+      }
+     ]
+    },
+    "notes": "y = 2x + 3, y = 2x and y = 2x − 3: each goes up 2 for every 1 across."
+   },
+   "pairs": [
+    {
+     "change": "two equations.",
+     "method": {
+      "title": "Are two lines parallel?",
+      "steps": [
+       [
+        "Find the gradient of the first line: the coefficient of x.",
+        "y = 3x + 1 has gradient 3"
+       ],
+       [
+        "Find the gradient of the second line.",
+        "y = 3x − 4 has gradient 3"
+       ],
+       [
+        "Same gradient: parallel. Ignore where they cross the y-axis.",
+        "3 and 3: parallel"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Are y = 3x + 1 and y = 3x − 4 parallel?",
+      "steps": [
+       "y = 3x + 1 has gradient 3",
+       "y = 3x − 4 has gradient 3",
+       "Same gradient, so parallel"
+      ]
+     },
+     "wedo": {
+      "q": "Are y = −2x + 5 and y = 2x − 3 parallel?",
+      "steps": [
+       "y = −2x + 5 has gradient −2",
+       "y = 2x − 3 has gradient 2",
+       "Different gradients (the sign matters), so not parallel"
+      ]
+     }
+    },
+    {
+     "change": "two points.",
+     "method": {
+      "title": "Is a line through two points parallel?",
+      "steps": [
+       [
+        "Read the gradient of A from its equation.",
+        "y = 3x − 1 has gradient 3"
+       ],
+       [
+        "Find the gradient of B from its two points.",
+        "(1, 2) to (3, 8): 6 ÷ 2 = 3"
+       ],
+       [
+        "Same gradient: parallel. Different: not parallel.",
+        "3 and 3: parallel"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Line A is y = 3x − 1. Line B goes through (1, 2) and (3, 8). Are A and B parallel?",
+      "steps": [
+       "A: gradient 3",
+       "B: 6 ÷ 2 = 3",
+       "Same gradient, so parallel"
+      ]
+     },
+     "wedo": {
+      "q": "Line A is y = −2x + 4. Line B goes through (−1, 5) and (2, −4). Are A and B parallel?",
+      "steps": [
+       "A: gradient −2",
+       "B: −9 ÷ 3 = −3",
+       "Different gradients, so not parallel"
+      ]
+     }
+    },
+    {
+     "change": "a graph.",
+     "method": {
+      "title": "Are two lines on a graph parallel?",
+      "steps": [
+       [
+        "Find the gradient of A between two grid points.",
+        "(0, 1) to (2, 5): 4 ÷ 2 = 2"
+       ],
+       [
+        "Find the gradient of B the same way.",
+        "(0, −3) to (2, 1): 4 ÷ 2 = 2"
+       ],
+       [
+        "Same gradient: parallel. Different: not parallel.",
+        "2 and 2: parallel"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Are lines A and B parallel?",
+      "steps": [
+       "A: 4 ÷ 2 = 2",
+       "B: 4 ÷ 2 = 2",
+       "Same gradient, so parallel"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": 0,
+         "y": 1,
+         "color": "accent2"
+        },
+        {
+         "x": 2,
+         "y": 5,
+         "color": "accent2"
+        },
+        {
+         "x": 0,
+         "y": -3,
+         "color": "accent1"
+        },
+        {
+         "x": 2,
+         "y": 1,
+         "color": "accent1"
+        }
+       ],
+       "lines": [
+        {
+         "m": 2.0,
+         "c": 1.0,
+         "color": "accent3",
+         "label": "A",
+         "lx": 2.4,
+         "ly": 5.4
+        },
+        {
+         "m": 2.0,
+         "c": -3.0,
+         "color": "accent1",
+         "label": "B",
+         "lx": 3.6,
+         "ly": 2.4
+        }
+       ],
+       "tris": [
+        {
+         "x1": 0,
+         "y1": 1,
+         "x2": 2,
+         "y2": 5,
+         "color": "accent3",
+         "runL": "+2",
+         "riseL": "+4"
+        },
+        {
+         "x1": 0,
+         "y1": -3,
+         "x2": 2,
+         "y2": 1,
+         "color": "accent1",
+         "runL": "+2",
+         "riseL": "+4"
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Are lines A and B parallel?",
+      "steps": [
+       "A: −3 ÷ 3 = −1",
+       "B: −2 ÷ 3 = −⅔",
+       "Different gradients, so not parallel"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": 0,
+         "y": 2,
+         "color": "accent2"
+        },
+        {
+         "x": 3,
+         "y": -1,
+         "color": "accent2",
+         "left": true
+        },
+        {
+         "x": 0,
+         "y": -2,
+         "color": "accent1"
+        },
+        {
+         "x": 3,
+         "y": -4,
+         "color": "accent1",
+         "left": true
+        }
+       ],
+       "lines": [
+        {
+         "m": -1.0,
+         "c": 2.0,
+         "color": "accent3",
+         "label": "A",
+         "lx": -4.4,
+         "ly": 5.2
+        },
+        {
+         "m": -0.6666666666666666,
+         "c": -2.0,
+         "color": "accent1",
+         "label": "B",
+         "lx": -5.4,
+         "ly": 2.0
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Parallel lines have the same {gradient}. The lines y = 4x + 1 and y = 4x − 7 are {parallel}. The lines y = 4x + 1 and y = −4x + 1 have gradients 4 and {−4}, so they are not parallel.",
+    "extra": [
+     "1",
+     "perpendicular",
+     "x"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Line A goes through (0, 1) and (2, 7). Which line is parallel to A?",
+     "opts": [
+      "y = 3x − 2",
+      "y = 2x + 7",
+      "y = 6x + 1",
+      "y = ⅓x + 4"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ A's gradient is 6 ÷ 2 = 3",
+      "That uses the numbers in the coordinates: A's gradient is 3",
+      "6 is the change in y: divide it by the change in x",
+      "That is the change in x ÷ the change in y"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which line is parallel to y = 5x − 2?",
+     "opts": [
+      "y = 5 + 5x",
+      "y = 2x − 5",
+      "y = −5x − 2",
+      "y = ⅕x"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ gradient 5: the x term is 5x",
+      "Gradient 2: the numbers have been swapped",
+      "Gradient −5: the sign matters",
+      "Gradient ⅕: that's the reciprocal"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Amir",
+     "task": "Line A goes through (1, 2) and (3, 8). Line B is y = 3x + 5. Are they parallel?",
+     "lines": [
+      "A: 8 − 2 = 6, so gradient 6",
+      "B: gradient 3",
+      "6 and 3: not parallel"
+     ],
+     "wrong": 0,
+     "why": "6 is the change in y. The change in x is 2, so A's gradient is 6 ÷ 2 = 3.",
+     "fix": [
+      "A: 6 ÷ 2 = 3",
+      "B: gradient 3",
+      "3 and 3: parallel"
+     ],
+     "notes": "The gradient is the change in y divided by the change in x, not the change in y on its own."
+    }
+   ],
+   "activity": {
+    "title": "Parallel lines",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Line A has gradient 3. Line B has gradient 3. Are they parallel?",
+       "a": "Yes: the gradients are equal"
+      },
+      {
+       "q": "Are y = 4x + 1 and y = −4x + 1 parallel?",
+       "a": "No: gradients 4 and −4"
+      },
+      {
+       "q": "Are y = 2x + 5 and y = 5x + 2 parallel?",
+       "a": "No: gradients 2 and 5"
+      },
+      {
+       "q": "What is the gradient of any line parallel to y = 7x − 3?",
+       "a": "7"
+      },
+      {
+       "q": "Line A has gradient 2. Line B goes up 6 for every 3 across. Are they parallel?",
+       "a": "Yes: 6 ÷ 3 = 2"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Which two are parallel: y = 2x + 7, y = 7x + 2 or y = 2x − 1?",
+       "a": "y = 2x + 7 and y = 2x − 1"
+      },
+      {
+       "q": "Line A is y = 4x + 1. Line B goes through (−1, 2) and (2, 11). Are A and B parallel?",
+       "a": "No: B's gradient is 9 ÷ 3 = 3"
+      },
+      {
+       "q": "Find the gradient of the line through (0, 2) and (4, 4).",
+       "a": "½"
+      },
+      {
+       "q": "Are y = 3 − 2x and y = −2x + 8 parallel?",
+       "a": "Yes: both have gradient −2"
+      },
+      {
+       "q": "Line A goes through (1, 1) and (3, 7). Line B goes through (0, −2) and (2, 4). Are they parallel?",
+       "a": "Yes: both have gradient 3"
+      }
+     ],
+     "red": [
+      {
+       "q": "Write the equation of the line parallel to y = −3x + 4 that goes through (0, 1).",
+       "a": "y = −3x + 1"
+      },
+      {
+       "q": "A line parallel to y = 2x + 5 goes through (3, 4). Find y when x = 0.",
+       "a": "−2"
+      },
+      {
+       "q": "Are y = 3x + 2 and y = 2 + 3x parallel, not parallel, or the same line?",
+       "a": "The same line"
+      },
+      {
+       "q": "The line through (1, k) and (3, 9) is parallel to y = 2x + 1. Find k.",
+       "a": "5"
+      },
+      {
+       "q": "Line P has gradient ⅔. Line Q goes through (0, 0) and (6, 4). Are they parallel?",
+       "a": "Yes: 4 ÷ 6 = ⅔"
+      }
+     ]
+    }
+   },
+   "hinge": {
+    "q": "Line A goes through (0, 1) and (2, 5). Line B goes through (1, 0) and (3, 4). Are they parallel?",
+    "opts": [
+     "Yes: both have gradient 2",
+     "No: they cross the y-axis in different places",
+     "No: A has gradient 2 and B has gradient 4",
+     "You can't tell without the equations"
+    ],
+    "ans": "A",
+    "fs": "19",
+    "why": [
+     "✓ 4 ÷ 2 = 2 for both",
+     "Where they cross the y-axis doesn't matter",
+     "B goes up 4 while across 2: gradient 2",
+     "Two points give the gradient"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Perpendicular lines",
+   "title": "Perpendicular lines meet at a right angle",
+   "los": "Objective 2",
+   "sectionAnim": "perpendicular",
+   "concept": {
+    "title": "Turn the triangle",
+    "points": [
+     "Perpendicular lines meet at a right angle (90°). Crossing isn't enough.",
+     "Line P goes across 1, up 2. Turn its triangle through 90° and it goes across 2, down 1: line Q has gradient −½.",
+     "The perpendicular gradient is the negative reciprocal: flip the gradient and change its sign. The two gradients multiply to −1."
+    ],
+    "key": "Perpendicular gradients multiply to −1",
+    "graph": {
+     "xr": [
+      -6,
+      6,
+      1
+     ],
+     "yr": [
+      -6,
+      6,
+      1
+     ],
+     "pts": [
+      {
+       "x": 1,
+       "y": 1,
+       "color": "accent3"
+      }
+     ],
+     "lines": [
+      {
+       "m": 2,
+       "c": -1,
+       "color": "accent3",
+       "label": "P",
+       "lx": 2.8,
+       "ly": 5.2
+      },
+      {
+       "m": -0.5,
+       "c": 1.5,
+       "color": "accent1",
+       "label": "Q",
+       "lx": -5.6,
+       "ly": 4.6
+      }
+     ],
+     "tris": [
+      {
+       "x1": 1,
+       "y1": 1,
+       "x2": 2,
+       "y2": 3,
+       "color": "accent3",
+       "runL": "+1",
+       "riseL": "+2"
+      },
+      {
+       "x1": -3,
+       "y1": 3,
+       "x2": -1,
+       "y2": 2,
+       "color": "accent1",
+       "runL": "+2",
+       "riseL": "−1"
+      }
+     ],
+     "ras": [
+      {
+       "x": 1,
+       "y": 1,
+       "ax": 1,
+       "ay": 2,
+       "bx": -2,
+       "by": 1
+      }
+     ]
+    },
+    "notes": "2 × (−½) = −1. Two lines with gradients 2 and −2 cross, but not at a right angle."
+   },
+   "pairs": [
+    {
+     "change": "one gradient.",
+     "method": {
+      "title": "Find a perpendicular gradient",
+      "steps": [
+       [
+        "Write the gradient as a fraction.",
+        "3 = ³⁄₁"
+       ],
+       [
+        "Flip the fraction.",
+        "³⁄₁ becomes ⅓"
+       ],
+       [
+        "Change the sign.",
+        "⅓ becomes −⅓"
+       ],
+       [
+        "Check: the two gradients multiply to −1.",
+        "3 × (−⅓) = −1"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What gradient is perpendicular to 3?",
+      "steps": [
+       "Write 3 as ³⁄₁",
+       "Flip it: ⅓",
+       "Change the sign: −⅓",
+       "Check: 3 × (−⅓) = −1"
+      ]
+     },
+     "wedo": {
+      "q": "What gradient is perpendicular to −5?",
+      "steps": [
+       "Write −5 as −⁵⁄₁",
+       "Flip it: −⅕",
+       "Change the sign: ⅕",
+       "Check: −5 × ⅕ = −1"
+      ]
+     }
+    },
+    {
+     "change": "two equations.",
+     "method": {
+      "title": "Are two lines perpendicular?",
+      "steps": [
+       [
+        "Find both gradients.",
+        "2 and −½"
+       ],
+       [
+        "Multiply the gradients.",
+        "2 × (−½) = −1"
+       ],
+       [
+        "−1: perpendicular. Anything else: not perpendicular.",
+        "−1, so perpendicular"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Are y = 2x + 1 and y = −½x + 3 perpendicular?",
+      "steps": [
+       "Gradients: 2 and −½",
+       "Multiply: 2 × (−½) = −1",
+       "−1, so perpendicular"
+      ]
+     },
+     "wedo": {
+      "q": "Are y = 3x − 4 and y = −3x + 2 perpendicular?",
+      "steps": [
+       "Gradients: 3 and −3",
+       "Multiply: 3 × (−3) = −9",
+       "Not −1, so not perpendicular"
+      ]
+     }
+    },
+    {
+     "change": "a fraction.",
+     "method": {
+      "title": "Perpendicular to a fraction",
+      "steps": [
+       [
+        "Flip the fraction.",
+        "⅔ becomes ³⁄₂"
+       ],
+       [
+        "Change the sign.",
+        "−³⁄₂"
+       ],
+       [
+        "Check: the product is −1.",
+        "⅔ × (−³⁄₂) = −1"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What gradient is perpendicular to ⅔?",
+      "steps": [
+       "Flip it: ³⁄₂",
+       "Change the sign: −³⁄₂",
+       "Check: ⅔ × (−³⁄₂) = −1"
+      ]
+     },
+     "wedo": {
+      "q": "What gradient is perpendicular to −¼?",
+      "steps": [
+       "Flip it: −4",
+       "Change the sign: 4",
+       "Check: −¼ × 4 = −1"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Perpendicular lines meet at a {right angle}. To find a perpendicular gradient, flip the gradient and change its {sign}. Perpendicular gradients multiply to {−1}.",
+    "extra": [
+     "parallel",
+     "1",
+     "y-axis"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which gradient is perpendicular to ½?",
+     "opts": [
+      "−2",
+      "½",
+      "−½",
+      "2"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ flip ½ to 2, then change the sign",
+      "That's parallel",
+      "Only the sign changed: flip it too",
+      "Only flipped: change the sign too"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which pair of lines is perpendicular?",
+     "opts": [
+      "y = 2x and y = −½x",
+      "y = 2x and y = −2x",
+      "y = 2x and y = 2x − 3",
+      "y = 2x and y = ½x"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2 × (−½) = −1",
+      "2 × (−2) = −4, not −1",
+      "Same gradient: parallel",
+      "2 × ½ = 1, not −1"
+     ],
+     "notes": "y = 2x and y = −2x look symmetrical, but they meet at about 53°, not 90°."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "Find the gradient of a line perpendicular to y = 5x − 1.",
+     "lines": [
+      "The gradient is 5",
+      "Flip it: ⅕",
+      "So the perpendicular gradient is ⅕"
+     ],
+     "wrong": 2,
+     "why": "Flip it and change the sign. Check: 5 × ⅕ = 1, not −1.",
+     "fix": [
+      "The gradient is 5",
+      "Flip it: ⅕",
+      "Change the sign: −⅕"
+     ],
+     "notes": "Both steps: flip and change the sign. The check (multiply to −1) catches a missed step."
+    }
+   ],
+   "activity": {
+    "title": "Perpendicular lines",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "What gradient is perpendicular to 2?",
+       "a": "−½"
+      },
+      {
+       "q": "Work out 4 × (−¼). Are 4 and −¼ perpendicular gradients?",
+       "a": "Yes: 4 × (−¼) = −1"
+      },
+      {
+       "q": "What gradient is perpendicular to −3? Give it as a fraction.",
+       "a": "⅓"
+      },
+      {
+       "q": "Are y = 2x + 1 and y = −2x + 4 perpendicular?",
+       "a": "No: 2 × (−2) = −4"
+      },
+      {
+       "q": "What gradient is perpendicular to ¾? Give it as a fraction.",
+       "a": "−⁴⁄₃"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "What gradient is perpendicular to −⅔?",
+       "a": "³⁄₂"
+      },
+      {
+       "q": "Are y = −3x + 2 and y = ⅓x − 1 perpendicular?",
+       "a": "Yes: −3 × ⅓ = −1"
+      },
+      {
+       "q": "Line A is y = 2x + 1. Line B goes through (0, 3) and (2, −1). Are A and B perpendicular?",
+       "a": "No: B's gradient is −2, and 2 × (−2) = −4"
+      },
+      {
+       "q": "Line A goes through (0, 0) and (2, 4). What gradient is perpendicular to A?",
+       "a": "−½"
+      },
+      {
+       "q": "Which line is perpendicular to y = 4x − 1: y = 4x + 2, y = −4x + 1 or y = −¼x + 3?",
+       "a": "y = −¼x + 3"
+      }
+     ],
+     "red": [
+      {
+       "q": "Line A goes through (0, 1) and (2, 5). Line B goes through (0, 1) and (3, −1). Are they perpendicular?",
+       "a": "No: 2 × (−⅔) = −⁴⁄₃"
+      },
+      {
+       "q": "Write the equation of the line perpendicular to y = ½x − 1 that goes through (0, 3).",
+       "a": "y = −2x + 3"
+      },
+      {
+       "q": "Line A has gradient ⅔. Line B is perpendicular to A. Line C is perpendicular to B. What is the gradient of C? Give it as a fraction.",
+       "a": "⅔: B has −³⁄₂, so C is parallel to A"
+      },
+      {
+       "q": "A line perpendicular to y = 3x + 1 goes through (6, 5). Find y when x = 0.",
+       "a": "7"
+      },
+      {
+       "q": "The lines y = kx + 1 and y = 2x − 3 are perpendicular. Find k.",
+       "a": "−½"
+      }
+     ]
+    }
+   },
+   "problem": {
+    "title": "The zebra crossing",
+    "context": "A town map is drawn on a grid. High Street runs through (−4, −1) and (4, 3). A zebra crossing must meet High Street at a right angle at the bus stop, B (2, 2). Sam says the crossing should go from B to S (4, 0).",
+    "question": "(a) Find the gradient of High Street. (b) Find the gradient of Sam's crossing, from B to S. (c) Is Sam right? (d) What gradient must the crossing have?",
+    "think": [
+     "What is the gradient of High Street?",
+     "What is the gradient from B to S?",
+     "Do the two gradients multiply to −1?"
+    ],
+    "graph": {
+     "xr": [
+      -6,
+      6,
+      1
+     ],
+     "yr": [
+      -6,
+      6,
+      1
+     ],
+     "pts": [
+      {
+       "x": 2,
+       "y": 2,
+       "color": "accent3",
+       "label": "B"
+      },
+      {
+       "x": 4,
+       "y": 0,
+       "color": "accent1",
+       "label": "S"
+      }
+     ],
+     "lines": [
+      {
+       "m": 0.5,
+       "c": 1,
+       "color": "accent3",
+       "label": "High Street",
+       "lx": -5.9,
+       "ly": -2.9
+      }
+     ],
+     "segs": [
+      {
+       "x1": 2,
+       "y1": 2,
+       "x2": 4,
+       "y2": 0,
+       "color": "accent1",
+       "dash": true
+      }
+     ]
+    },
+    "answer": [
+     "(a) High Street: up 4 while across 8, so gradient ½.",
+     "(b) From (2, 2) to (4, 0): −2 ÷ 2 = −1.",
+     "(c) No: ½ × (−1) = −½, not −1, so Sam's crossing is not at a right angle.",
+     "(d) Flip ½ to 2 and change the sign: −2. From B go across 1, down 2: the crossing could end at (3, 0) or (4, −2)."
+    ],
+    "notes": "Sam's crossing looks about right, but only the gradients can show a right angle."
+   },
+   "hinge": {
+    "q": "A line has gradient −⅖. Which gradient is perpendicular to it?",
+    "opts": [
+     "⁵⁄₂",
+     "⅖",
+     "−⁵⁄₂",
+     "−⅖"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ −⅖ × ⁵⁄₂ = −1",
+     "Only the sign changed: flip it too",
+     "Only flipped: change the sign too",
+     "That's parallel"
+    ],
+    "notes": "Reteach with the turned triangle if more than a quarter miss it."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Are y = 6x − 1 and y = 6x + 4 parallel?",
+    "Yes: both have gradient 6",
+    {
+     "ms": [
+      "First: 6",
+      "Second: 6",
+      "Same: parallel"
+     ],
+     "twin": {
+      "q": "Are y = 3x + 2 and y = 2x + 3 parallel?",
+      "a": "No: gradients 3 and 2",
+      "ms": [
+       "First: 3",
+       "Second: 2",
+       "Different: not parallel"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "What is the gradient of any line parallel to y = −4x + 9?",
+    "−4",
+    {
+     "ms": [
+      "The x term is −4x",
+      "Gradient −4",
+      "Parallel: the same, −4"
+     ],
+     "twin": {
+      "q": "What is the gradient of any line parallel to y = 2 − x?",
+      "a": "−1",
+      "ms": [
+       "The x term is −x",
+       "Gradient −1",
+       "Parallel: −1"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Find the gradients of lines A and B. Are they parallel?",
+    "Yes: both have gradient 2",
+    {
+     "ms": [
+      "A: 4 ÷ 2 = 2",
+      "B: 2 ÷ 1 = 2",
+      "Same: parallel"
+     ],
+     "twin": {
+      "q": "Find the gradients of lines A and B. Are they parallel?",
+      "a": "No: A has −2 and B has −1",
+      "ms": [
+       "A: −2 ÷ 1 = −2",
+       "B: −1 ÷ 1 = −1",
+       "Different: not parallel"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": 0,
+         "y": 3,
+         "color": "accent2"
+        },
+        {
+         "x": 1,
+         "y": 1,
+         "color": "accent2"
+        },
+        {
+         "x": 0,
+         "y": -1,
+         "color": "accent1"
+        },
+        {
+         "x": 1,
+         "y": -2,
+         "color": "accent1"
+        }
+       ],
+       "lines": [
+        {
+         "m": -2.0,
+         "c": 3.0,
+         "color": "accent3",
+         "label": "A",
+         "lx": -1.6,
+         "ly": 5.4
+        },
+        {
+         "m": -1.0,
+         "c": -1.0,
+         "color": "accent1",
+         "label": "B",
+         "lx": -5.4,
+         "ly": 3.4
+        }
+       ]
+      }
+     },
+     "graph": {
+      "xr": [
+       -6,
+       6,
+       1
+      ],
+      "yr": [
+       -6,
+       6,
+       1
+      ],
+      "pts": [
+       {
+        "x": 0,
+        "y": 1,
+        "color": "accent2"
+       },
+       {
+        "x": 2,
+        "y": 5,
+        "color": "accent2"
+       },
+       {
+        "x": 0,
+        "y": -2,
+        "color": "accent1"
+       },
+       {
+        "x": 1,
+        "y": 0,
+        "color": "accent1"
+       }
+      ],
+      "lines": [
+       {
+        "m": 2.0,
+        "c": 1.0,
+        "color": "accent3",
+        "label": "A",
+        "lx": 2.4,
+        "ly": 5.4
+       },
+       {
+        "m": 2.0,
+        "c": -2.0,
+        "color": "accent1",
+        "label": "B",
+        "lx": 3.4,
+        "ly": 2.6
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "What gradient is perpendicular to 4?",
+    "−¼",
+    {
+     "ms": [
+      "4 = ⁴⁄₁",
+      "Flip: ¼",
+      "Change the sign: −¼"
+     ],
+     "twin": {
+      "q": "What gradient is perpendicular to −2?",
+      "a": "½",
+      "ms": [
+       "−2 = −²⁄₁",
+       "Flip: −½",
+       "Change the sign: ½"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Are y = 3x + 1 and y = −⅓x + 5 perpendicular?",
+    "Yes: 3 × (−⅓) = −1",
+    {
+     "ms": [
+      "Gradients 3 and −⅓",
+      "3 × (−⅓) = −1",
+      "Perpendicular"
+     ],
+     "twin": {
+      "q": "Are y = 2x and y = −2x + 1 perpendicular?",
+      "a": "No: 2 × (−2) = −4",
+      "ms": [
+       "Gradients 2 and −2",
+       "2 × (−2) = −4",
+       "Not −1: no"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Line A goes through (1, 3) and (4, 9). Is it parallel to y = 2x − 7?",
+    "Yes: 6 ÷ 3 = 2",
+    {
+     "ms": [
+      "A: 6 ÷ 3 = 2",
+      "y = 2x − 7: 2",
+      "Same: parallel"
+     ],
+     "twin": {
+      "q": "Line A goes through (−2, 5) and (1, −4). Is it parallel to y = 3x?",
+      "a": "No: A's gradient is −9 ÷ 3 = −3",
+      "ms": [
+       "A: −9 ÷ 3 = −3",
+       "y = 3x: 3",
+       "Different: no"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "What gradient is perpendicular to ⅖?",
+    "−⁵⁄₂",
+    {
+     "ms": [
+      "Flip: ⁵⁄₂",
+      "Change the sign: −⁵⁄₂",
+      "⅖ × (−⁵⁄₂) = −1"
+     ],
+     "twin": {
+      "q": "What gradient is perpendicular to −¾?",
+      "a": "⁴⁄₃",
+      "ms": [
+       "Flip: −⁴⁄₃",
+       "Change the sign: ⁴⁄₃",
+       "−¾ × ⁴⁄₃ = −1"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Line A goes through (0, 1) and (3, 7). Line B goes through (0, 4) and (4, 2). Are they perpendicular?",
+    "Yes: 2 × (−½) = −1",
+    {
+     "ms": [
+      "A: 6 ÷ 3 = 2",
+      "B: −2 ÷ 4 = −½",
+      "Product −1: yes"
+     ],
+     "twin": {
+      "q": "Line A goes through (1, 1) and (2, 4). Line B goes through (0, 0) and (3, 1). Are they perpendicular?",
+      "a": "No: 3 × ⅓ = 1",
+      "ms": [
+       "A: 3",
+       "B: ⅓",
+       "Product 1: no"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write the equation of the line parallel to y = 5x + 2 that goes through (0, −3).",
+    "y = 5x − 3",
+    {
+     "ms": [
+      "Parallel: gradient 5",
+      "Through (0, −3)",
+      "y = 5x − 3"
+     ],
+     "twin": {
+      "q": "Write the equation of the line parallel to y = −x + 4 that goes through (0, 6).",
+      "a": "y = −x + 6",
+      "ms": [
+       "Parallel: gradient −1",
+       "Through (0, 6)",
+       "y = −x + 6"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Which two are perpendicular: y = 2x + 1, y = −2x + 3 or y = −½x − 4?",
+    "y = 2x + 1 and y = −½x − 4",
+    {
+     "ms": [
+      "Gradients 2, −2, −½",
+      "2 × (−½) = −1",
+      "The first and the third"
+     ],
+     "twin": {
+      "q": "Which two are perpendicular: y = 3x, y = ⅓x + 2 or y = −⅓x − 1?",
+      "a": "y = 3x and y = −⅓x − 1",
+      "ms": [
+       "Gradients 3, ⅓, −⅓",
+       "3 × (−⅓) = −1",
+       "The first and the third"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Write the equation of the line perpendicular to y = ⅓x + 2 that goes through (0, 5).",
+    "y = −3x + 5",
+    {
+     "ms": [
+      "Gradient ⅓",
+      "Perpendicular: −3",
+      "y = −3x + 5"
+     ],
+     "twin": {
+      "q": "Write the equation of the line perpendicular to y = −½x that goes through (0, −1).",
+      "a": "y = 2x − 1",
+      "ms": [
+       "Gradient −½",
+       "Perpendicular: 2",
+       "y = 2x − 1"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Is the triangle with corners (0, 0), (4, 2) and (3, 4) right-angled at (4, 2)?",
+    "Yes: ½ × (−2) = −1",
+    {
+     "ms": [
+      "(4, 2) to (0, 0): ½",
+      "(4, 2) to (3, 4): −2",
+      "Product −1: yes"
+     ],
+     "twin": {
+      "q": "Is the triangle with corners (1, 1), (5, 3) and (2, 4) right-angled at (1, 1)?",
+      "a": "No: ½ × 3 = ³⁄₂",
+      "ms": [
+       "(1, 1) to (5, 3): ½",
+       "(1, 1) to (2, 4): 3",
+       "Product ³⁄₂: no"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why y = 4x + 1 and 2y = 8x + 5 are parallel.",
+    "2y = 8x + 5 gives y = 4x + 2.5: both have gradient 4",
+    {
+     "ms": [
+      "Divide by 2",
+      "y = 4x + 2.5",
+      "Both gradient 4"
+     ],
+     "twin": {
+      "q": "Explain why y = 3x − 1 and y − 3x = 7 are parallel.",
+      "a": "y − 3x = 7 gives y = 3x + 7: both have gradient 3",
+      "ms": [
+       "Add 3x",
+       "y = 3x + 7",
+       "Both gradient 3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Line B is perpendicular to line A, and line C is perpendicular to line B. What can you say about A and C? Explain.",
+    "They are parallel: flipping and changing the sign twice gives A's gradient back",
+    {
+     "ms": [
+      "A: m",
+      "B: −1/m",
+      "C: m again: parallel"
+     ],
+     "twin": {
+      "q": "Lines P and Q are both perpendicular to y = 2x + 1. What can you say about P and Q?",
+      "a": "They are parallel: both have gradient −½",
+      "ms": [
+       "Perpendicular to 2: −½",
+       "P and Q: both −½",
+       "Parallel"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "The lines y = kx − 2 and y = 4x + 1 are perpendicular. Find k.",
+    "−¼",
+    {
+     "ms": [
+      "k × 4 = −1",
+      "k = −1 ÷ 4",
+      "k = −¼"
+     ],
+     "twin": {
+      "q": "The lines y = 3x + 5 and y = kx are perpendicular. Find k.",
+      "a": "−⅓",
+      "ms": [
+       "3k = −1",
+       "k = −1 ÷ 3",
+       "k = −⅓"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Are y = 2x − 3 and y = 2x + 5 parallel?",
+   "a": "Yes: both have gradient 2"
+  },
+  {
+   "q": "What gradient is perpendicular to −4?",
+   "a": "¼"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Line A goes through (0, 1) and (2, 7). Is it parallel to y = 3x − 2?",
+   "a": "Yes: 6 ÷ 2 = 3"
+  },
+  {
+   "q": "Are y = 5x + 1 and y = −⅕x − 2 perpendicular?",
+   "a": "Yes: 5 × (−⅕) = −1"
+  }
+ ],
+ "plenary": {
+  "q": "How can you tell from the gradients whether two lines are parallel, perpendicular or neither?",
+  "follow": "Next lesson: the equation of a line (2), with the gradient and the y-intercept.",
+  "graph": {
+   "xr": [
+    -6,
+    6,
+    1
+   ],
+   "yr": [
+    -6,
+    6,
+    1
+   ],
+   "lines": [
+    {
+     "m": 2,
+     "c": -1,
+     "color": "accent3"
+    },
+    {
+     "m": 2,
+     "c": 3,
+     "color": "accent2"
+    },
+    {
+     "m": -0.5,
+     "c": 1.5,
+     "color": "accent1"
+    }
+   ],
+   "ras": [
+    {
+     "x": 1,
+     "y": 1,
+     "ax": 1,
+     "ay": 2,
+     "bx": -2,
+     "by": 1
+    }
+   ]
+  },
+  "notes": "Same gradient: parallel. Gradients multiply to −1: perpendicular. Anything else: neither."
+ }
+}
