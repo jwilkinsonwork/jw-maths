@@ -1028,6 +1028,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **For now it sits on a class's "Teach a lesson" page,** which is a "Not built yet" page, for that class's next lesson. Its real place is the top of the live lesson.
 - **On the testing site** the choice is remembered until the tab is closed, but Home doesn't change, because it shows recorded answers.
 - **A paper lesson still counts as taught** for the next lesson, the last taught lesson and the Do Now.
+- **A step 5 fault, found by running every suite and fixed:** a saved board still open at midnight is moved aside until it's saved. If a page then said it had gone, a near-empty board appeared in the old place. The job read that one and deleted the copy kept aside, so anything written after the last save would have been lost. It now uses the copy kept aside.
 - **Replies the import brings over** carry the time they were answered as "opened before" (migration `0028`). If the student answers again later, it's new again.
 
 **Placeholders, and what fills them**
