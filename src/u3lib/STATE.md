@@ -59,4 +59,17 @@
 - Practice similar questions: psim/u3-l5.js writes Silver 5 (when is kx the bigger angle), Gold 1 (third side of a triangle), Gold 2 (perimeter between two values) and Gold 4 (is the claim right?); the rest use the activity generators through pmap.
 - Tests: texC5, tsimC5 (flags only the test's whole-number check on decimal answers), tuC5, a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l5.py) and of 1,600 practice questions (psimcheck_u3l5.py). The brute force caught isosceles triangles that couldn't exist (2x ≤ base): fixed. All pass; 42 slides, no page errors.
 - pmap u3-l5, test_rules U3-L5, publish entry. Unit test bank u3: U3-L1 to U3-L5 (U3-L5: easy 114, medium 183, hard 153).
-- Next: U3-L6 Forming and solving inequalities (bar models, unknowns on both sides).
+- (Next was U3-L6: built 31 Dec, below.)
+
+## 31 Dec 2026 — U3-L6 Forming and solving inequalities
+- make_u3l6.py, u3-l6.lesson.js, u3-l6.checks.js, psim/u3-l6.js. Key words added to u3lib/kw.py: unknown, expression (both reuse the Unit 2 translations), form, context, cheaper.
+- L.O.1 bar models with x on both sides (take the smaller number of x's off both bars, then the number, then share; when the bottom bar has more x's the answer reads 5 > x, which is x < 5). L.O.2 forming from a context (one amount with a letter; two amounts to compare; which deal is cheaper). Problem: the two taxis (5 + 3m < 11 + 2m, m < 6; at 10 miles taxi B is £4 cheaper).
+- Every step takes off the smaller x term, so nothing is ever divided by a negative. Gold 4 (Zac keeps the symbol when the x's end up on the right) is checked by testing a value.
+- Bar models with x on both sides: Python `ibar2(a, c, b, d, sym, labels)` and JS `IBAR2`: both bars made of x boxes and a number, with x drawn at a value that agrees with the symbol.
+- Explorer "the bar leveller": two bars; buttons take an x off both bars, take the number off both bars, share between the x bars (each refuses with a reason when it can't be done). The scale stays fixed, so both bars visibly lose the same amount. 4 guided steps (2x + 3 > x + 7, 3x + 1 < x + 9, 5x + 4 ≤ 2x + 13, x + 12 > 3x + 2), then free play. The test solves 25 free-play inequalities and checks each answer against the start.
+- Letters: g isn't one the formatter treats as a letter (it stays upright), so the gigabyte questions use n.
+- Activity: part 2 has no diagram (it pushed the green column over the bottom); questions were shortened until every revealed answer fits. The green diagram in part 1 still loses a few pixels when answers are shown.
+- Practice similar questions: psim/u3-l6.js writes Gold 3 (cheaper, and the cost when equal) and Gold 4 (is Zac right?); the rest use the activity generators through pmap.
+- Tests: texC6, tsimC6 (flags only the test's whole-number check on decimal answers), tuC6, a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l6.py) and of 800 practice questions. All pass; 42 slides, no page errors.
+- pmap u3-l6, test_rules U3-L6, publish entry. Unit test bank u3: U3-L1 to U3-L6 (U3-L6: easy 120, medium 264, hard 168).
+- Next: U3-L7 Bar model inequalities (deriving inequalities from bar models; changes that keep them true, or make them sometimes or never true).
