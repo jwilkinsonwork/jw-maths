@@ -1,0 +1,20 @@
+# Year 7 Unit 1 Place value: build notes
+
+## Set-up for Year 7 (31 Dec 2026)
+- Codes: `y7-u1-l1` (PLAN.md). Lesson ids in the pages are `Y7-U1-L1`; records keep that id, so they never mix with Year 8's `U1-L1`.
+- Files: `make_y7u1l1.py`, `y7-u1-l1.lesson.js`, `y7-u1-l1.checks.js`, `psim/y7-u1-l1.js`, this folder (`y7u1lib/`: common.py, kw.py, STATE.md) and `y7-u1.common.js` (the Year 8 shared helpers plus base 10 blocks, place value counters and the base 10 board).
+- `build.py` picks `y7-u1.common.js` for `y7-u1-*` lessons (Year 8 still uses `u5.common.js` etc.). The home page's lesson matching keeps the `y7-`/`y9-` prefix, so a Year 7 lesson can never be taken for the Year 8 lesson with the same unit and lesson number. CLAUDE.md lists `src/y*lib/` and `src/psim/` as lessons-chat files.
+- Unit test: `python3 tools/tests/make_tests.py y7-u1 y7-u1-l1 …`, then test_rules on the raw bank (rules are keyed `Y7-U1-L1`); published as `y7-u1-test`.
+- Do Now: Year 7's first lessons reach back into KS2. There is no Year 6 scheme yet, so the questions are Year 6 national curriculum topics, tagged "KS2 Year 6 <topic>" under the usual Yesterday / Last week / Last month / Last year labels. Waiting on J: whether he wants these, or his own Year 6 scheme (the Mind the Gap link waits on that too).
+
+## 31 Dec 2026 — Y7-U1-L1 Base 10 – integers
+- L.O.1 place value and the role of 10 (a digit's value from its column; numbers from a grid, with 0 holding empty columns; comparing two digits' values: × 10 per column). L.O.2 exchanging between columns (1 for 10 and 10 for 1; reading grids with more than 9 in a column; writing a number with a set number of blocks). Problem: the cash machine (£365 with only two £100 notes: 2 hundreds, 16 tens, 5 ones = 23 notes and coins; with no £100 notes and at most 20 of each, impossible).
+- New diagrams (b10 in y7-u1.common.js): base 10 blocks or place value counters in a place value grid, with crossed-out (exchanged) and coral (new) blocks and an optional count under each column. Grids where students must read the number hide the counts.
+- Explorer: the base 10 board (mountB10): + / − blocks, exchange 1 → 10 and 10 → 1, with the number shown all the time. Four guided steps (make 234; exchange a hundred; make 345 with exactly 14 tens; 999 + 1 exchanged up to 1,000), then free play. Blocks or counters.
+- Key word animations: place value and digit (place value chart, the digit picked out), integer (whole blocks), exchange (a hundred crossed out and swapped for 10 tens), partition (3,472 split three ways). Objective animations: ten ones becoming a ten; 345 exchanged to 2 hundreds, 14 tens, 5 ones.
+- Build it up (L.O.1): the column → what 1 in it is worth → the digit's value, then the same with ten thousands.
+- Extension: easy the value of a digit (not the ones digit), medium 3-column grids with more than 9 in a column, hard 4-column grids.
+- Practice similar questions: psim writes Gold 3 (the digit puzzle) and Gold 5 (a number without its placeholder 0); the rest use the activity generators through pmap.
+- Tests: texY1 (each guided step ticks only when the board is right, including "345 but with 4 tens"), tsimY1, tuY1 (student-mode marking, with and without commas; 4 for 40, 529 for 5,209, 258 for 2,058, digits side by side for an exchanged grid all rejected), a brute-force check of 4,500 generated questions re-derived from their text and grids (/home/claude/tools/simcheck_y7u1l1.py; it caught "10 times the value of the 3 in 5,333", now always a digit that appears once), 800 practice questions, 1,200 extension questions and 800 build-it-up cards. The asserts in make_y7u1l1.py caught two wrong answers while writing (1,375 with 12 hundreds is 17 tens, not 7; 5 hundreds, 12 tens, 6 ones is 626). All pass; 42 slides, no page errors; columns fit with answers shown.
+- pmap y7-u1-l1, test_rules Y7-U1-L1, publish entries (y7-u1-l1, y7-u1-test). Unit test bank y7-u1: easy 214, medium 294, hard 208.
+- Next: Y7-U1-L2 Addition and subtraction.

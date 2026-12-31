@@ -55,7 +55,7 @@ if _fb and not _fb.get('test'):
         _fbjs += '<script data-fb>' + _src + '</script>\n'
 assert s.count('<script>window.__BODY0') == 1
 s = s.replace('<script>window.__BODY0', _fbjs + '<script>window.__BODY0', 1)
-_common = W + LID.split('-')[0] + '.common.js'  # each unit's shared helpers (u5.common.js, u6.common.js, ...)
+_common = W + ('-'.join(LID.split('-')[:2]) if re.match(r'y\d+-u\d+', LID) else LID.split('-')[0]) + '.common.js'  # each unit's shared helpers (u5.common.js, ...; Year 7 and 9: y7-u1.common.js)
 s = s.replace('/*LESSON_JS*/', (open(_common).read() + '\n' if '-' in LID and _os.path.exists(_common) else '') + open(W + f'{LID}.lesson.js').read() + ('\n' + open(W + f'psim/{LID}.js').read() if _os.path.exists(W + f'psim/{LID}.js') else ''))
 s = s.replace('/*TITLE*/', f"{L['id']} · {L['title']}")
 kd = '/tmp/kx/package/dist/'

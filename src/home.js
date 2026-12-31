@@ -41,10 +41,10 @@ const HOME = (() => {
   const post = async (b) => { const t0 = Date.now(), j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json(); slow(b.t, t0); if (j && j.hello) throw new Error("old-script"); return j; };
   let CL = null, SET = { parentOn: false, bqDays: 7 }, me = null, D = null, PAGES = {}; // D: the student's lessons, notes and book questions; PAGES: lessons that open inside this page
   const CAT = (window.JW_CATALOGUE || []); // the lessons built into this page's engine, listed even if the script doesn't answer
-  const pid = (id) => { const k = String(id || "").toLowerCase().replace(/\s+/g, "-"), m = k.match(/u\d+-?l\d+/); return m ? m[0].replace(/(u\d+)-?(l\d+)/, "$1-$2") : k; }; // "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson
+  const pid = (id) => { const k = String(id || "").toLowerCase().replace(/\s+/g, "-"), m = k.match(/(?:(y[79])-?)?u\d+-?l\d+/); return m ? (m[1] ? m[1] + "-" : "") + m[0].replace(/^y[79]-?/, "").replace(/(u\d+)-?(l\d+)/, "$1-$2") : k; }; // "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson; Year 7 and 9 keep their prefix ("y7-u1-l1"), so they never match a Year 8 lesson
   const inside = (id) => { const k = pid(id); return k in PAGES || CAT.some((c) => pid(c.id) === k); };
   // units always in the scheme's order: by year, then unit number (from the lesson ids: U1-L3 is unit 1), whatever order lessons were published or saved in
-  const unitRank = (u) => { const ls = u.ls || [], yr = +((String(u.name || "").match(/Year\s*(\d+)/i) || [])[1] || (ls[0] && ls[0].year) || 99), ns = ls.map((x) => +((pid(x.id).match(/^u(\d+)-/) || [])[1] || 999)); return [yr, ns.length ? Math.min(...ns) : 999]; };
+  const unitRank = (u) => { const ls = u.ls || [], yr = +((String(u.name || "").match(/Year\s*(\d+)/i) || [])[1] || (ls[0] && ls[0].year) || 99), ns = ls.map((x) => +((pid(x.id).match(/(?:^|-)u(\d+)-/) || [])[1] || 999)); return [yr, ns.length ? Math.min(...ns) : 999]; };
   const unitSort = (units) => { const r = new Map(units.map((u, i) => [u, unitRank(u).concat(i)])); return units.sort((a, b) => { const x = r.get(a), y = r.get(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; }); };
   // the lesson pages come from Firebase Hosting (built for a whole school opening them at once); the live class script is the fallback
   const GH = window.JW_PAGES || "", GHF = {}, within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("no answer in " + ms / 1000 + " s")), ms))]);
