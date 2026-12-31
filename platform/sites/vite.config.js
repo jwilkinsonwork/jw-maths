@@ -2,7 +2,7 @@
 // rules about what it may load.
 //   site: "staff", "student" or "company"
 //   accounts: who can sign in, for the staff site (src/accounts/): "testing", "local" or "server". See README.md
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { icon } from "../design/scripts/build.js";
@@ -10,14 +10,12 @@ import { icon } from "../design/scripts/build.js";
 const here = (p) => fileURLToPath(new URL(p, import.meta.url)), REPO = here("../../");
 export const TOTEX = `${REPO}src/shared/totex.js`, PIECES = `${REPO}src/u11lib/mathfmt_u11.js`;
 
-// The lessons' own maths code, read from src/ as the site is built. toTex is null until the lessons chat has made its file:
-// then maths shows in the plain maths font, and a test fails (test/maths.test.js).
-const lessonMaths = (totex) => ({
+// The lessons' own maths code, read from src/ as the site is built
+const lessonMaths = {
   name: "lesson-maths",
   resolveId: (id) => (id === "virtual:lesson-maths" ? "\0lesson-maths" : null),
-  load: (id) => (id !== "\0lesson-maths" ? null
-    : `import find from ${JSON.stringify(PIECES)};\nexport const pieces = find.pieces;\n${existsSync(totex) ? `import tex from ${JSON.stringify(totex)};\nexport const toTex = tex.toTex;` : "export const toTex = null;"}`),
-});
+  load: (id) => (id === "\0lesson-maths" ? `import find from ${JSON.stringify(PIECES)};\nexport const pieces = find.pieces;\nexport { toTex } from ${JSON.stringify(TOTEX)};` : null),
+};
 
 // What's on the page until its code has arrived: the same as src/shared/Loading.jsx, so it carries on turning
 const LOADING = `<main class="site-narrow"><div class="ds-loading" role="status">${icon("loader-circle")}<span class="ds-sr">Loading</span></div></main>`;
@@ -52,13 +50,13 @@ function pageHead(base, accounts) {
   };
 }
 
-export function siteConfig(site, { accounts = "testing", outDir = here(`build/${accounts}/${site}`), totex = TOTEX } = {}) {
+export function siteConfig(site, { accounts = "testing", outDir = here(`build/${accounts}/${site}`) } = {}) {
   const base = `/${site}/`;
   return {
     configFile: false, root: here(site), base, publicDir: false, logLevel: "warn",
     resolve: { alias: { "#accounts": here(`src/accounts/${accounts}.js`), "#design": here("../design") } },
     oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
-    plugins: [lessonMaths(totex), pageHead(base, accounts)],
+    plugins: [lessonMaths, pageHead(base, accounts)],
     // design.css is already minified, and has to stay as it was tested. No file is folded into another
     build: { outDir, emptyOutDir: true, assetsInlineLimit: 0, cssMinify: false, target: "es2022", modulePreload: { polyfill: false } },
   };

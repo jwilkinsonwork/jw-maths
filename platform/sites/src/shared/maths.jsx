@@ -9,7 +9,7 @@ const load = () => (loading ??= import("#design/katex/katex.min.js").then((m) =>
 
 /** <Maths text="Solve 3x + 4 = 10" /> */
 export function Maths({ text }) {
-  const [, drawn] = useState(null), parts = pieces(String(text ?? "")), waiting = !!toTex && !katex && parts.some((p) => p.math);
+  const [, drawn] = useState(null), parts = pieces(String(text ?? "")), waiting = !katex && parts.some((p) => p.math);
   useEffect(() => { if (waiting) load().then(() => drawn(true), () => {}); }, [waiting]);
   if (!parts.some((p) => p.math)) return text;
   return <span dangerouslySetInnerHTML={{ __html: mathsWith({ pieces, toTex, katex })(text) }} />;

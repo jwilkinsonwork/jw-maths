@@ -33,8 +33,6 @@ The real sign-in and server too. Needs what `npm run local` needs:
 npm run test:server
 ```
 
-**One test fails on purpose** until the lessons chat makes `src/shared/totex.js`: see "Maths".
-
 What the tests prove: all three sites build; no page asks another host for anything; Home's figures are the server's, with no classes, one and five; everything can be reached with the keyboard and shows a clear outline; every piece of text is 4.5:1 or better, and nothing spills off the page, in light, dark, the other dark mode and easy-read, on a computer and a phone; every link and button leads somewhere.
 
 ## Signing in
@@ -62,7 +60,7 @@ npm run record
 ## Maths
 `<Maths text="Solve 3x + 4 = 10" />` in `src/shared/maths.jsx` is the only place the sites use the lessons' maths code. It's read from `src/` when the site is built, and nothing in `src/` is changed:
 - `src/u11lib/mathfmt_u11.js` finds the maths in a line of text;
-- `src/shared/totex.js` turns it into what KaTeX draws. **It doesn't exist yet.** The lessons chat is moving `toTex` out of `src/lesson.html` into it. It must end `module.exports = { toTex };`, as `mathfmt_u11.js` does. Until then maths shows in the plain maths font, and one test fails and says so. Nothing here needs changing when it arrives.
+- `src/shared/totex.js` turns it into what KaTeX draws. It's the lessons' only copy: `src/build.py` puts it into every lesson page.
 
 The tests draw every line of every lesson with both, and check they're the same.
 
