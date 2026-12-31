@@ -40,13 +40,15 @@ const run = (tabs = everyPlace(), o = {}) => runImport({ app: db.app, company: d
 const rows = async (table, order = "id") => (await db.admin.query(`select * from ${table} where school_id = 'testc' order by ${order}`)).rows;
 
 test("the list: every page, bank and Do Now question published today has an id, in one form, and no two lessons share one", () => {
+  const { units } = readUnits();
   assert.deepEqual(pages.unknown, []);
   assert.equal(pages.lessons.length, published.filter((p) => /u\d+-l\d+$/.test(p)).length);
   for (const { page, unit, place } of pages.lessons) {
     const id = names.lesson(page);
     assert.match(id, LESSON);
     assert.equal(id, `${unit}-L${place}`, `${page}: the unit and number it has today`);
-    assert.deepEqual(names.about(id), { unit, unitPlace: readUnits().units.find((u) => u.id === unit).place, year: 8, place });
+    const of = units.find((u) => u.id === unit);
+    assert.deepEqual(names.about(id), { unit, unitPlace: of.place, year: of.yearGroup, place });
   }
   for (const { unit } of [...pages.gap, ...pages.test]) assert.match(unit, UNIT);
   assert.ok(publishedBank().every((q) => LESSON.test(q.lesson_id)));
