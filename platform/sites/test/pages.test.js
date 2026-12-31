@@ -191,7 +191,7 @@ test("Mark as taught: readable, nothing spills, and focus shows, in every mode, 
     await signIn(p, "Robin Tallowmere"); const part = await taughtFor(p);
     await part.getByRole("button", { name: "Mark as taught" }).click(); await look("choosing");
     for (const key of ["Tab", "Tab", "Shift+Tab", "Shift+Tab"]) { await p.keyboard.press(key); assert.ok(await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return document.activeElement.closest("dialog") && s.outlineStyle === "solid" && parseFloat(s.outlineWidth) >= 3; }), `${mode}, ${width}: ${key}`); }
-    await p.getByRole("radio", { name: /^Done on paper/ }).check(); await p.getByRole("dialog").getByRole("button", { name: "Mark as taught" }).click(); await part.getByText("On paper").waitFor(); await look("on paper");
+    await p.getByRole("radio", { name: /^Done on paper/ }).check(); await p.getByRole("dialog").getByRole("button", { name: "Mark as taught" }).click(); await part.getByRole("status").getByText("On paper").waitFor(); await look("on paper");
     clean(p); await p.context().close();
   })));
 });
