@@ -1,0 +1,4921 @@
+{
+ "id": "U4-L6",
+ "unit": "Year 8 · Linear graphs",
+ "title": "Linear graphs",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Linear or not?",
+   "head": "Linear and non-linear graphs",
+   "text": "I can tell from a graph or its points whether a relationship is linear, and compare a linear graph with a non-linear one.",
+   "pos": "Be able to identify a linear relationship from a graphical representation; experience comparing linear and non-linear graphs",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Patterns in coordinates",
+   "head": "Patterns in the coordinates of a linear graph",
+   "text": "I can spot the constant step in the coordinates of a linear graph and use it to predict more points.",
+   "pos": "Experience spotting patterns in coordinates of linear graphs; understand a linear relationship can be recognised from a constant rate of change in the coordinates",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: linear and non-linear graphs"
+  ],
+  [
+   "24–39",
+   "Part 2: patterns in coordinates (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Squared paper or printed grids, rulers and sharp pencils. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Tables of values",
+   "remind": "Choose x, use the rule to work out y.",
+   "eg": "y = 2x + 1: x = 3 gives 7"
+  },
+  {
+   "title": "Squaring",
+   "remind": "x² means x × x. A negative number squared is positive.",
+   "eg": "(−3)² = 9"
+  },
+  {
+   "title": "Differences",
+   "remind": "The step from one number to the next.",
+   "eg": "2, 5, 8: +3, +3"
+  }
+ ],
+ "explore": {
+  "title": "linear or not?",
+  "intro": "A guided investigation, then free play. Decide whether plotted points are linear, or click where the next point of a linear graph goes, then see why.",
+  "prompts": [
+   "What do you notice about the steps in y when the points make a straight line?",
+   "Can a graph go up every time and still not be linear?",
+   "How can you find the next point without the rule?",
+   "Where does y = x² meet a straight line?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Non-linear",
+   "meaning": "Not linear: the graph is not a straight line, and the steps in y are not all the same.",
+   "eg": "y = x²: 0, 1, 4, 9 (up 1, 3, 5)",
+   "match": "Not a straight line; the steps change.",
+   "tr": {
+    "ar": "غير خطي",
+    "bn": "অরৈখিক",
+    "zh": "非线性",
+    "fr": "Non linéaire",
+    "pl": "Nieliniowy",
+    "pt": "Não linear",
+    "ro": "Neliniar",
+    "es": "No lineal",
+    "tr": "Doğrusal olmayan",
+    "uk": "Нелінійний",
+    "ur": "غیر خطی"
+   }
+  },
+  {
+   "word": "Curve",
+   "meaning": "A line that bends. The points of a non-linear relationship lie on a curve.",
+   "eg": "y = x² makes a U-shaped curve",
+   "match": "A line that bends.",
+   "tr": {
+    "ar": "منحنى",
+    "bn": "বক্ররেখা",
+    "zh": "曲线",
+    "fr": "Courbe",
+    "pl": "Krzywa",
+    "pt": "Curva",
+    "ro": "Curbă",
+    "es": "Curva",
+    "tr": "Eğri",
+    "uk": "Крива",
+    "ur": "منحنی"
+   }
+  },
+  {
+   "word": "Difference",
+   "meaning": "How much one number is more or less than another: the step from one y-value to the next.",
+   "eg": "from y = 5 to y = 8 the difference is +3",
+   "match": "The step from one value to the next.",
+   "tr": {
+    "ar": "الفرق",
+    "bn": "পার্থক্য",
+    "zh": "差",
+    "fr": "Différence",
+    "pl": "Różnica",
+    "pt": "Diferença",
+    "ro": "Diferență",
+    "es": "Diferencia",
+    "tr": "Fark",
+    "uk": "Різниця",
+    "ur": "فرق"
+   }
+  },
+  {
+   "word": "Constant",
+   "meaning": "Staying the same. A linear relationship has a constant step in y each time x goes up by 1.",
+   "eg": "2, 5, 8, 11: a constant step of +3",
+   "match": "Stays the same.",
+   "tr": {
+    "ar": "ثابت",
+    "bn": "ধ্রুব",
+    "zh": "不变的",
+    "fr": "Constant",
+    "pl": "Stały",
+    "pt": "Constante",
+    "ro": "Constant",
+    "es": "Constante",
+    "tr": "Sabit",
+    "uk": "Сталий",
+    "ur": "مستقل"
+   }
+  },
+  {
+   "word": "Predict",
+   "meaning": "Use a pattern to work out a value you haven't been given.",
+   "eg": "steps of +3 from (3, 10): predict (5, 16)",
+   "match": "Work out a value from a pattern.",
+   "tr": {
+    "ar": "يتنبأ",
+    "bn": "অনুমান করা",
+    "zh": "预测",
+    "fr": "Prédire",
+    "pl": "Przewidzieć",
+    "pt": "Prever",
+    "ro": "A prezice",
+    "es": "Predecir",
+    "tr": "Tahmin etmek",
+    "uk": "Передбачити",
+    "ur": "پیش گوئی کرنا"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U4 L5 Relating ordinates",
+   "q": "y is double x, subtract 3. Find y when x = −1.",
+   "a": "−5"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U3 L6 Forming and solving inequalities",
+   "q": "What is the largest integer that satisfies 3x + 2 < 14?",
+   "a": "3, because x < 4"
+  },
+  {
+   "tag": "LAST MONTH · Y8 U1 L3 Generalising linear sequences",
+   "q": "Find the next term of 7, 11, 15, 19, …",
+   "a": "23"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U10 L2 Line segments",
+   "q": "A line segment goes from (1, 2) to (1, 7). How long is it?",
+   "a": "5 units"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Linear or not?",
+   "title": "Linear and non-linear graphs",
+   "los": "Objective 1",
+   "sectionAnim": "judge",
+   "concept": {
+    "title": "Straight or curved",
+    "points": [
+     "A relationship is linear when its graph is a straight line, like y = 2x − 1 or x + y = 5.",
+     "A non-linear relationship makes a curve. y = x² means y is x × x. It gives (0, 0), (1, 1), (2, 4) and (3, 9), which curve upwards.",
+     "To decide from a graph, look at the points: if one ruled line goes through all of them, it is linear."
+    ],
+    "key": "Straight line: linear. Curve: non-linear.",
+    "graph": {
+     "xr": [
+      -6,
+      6,
+      1
+     ],
+     "yr": [
+      -6,
+      6,
+      1
+     ],
+     "pts": [
+      {
+       "x": -2,
+       "y": 2,
+       "color": "accent2"
+      },
+      {
+       "x": -1,
+       "y": -1,
+       "color": "accent2"
+      },
+      {
+       "x": 0,
+       "y": -2,
+       "color": "accent2"
+      },
+      {
+       "x": 1,
+       "y": -1,
+       "color": "accent2"
+      },
+      {
+       "x": 2,
+       "y": 2,
+       "color": "accent2"
+      }
+     ],
+     "lines": [
+      {
+       "m": 2,
+       "c": -1,
+       "color": "accent3"
+      }
+     ],
+     "segs": [
+      {
+       "x1": -2.9,
+       "y1": 6.41,
+       "x2": -2.803,
+       "y2": 5.859,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.803,
+       "y1": 5.859,
+       "x2": -2.707,
+       "y2": 5.326,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.707,
+       "y1": 5.326,
+       "x2": -2.61,
+       "y2": 4.812,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.61,
+       "y1": 4.812,
+       "x2": -2.513,
+       "y2": 4.317,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.513,
+       "y1": 4.317,
+       "x2": -2.417,
+       "y2": 3.84,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.417,
+       "y1": 3.84,
+       "x2": -2.32,
+       "y2": 3.382,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.32,
+       "y1": 3.382,
+       "x2": -2.223,
+       "y2": 2.943,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.223,
+       "y1": 2.943,
+       "x2": -2.127,
+       "y2": 2.523,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.127,
+       "y1": 2.523,
+       "x2": -2.03,
+       "y2": 2.121,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.03,
+       "y1": 2.121,
+       "x2": -1.933,
+       "y2": 1.738,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.933,
+       "y1": 1.738,
+       "x2": -1.837,
+       "y2": 1.373,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.837,
+       "y1": 1.373,
+       "x2": -1.74,
+       "y2": 1.028,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.74,
+       "y1": 1.028,
+       "x2": -1.643,
+       "y2": 0.701,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.643,
+       "y1": 0.701,
+       "x2": -1.547,
+       "y2": 0.392,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.547,
+       "y1": 0.392,
+       "x2": -1.45,
+       "y2": 0.103,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.45,
+       "y1": 0.103,
+       "x2": -1.353,
+       "y2": -0.168,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.353,
+       "y1": -0.168,
+       "x2": -1.257,
+       "y2": -0.421,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.257,
+       "y1": -0.421,
+       "x2": -1.16,
+       "y2": -0.654,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.16,
+       "y1": -0.654,
+       "x2": -1.063,
+       "y2": -0.869,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.063,
+       "y1": -0.869,
+       "x2": -0.967,
+       "y2": -1.066,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.967,
+       "y1": -1.066,
+       "x2": -0.87,
+       "y2": -1.243,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.87,
+       "y1": -1.243,
+       "x2": -0.773,
+       "y2": -1.402,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.773,
+       "y1": -1.402,
+       "x2": -0.677,
+       "y2": -1.542,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.677,
+       "y1": -1.542,
+       "x2": -0.58,
+       "y2": -1.664,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.58,
+       "y1": -1.664,
+       "x2": -0.483,
+       "y2": -1.766,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.483,
+       "y1": -1.766,
+       "x2": -0.387,
+       "y2": -1.85,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.387,
+       "y1": -1.85,
+       "x2": -0.29,
+       "y2": -1.916,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.29,
+       "y1": -1.916,
+       "x2": -0.193,
+       "y2": -1.963,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.193,
+       "y1": -1.963,
+       "x2": -0.097,
+       "y2": -1.991,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.097,
+       "y1": -1.991,
+       "x2": 0.0,
+       "y2": -2.0,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.0,
+       "y1": -2.0,
+       "x2": 0.097,
+       "y2": -1.991,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.097,
+       "y1": -1.991,
+       "x2": 0.193,
+       "y2": -1.963,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.193,
+       "y1": -1.963,
+       "x2": 0.29,
+       "y2": -1.916,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.29,
+       "y1": -1.916,
+       "x2": 0.387,
+       "y2": -1.85,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.387,
+       "y1": -1.85,
+       "x2": 0.483,
+       "y2": -1.766,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.483,
+       "y1": -1.766,
+       "x2": 0.58,
+       "y2": -1.664,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.58,
+       "y1": -1.664,
+       "x2": 0.677,
+       "y2": -1.542,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.677,
+       "y1": -1.542,
+       "x2": 0.773,
+       "y2": -1.402,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.773,
+       "y1": -1.402,
+       "x2": 0.87,
+       "y2": -1.243,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.87,
+       "y1": -1.243,
+       "x2": 0.967,
+       "y2": -1.066,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.967,
+       "y1": -1.066,
+       "x2": 1.063,
+       "y2": -0.869,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.063,
+       "y1": -0.869,
+       "x2": 1.16,
+       "y2": -0.654,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.16,
+       "y1": -0.654,
+       "x2": 1.257,
+       "y2": -0.421,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.257,
+       "y1": -0.421,
+       "x2": 1.353,
+       "y2": -0.168,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.353,
+       "y1": -0.168,
+       "x2": 1.45,
+       "y2": 0.102,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.45,
+       "y1": 0.102,
+       "x2": 1.547,
+       "y2": 0.392,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.547,
+       "y1": 0.392,
+       "x2": 1.643,
+       "y2": 0.701,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.643,
+       "y1": 0.701,
+       "x2": 1.74,
+       "y2": 1.028,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.74,
+       "y1": 1.028,
+       "x2": 1.837,
+       "y2": 1.373,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.837,
+       "y1": 1.373,
+       "x2": 1.933,
+       "y2": 1.738,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.933,
+       "y1": 1.738,
+       "x2": 2.03,
+       "y2": 2.121,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.03,
+       "y1": 2.121,
+       "x2": 2.127,
+       "y2": 2.523,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.127,
+       "y1": 2.523,
+       "x2": 2.223,
+       "y2": 2.943,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.223,
+       "y1": 2.943,
+       "x2": 2.32,
+       "y2": 3.382,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.32,
+       "y1": 3.382,
+       "x2": 2.417,
+       "y2": 3.84,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.417,
+       "y1": 3.84,
+       "x2": 2.513,
+       "y2": 4.317,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.513,
+       "y1": 4.317,
+       "x2": 2.61,
+       "y2": 4.812,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.61,
+       "y1": 4.812,
+       "x2": 2.707,
+       "y2": 5.326,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.707,
+       "y1": 5.326,
+       "x2": 2.803,
+       "y2": 5.859,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.803,
+       "y1": 5.859,
+       "x2": 2.9,
+       "y2": 6.41,
+       "color": "accent1",
+       "width": 2.6
+      }
+     ]
+    },
+    "notes": "The straight line is y = 2x − 1; the curve is y = x² − 2. Ask where they cross."
+   },
+   "pairs": [
+    {
+     "change": "a graph.",
+     "method": {
+      "title": "Linear or non-linear from a graph",
+      "steps": [
+       [
+        "Look at the shape.",
+        "straight or curved?"
+       ],
+       [
+        "Straight line: linear.",
+        "y = 3x − 2"
+       ],
+       [
+        "Curve: non-linear.",
+        "y = x²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Is the graph linear or non-linear?",
+      "steps": [
+       "It bends",
+       "It is a curve, not a straight line",
+       "Non-linear"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": -2,
+         "y": 3,
+         "color": "accent2"
+        },
+        {
+         "x": -1,
+         "y": 0,
+         "color": "accent2"
+        },
+        {
+         "x": 0,
+         "y": -1,
+         "color": "accent2"
+        },
+        {
+         "x": 1,
+         "y": 0,
+         "color": "accent2"
+        },
+        {
+         "x": 2,
+         "y": 3,
+         "color": "accent2"
+        }
+       ],
+       "segs": [
+        {
+         "x1": -3.5,
+         "y1": 11.25,
+         "x2": -3.383,
+         "y2": 10.447,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -3.383,
+         "y1": 10.447,
+         "x2": -3.267,
+         "y2": 9.671,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -3.267,
+         "y1": 9.671,
+         "x2": -3.15,
+         "y2": 8.922,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -3.15,
+         "y1": 8.922,
+         "x2": -3.033,
+         "y2": 8.201,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -3.033,
+         "y1": 8.201,
+         "x2": -2.917,
+         "y2": 7.507,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.917,
+         "y1": 7.507,
+         "x2": -2.8,
+         "y2": 6.84,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.8,
+         "y1": 6.84,
+         "x2": -2.683,
+         "y2": 6.2,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.683,
+         "y1": 6.2,
+         "x2": -2.567,
+         "y2": 5.588,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.567,
+         "y1": 5.588,
+         "x2": -2.45,
+         "y2": 5.003,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.45,
+         "y1": 5.003,
+         "x2": -2.333,
+         "y2": 4.444,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.333,
+         "y1": 4.444,
+         "x2": -2.217,
+         "y2": 3.914,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.217,
+         "y1": 3.914,
+         "x2": -2.1,
+         "y2": 3.41,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.1,
+         "y1": 3.41,
+         "x2": -1.983,
+         "y2": 2.934,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.983,
+         "y1": 2.934,
+         "x2": -1.867,
+         "y2": 2.484,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.867,
+         "y1": 2.484,
+         "x2": -1.75,
+         "y2": 2.062,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.75,
+         "y1": 2.062,
+         "x2": -1.633,
+         "y2": 1.668,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.633,
+         "y1": 1.668,
+         "x2": -1.517,
+         "y2": 1.3,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.517,
+         "y1": 1.3,
+         "x2": -1.4,
+         "y2": 0.96,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.4,
+         "y1": 0.96,
+         "x2": -1.283,
+         "y2": 0.647,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.283,
+         "y1": 0.647,
+         "x2": -1.167,
+         "y2": 0.361,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.167,
+         "y1": 0.361,
+         "x2": -1.05,
+         "y2": 0.102,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.05,
+         "y1": 0.102,
+         "x2": -0.933,
+         "y2": -0.129,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.933,
+         "y1": -0.129,
+         "x2": -0.817,
+         "y2": -0.333,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.817,
+         "y1": -0.333,
+         "x2": -0.7,
+         "y2": -0.51,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.7,
+         "y1": -0.51,
+         "x2": -0.583,
+         "y2": -0.66,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.583,
+         "y1": -0.66,
+         "x2": -0.467,
+         "y2": -0.782,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.467,
+         "y1": -0.782,
+         "x2": -0.35,
+         "y2": -0.877,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.35,
+         "y1": -0.877,
+         "x2": -0.233,
+         "y2": -0.946,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.233,
+         "y1": -0.946,
+         "x2": -0.117,
+         "y2": -0.986,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.117,
+         "y1": -0.986,
+         "x2": 0.0,
+         "y2": -1.0,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.0,
+         "y1": -1.0,
+         "x2": 0.117,
+         "y2": -0.986,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.117,
+         "y1": -0.986,
+         "x2": 0.233,
+         "y2": -0.946,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.233,
+         "y1": -0.946,
+         "x2": 0.35,
+         "y2": -0.877,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.35,
+         "y1": -0.877,
+         "x2": 0.467,
+         "y2": -0.782,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.467,
+         "y1": -0.782,
+         "x2": 0.583,
+         "y2": -0.66,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.583,
+         "y1": -0.66,
+         "x2": 0.7,
+         "y2": -0.51,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.7,
+         "y1": -0.51,
+         "x2": 0.817,
+         "y2": -0.333,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.817,
+         "y1": -0.333,
+         "x2": 0.933,
+         "y2": -0.129,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.933,
+         "y1": -0.129,
+         "x2": 1.05,
+         "y2": 0.102,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.05,
+         "y1": 0.102,
+         "x2": 1.167,
+         "y2": 0.361,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.167,
+         "y1": 0.361,
+         "x2": 1.283,
+         "y2": 0.647,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.283,
+         "y1": 0.647,
+         "x2": 1.4,
+         "y2": 0.96,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.4,
+         "y1": 0.96,
+         "x2": 1.517,
+         "y2": 1.3,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.517,
+         "y1": 1.3,
+         "x2": 1.633,
+         "y2": 1.668,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.633,
+         "y1": 1.668,
+         "x2": 1.75,
+         "y2": 2.062,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.75,
+         "y1": 2.062,
+         "x2": 1.867,
+         "y2": 2.484,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.867,
+         "y1": 2.484,
+         "x2": 1.983,
+         "y2": 2.934,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.983,
+         "y1": 2.934,
+         "x2": 2.1,
+         "y2": 3.41,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.1,
+         "y1": 3.41,
+         "x2": 2.217,
+         "y2": 3.914,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.217,
+         "y1": 3.914,
+         "x2": 2.333,
+         "y2": 4.444,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.333,
+         "y1": 4.444,
+         "x2": 2.45,
+         "y2": 5.003,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.45,
+         "y1": 5.003,
+         "x2": 2.567,
+         "y2": 5.588,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.567,
+         "y1": 5.588,
+         "x2": 2.683,
+         "y2": 6.2,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.683,
+         "y1": 6.2,
+         "x2": 2.8,
+         "y2": 6.84,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.8,
+         "y1": 6.84,
+         "x2": 2.917,
+         "y2": 7.507,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.917,
+         "y1": 7.507,
+         "x2": 3.033,
+         "y2": 8.201,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 3.033,
+         "y1": 8.201,
+         "x2": 3.15,
+         "y2": 8.923,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 3.15,
+         "y1": 8.923,
+         "x2": 3.267,
+         "y2": 9.671,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 3.267,
+         "y1": 9.671,
+         "x2": 3.383,
+         "y2": 10.447,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 3.383,
+         "y1": 10.447,
+         "x2": 3.5,
+         "y2": 11.25,
+         "color": "accent1",
+         "width": 2.6
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Is the graph linear or non-linear?",
+      "steps": [
+       "It doesn't bend",
+       "It is a straight line going down",
+       "Linear"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": -1,
+         "y": 3,
+         "color": "accent2"
+        },
+        {
+         "x": 0,
+         "y": 2,
+         "color": "accent2"
+        },
+        {
+         "x": 1,
+         "y": 1,
+         "color": "accent2"
+        },
+        {
+         "x": 2,
+         "y": 0,
+         "color": "accent2"
+        }
+       ],
+       "lines": [
+        {
+         "m": -1,
+         "c": 2,
+         "color": "accent3"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "plotted points.",
+     "method": {
+      "title": "Do the points lie on a straight line?",
+      "steps": [
+       [
+        "Plot the points.",
+        "(0, 1), (1, 3), (2, 5), (3, 7)"
+       ],
+       [
+        "Lay a ruler along them.",
+        "do they all touch it?"
+       ],
+       [
+        "All on one line: linear.",
+        "linear"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Are (0, 1), (1, 3), (2, 5) and (3, 7) linear or non-linear?",
+      "steps": [
+       "Plot the four points",
+       "A ruler goes through all of them",
+       "Linear"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": 0,
+         "y": 1,
+         "color": "accent2"
+        },
+        {
+         "x": 1,
+         "y": 3,
+         "color": "accent2"
+        },
+        {
+         "x": 2,
+         "y": 5,
+         "color": "accent2"
+        },
+        {
+         "x": 3,
+         "y": 7,
+         "color": "accent2",
+         "left": true
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Are (−2, 4), (−1, 1), (0, 0), (1, 1) and (2, 4) linear or non-linear?",
+      "steps": [
+       "Plot the five points",
+       "They go down, then up: no ruler fits them all",
+       "Non-linear: a curve"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": -2,
+         "y": 4,
+         "color": "accent2"
+        },
+        {
+         "x": -1,
+         "y": 1,
+         "color": "accent2"
+        },
+        {
+         "x": 0,
+         "y": 0,
+         "color": "accent2"
+        },
+        {
+         "x": 1,
+         "y": 1,
+         "color": "accent2"
+        },
+        {
+         "x": 2,
+         "y": 4,
+         "color": "accent2"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "comparing graphs.",
+     "method": {
+      "title": "Compare a linear and a non-linear graph",
+      "steps": [
+       [
+        "Make a table for each rule.",
+        "y = 2x: 0, 2, 4, 6. y = x²: 0, 1, 4, 9"
+       ],
+       [
+        "Plot both on one grid.",
+        "a straight line and a curve"
+       ],
+       [
+        "Find where they meet.",
+        "(0, 0) and (2, 4)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Compare the graphs of y = 2x and y = x² for x from 0 to 3.",
+      "steps": [
+       "y = 2x: 0, 2, 4, 6. A straight line",
+       "y = x²: 0, 1, 4, 9. A curve",
+       "They meet at (0, 0) and (2, 4)"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "pts": [
+        {
+         "x": 0,
+         "y": 0,
+         "color": "accent2",
+         "label": "(0, 0)"
+        },
+        {
+         "x": 2,
+         "y": 4,
+         "color": "accent2",
+         "label": "(2, 4)"
+        }
+       ],
+       "lines": [
+        {
+         "m": 2,
+         "c": 0,
+         "color": "accent3"
+        }
+       ],
+       "segs": [
+        {
+         "x1": -2.4,
+         "y1": 5.76,
+         "x2": -2.32,
+         "y2": 5.382,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.32,
+         "y1": 5.382,
+         "x2": -2.24,
+         "y2": 5.018,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.24,
+         "y1": 5.018,
+         "x2": -2.16,
+         "y2": 4.666,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.16,
+         "y1": 4.666,
+         "x2": -2.08,
+         "y2": 4.326,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.08,
+         "y1": 4.326,
+         "x2": -2.0,
+         "y2": 4.0,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.0,
+         "y1": 4.0,
+         "x2": -1.92,
+         "y2": 3.686,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.92,
+         "y1": 3.686,
+         "x2": -1.84,
+         "y2": 3.386,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.84,
+         "y1": 3.386,
+         "x2": -1.76,
+         "y2": 3.098,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.76,
+         "y1": 3.098,
+         "x2": -1.68,
+         "y2": 2.822,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.68,
+         "y1": 2.822,
+         "x2": -1.6,
+         "y2": 2.56,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.6,
+         "y1": 2.56,
+         "x2": -1.52,
+         "y2": 2.31,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.52,
+         "y1": 2.31,
+         "x2": -1.44,
+         "y2": 2.074,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.44,
+         "y1": 2.074,
+         "x2": -1.36,
+         "y2": 1.85,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.36,
+         "y1": 1.85,
+         "x2": -1.28,
+         "y2": 1.638,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.28,
+         "y1": 1.638,
+         "x2": -1.2,
+         "y2": 1.44,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.2,
+         "y1": 1.44,
+         "x2": -1.12,
+         "y2": 1.254,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.12,
+         "y1": 1.254,
+         "x2": -1.04,
+         "y2": 1.082,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.04,
+         "y1": 1.082,
+         "x2": -0.96,
+         "y2": 0.922,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.96,
+         "y1": 0.922,
+         "x2": -0.88,
+         "y2": 0.774,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.88,
+         "y1": 0.774,
+         "x2": -0.8,
+         "y2": 0.64,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.8,
+         "y1": 0.64,
+         "x2": -0.72,
+         "y2": 0.518,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.72,
+         "y1": 0.518,
+         "x2": -0.64,
+         "y2": 0.41,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.64,
+         "y1": 0.41,
+         "x2": -0.56,
+         "y2": 0.314,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.56,
+         "y1": 0.314,
+         "x2": -0.48,
+         "y2": 0.23,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.48,
+         "y1": 0.23,
+         "x2": -0.4,
+         "y2": 0.16,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.4,
+         "y1": 0.16,
+         "x2": -0.32,
+         "y2": 0.102,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.32,
+         "y1": 0.102,
+         "x2": -0.24,
+         "y2": 0.058,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.24,
+         "y1": 0.058,
+         "x2": -0.16,
+         "y2": 0.026,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.16,
+         "y1": 0.026,
+         "x2": -0.08,
+         "y2": 0.006,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.08,
+         "y1": 0.006,
+         "x2": 0.0,
+         "y2": 0.0,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.0,
+         "y1": 0.0,
+         "x2": 0.08,
+         "y2": 0.006,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.08,
+         "y1": 0.006,
+         "x2": 0.16,
+         "y2": 0.026,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.16,
+         "y1": 0.026,
+         "x2": 0.24,
+         "y2": 0.058,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.24,
+         "y1": 0.058,
+         "x2": 0.32,
+         "y2": 0.102,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.32,
+         "y1": 0.102,
+         "x2": 0.4,
+         "y2": 0.16,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.4,
+         "y1": 0.16,
+         "x2": 0.48,
+         "y2": 0.23,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.48,
+         "y1": 0.23,
+         "x2": 0.56,
+         "y2": 0.314,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.56,
+         "y1": 0.314,
+         "x2": 0.64,
+         "y2": 0.41,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.64,
+         "y1": 0.41,
+         "x2": 0.72,
+         "y2": 0.518,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.72,
+         "y1": 0.518,
+         "x2": 0.8,
+         "y2": 0.64,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.8,
+         "y1": 0.64,
+         "x2": 0.88,
+         "y2": 0.774,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.88,
+         "y1": 0.774,
+         "x2": 0.96,
+         "y2": 0.922,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.96,
+         "y1": 0.922,
+         "x2": 1.04,
+         "y2": 1.082,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.04,
+         "y1": 1.082,
+         "x2": 1.12,
+         "y2": 1.254,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.12,
+         "y1": 1.254,
+         "x2": 1.2,
+         "y2": 1.44,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.2,
+         "y1": 1.44,
+         "x2": 1.28,
+         "y2": 1.638,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.28,
+         "y1": 1.638,
+         "x2": 1.36,
+         "y2": 1.85,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.36,
+         "y1": 1.85,
+         "x2": 1.44,
+         "y2": 2.074,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.44,
+         "y1": 2.074,
+         "x2": 1.52,
+         "y2": 2.31,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.52,
+         "y1": 2.31,
+         "x2": 1.6,
+         "y2": 2.56,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.6,
+         "y1": 2.56,
+         "x2": 1.68,
+         "y2": 2.822,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.68,
+         "y1": 2.822,
+         "x2": 1.76,
+         "y2": 3.098,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.76,
+         "y1": 3.098,
+         "x2": 1.84,
+         "y2": 3.386,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.84,
+         "y1": 3.386,
+         "x2": 1.92,
+         "y2": 3.686,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.92,
+         "y1": 3.686,
+         "x2": 2.0,
+         "y2": 4.0,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.0,
+         "y1": 4.0,
+         "x2": 2.08,
+         "y2": 4.326,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.08,
+         "y1": 4.326,
+         "x2": 2.16,
+         "y2": 4.666,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.16,
+         "y1": 4.666,
+         "x2": 2.24,
+         "y2": 5.018,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.24,
+         "y1": 5.018,
+         "x2": 2.32,
+         "y2": 5.382,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.32,
+         "y1": 5.382,
+         "x2": 2.4,
+         "y2": 5.76,
+         "color": "accent1",
+         "width": 2.6
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Compare the graphs of y = x + 2 and y = x² for x from −1 to 3.",
+      "steps": [
+       "y = x + 2: 1, 2, 3, 4, 5. A straight line",
+       "y = x²: 1, 0, 1, 4, 9. A curve",
+       "They meet at (−1, 1) and (2, 4)"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "lines": [
+        {
+         "m": 1,
+         "c": 2,
+         "color": "accent3"
+        }
+       ],
+       "segs": [
+        {
+         "x1": -2.4,
+         "y1": 5.76,
+         "x2": -2.32,
+         "y2": 5.382,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.32,
+         "y1": 5.382,
+         "x2": -2.24,
+         "y2": 5.018,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.24,
+         "y1": 5.018,
+         "x2": -2.16,
+         "y2": 4.666,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.16,
+         "y1": 4.666,
+         "x2": -2.08,
+         "y2": 4.326,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.08,
+         "y1": 4.326,
+         "x2": -2.0,
+         "y2": 4.0,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -2.0,
+         "y1": 4.0,
+         "x2": -1.92,
+         "y2": 3.686,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.92,
+         "y1": 3.686,
+         "x2": -1.84,
+         "y2": 3.386,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.84,
+         "y1": 3.386,
+         "x2": -1.76,
+         "y2": 3.098,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.76,
+         "y1": 3.098,
+         "x2": -1.68,
+         "y2": 2.822,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.68,
+         "y1": 2.822,
+         "x2": -1.6,
+         "y2": 2.56,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.6,
+         "y1": 2.56,
+         "x2": -1.52,
+         "y2": 2.31,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.52,
+         "y1": 2.31,
+         "x2": -1.44,
+         "y2": 2.074,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.44,
+         "y1": 2.074,
+         "x2": -1.36,
+         "y2": 1.85,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.36,
+         "y1": 1.85,
+         "x2": -1.28,
+         "y2": 1.638,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.28,
+         "y1": 1.638,
+         "x2": -1.2,
+         "y2": 1.44,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.2,
+         "y1": 1.44,
+         "x2": -1.12,
+         "y2": 1.254,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.12,
+         "y1": 1.254,
+         "x2": -1.04,
+         "y2": 1.082,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -1.04,
+         "y1": 1.082,
+         "x2": -0.96,
+         "y2": 0.922,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.96,
+         "y1": 0.922,
+         "x2": -0.88,
+         "y2": 0.774,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.88,
+         "y1": 0.774,
+         "x2": -0.8,
+         "y2": 0.64,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.8,
+         "y1": 0.64,
+         "x2": -0.72,
+         "y2": 0.518,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.72,
+         "y1": 0.518,
+         "x2": -0.64,
+         "y2": 0.41,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.64,
+         "y1": 0.41,
+         "x2": -0.56,
+         "y2": 0.314,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.56,
+         "y1": 0.314,
+         "x2": -0.48,
+         "y2": 0.23,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.48,
+         "y1": 0.23,
+         "x2": -0.4,
+         "y2": 0.16,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.4,
+         "y1": 0.16,
+         "x2": -0.32,
+         "y2": 0.102,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.32,
+         "y1": 0.102,
+         "x2": -0.24,
+         "y2": 0.058,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.24,
+         "y1": 0.058,
+         "x2": -0.16,
+         "y2": 0.026,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.16,
+         "y1": 0.026,
+         "x2": -0.08,
+         "y2": 0.006,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": -0.08,
+         "y1": 0.006,
+         "x2": 0.0,
+         "y2": 0.0,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.0,
+         "y1": 0.0,
+         "x2": 0.08,
+         "y2": 0.006,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.08,
+         "y1": 0.006,
+         "x2": 0.16,
+         "y2": 0.026,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.16,
+         "y1": 0.026,
+         "x2": 0.24,
+         "y2": 0.058,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.24,
+         "y1": 0.058,
+         "x2": 0.32,
+         "y2": 0.102,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.32,
+         "y1": 0.102,
+         "x2": 0.4,
+         "y2": 0.16,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.4,
+         "y1": 0.16,
+         "x2": 0.48,
+         "y2": 0.23,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.48,
+         "y1": 0.23,
+         "x2": 0.56,
+         "y2": 0.314,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.56,
+         "y1": 0.314,
+         "x2": 0.64,
+         "y2": 0.41,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.64,
+         "y1": 0.41,
+         "x2": 0.72,
+         "y2": 0.518,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.72,
+         "y1": 0.518,
+         "x2": 0.8,
+         "y2": 0.64,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.8,
+         "y1": 0.64,
+         "x2": 0.88,
+         "y2": 0.774,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.88,
+         "y1": 0.774,
+         "x2": 0.96,
+         "y2": 0.922,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 0.96,
+         "y1": 0.922,
+         "x2": 1.04,
+         "y2": 1.082,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.04,
+         "y1": 1.082,
+         "x2": 1.12,
+         "y2": 1.254,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.12,
+         "y1": 1.254,
+         "x2": 1.2,
+         "y2": 1.44,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.2,
+         "y1": 1.44,
+         "x2": 1.28,
+         "y2": 1.638,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.28,
+         "y1": 1.638,
+         "x2": 1.36,
+         "y2": 1.85,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.36,
+         "y1": 1.85,
+         "x2": 1.44,
+         "y2": 2.074,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.44,
+         "y1": 2.074,
+         "x2": 1.52,
+         "y2": 2.31,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.52,
+         "y1": 2.31,
+         "x2": 1.6,
+         "y2": 2.56,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.6,
+         "y1": 2.56,
+         "x2": 1.68,
+         "y2": 2.822,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.68,
+         "y1": 2.822,
+         "x2": 1.76,
+         "y2": 3.098,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.76,
+         "y1": 3.098,
+         "x2": 1.84,
+         "y2": 3.386,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.84,
+         "y1": 3.386,
+         "x2": 1.92,
+         "y2": 3.686,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 1.92,
+         "y1": 3.686,
+         "x2": 2.0,
+         "y2": 4.0,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.0,
+         "y1": 4.0,
+         "x2": 2.08,
+         "y2": 4.326,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.08,
+         "y1": 4.326,
+         "x2": 2.16,
+         "y2": 4.666,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.16,
+         "y1": 4.666,
+         "x2": 2.24,
+         "y2": 5.018,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.24,
+         "y1": 5.018,
+         "x2": 2.32,
+         "y2": 5.382,
+         "color": "accent1",
+         "width": 2.6
+        },
+        {
+         "x1": 2.32,
+         "y1": 5.382,
+         "x2": 2.4,
+         "y2": 5.76,
+         "color": "accent1",
+         "width": 2.6
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A {linear} relationship makes a straight line. y = x² makes a {curve}, so it is non-linear. The points (0, 0), (1, 2) and (2, 4) lie on a {straight} line.",
+    "extra": [
+     "circle",
+     "bent",
+     "square"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which rule is linear?",
+     "opts": [
+      "y = 3x − 1",
+      "y = x²",
+      "y = 12 ÷ x",
+      "y = x² + 1"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ x is multiplied by 3 and 1 is taken away: its graph is a straight line",
+      "x² makes a curve",
+      "12 ÷ x makes a curve",
+      "x² + 1 makes a curve"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "(−1, 1), (0, 0), (1, 1) and (2, 4) are plotted. What shape do they make?",
+     "opts": [
+      "a curve",
+      "a straight line",
+      "a horizontal line",
+      "a vertical line"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ they go down, then up: a U-shaped curve",
+      "A straight line can't go down and then up again",
+      "The y-values change",
+      "The x-values change"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ava",
+     "task": "Are (0, 1), (1, 2), (2, 4) and (3, 8) linear?",
+     "lines": [
+      "The points go up every time",
+      "So they lie on a straight line",
+      "So it is linear"
+     ],
+     "wrong": 1,
+     "why": "Going up every time isn't enough. y goes up 1, then 2, then 4: the steps get bigger, so the points curve.",
+     "fix": [
+      "The points go up every time",
+      "But they go up 1, then 2, then 4",
+      "So it is non-linear"
+     ],
+     "notes": "Plot them: the curve is easy to see."
+    }
+   ],
+   "activity": {
+    "title": "Linear or not?",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Is the graph linear or non-linear?",
+       "a": "Non-linear: it is a curve"
+      },
+      {
+       "q": "Do (0, 3), (1, 4), (2, 5) and (3, 6) lie on a straight line?",
+       "a": "Yes"
+      },
+      {
+       "q": "Do (0, 0), (1, 1), (2, 4) and (3, 9) lie on a straight line?",
+       "a": "No"
+      },
+      {
+       "q": "Is y = 4x + 1 linear?",
+       "a": "Yes"
+      },
+      {
+       "q": "y = x². Find y when x = 3.",
+       "a": "9"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "y = x² − 2. Complete the table of values for x = −2, 0 and 2.",
+       "a": "2, −2, 2"
+      },
+      {
+       "q": "Do (−1, 5), (0, 3), (1, 1) and (2, −1) lie on a straight line?",
+       "a": "Yes: down 2 each time"
+      },
+      {
+       "q": "Which of y = 2x + 3, y = 10 − x, y = x² + 3 and x + y = 4 is non-linear?",
+       "a": "y = x² + 3"
+      },
+      {
+       "q": "At which two points do y = x² and y = x meet?",
+       "a": "(0, 0) and (1, 1)"
+      },
+      {
+       "q": "Do (1, 12), (2, 6), (3, 4) and (4, 3) lie on a straight line?",
+       "a": "No"
+      }
+     ],
+     "red": [
+      {
+       "q": "y = x² + x. Find y when x = −3.",
+       "a": "6"
+      },
+      {
+       "q": "At which two points do y = x² and y = x + 2 meet?",
+       "a": "(−1, 1) and (2, 4)"
+      },
+      {
+       "q": "Which of (0, 1), (1, 3), (2, 5) and (3, 8) is not on the straight line through the others?",
+       "a": "(3, 8)"
+      },
+      {
+       "q": "y = x² − 4 crosses the x-axis at two points. Write them.",
+       "a": "(−2, 0) and (2, 0)"
+      },
+      {
+       "q": "(0, a), (1, 5), (2, 8) and (3, 11) lie on a straight line. Find a.",
+       "a": "2"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "xr": [
+      -6,
+      6,
+      1
+     ],
+     "yr": [
+      -6,
+      6,
+      1
+     ],
+     "segs": [
+      {
+       "x1": -3.5,
+       "y1": 9.25,
+       "x2": -3.383,
+       "y2": 8.447,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -3.383,
+       "y1": 8.447,
+       "x2": -3.267,
+       "y2": 7.671,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -3.267,
+       "y1": 7.671,
+       "x2": -3.15,
+       "y2": 6.922,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -3.15,
+       "y1": 6.922,
+       "x2": -3.033,
+       "y2": 6.201,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -3.033,
+       "y1": 6.201,
+       "x2": -2.917,
+       "y2": 5.507,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.917,
+       "y1": 5.507,
+       "x2": -2.8,
+       "y2": 4.84,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.8,
+       "y1": 4.84,
+       "x2": -2.683,
+       "y2": 4.2,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.683,
+       "y1": 4.2,
+       "x2": -2.567,
+       "y2": 3.588,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.567,
+       "y1": 3.588,
+       "x2": -2.45,
+       "y2": 3.003,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.45,
+       "y1": 3.003,
+       "x2": -2.333,
+       "y2": 2.444,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.333,
+       "y1": 2.444,
+       "x2": -2.217,
+       "y2": 1.914,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.217,
+       "y1": 1.914,
+       "x2": -2.1,
+       "y2": 1.41,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -2.1,
+       "y1": 1.41,
+       "x2": -1.983,
+       "y2": 0.934,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.983,
+       "y1": 0.934,
+       "x2": -1.867,
+       "y2": 0.484,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.867,
+       "y1": 0.484,
+       "x2": -1.75,
+       "y2": 0.062,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.75,
+       "y1": 0.062,
+       "x2": -1.633,
+       "y2": -0.332,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.633,
+       "y1": -0.332,
+       "x2": -1.517,
+       "y2": -0.7,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.517,
+       "y1": -0.7,
+       "x2": -1.4,
+       "y2": -1.04,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.4,
+       "y1": -1.04,
+       "x2": -1.283,
+       "y2": -1.353,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.283,
+       "y1": -1.353,
+       "x2": -1.167,
+       "y2": -1.639,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.167,
+       "y1": -1.639,
+       "x2": -1.05,
+       "y2": -1.898,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -1.05,
+       "y1": -1.898,
+       "x2": -0.933,
+       "y2": -2.129,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.933,
+       "y1": -2.129,
+       "x2": -0.817,
+       "y2": -2.333,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.817,
+       "y1": -2.333,
+       "x2": -0.7,
+       "y2": -2.51,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.7,
+       "y1": -2.51,
+       "x2": -0.583,
+       "y2": -2.66,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.583,
+       "y1": -2.66,
+       "x2": -0.467,
+       "y2": -2.782,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.467,
+       "y1": -2.782,
+       "x2": -0.35,
+       "y2": -2.877,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.35,
+       "y1": -2.877,
+       "x2": -0.233,
+       "y2": -2.946,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.233,
+       "y1": -2.946,
+       "x2": -0.117,
+       "y2": -2.986,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": -0.117,
+       "y1": -2.986,
+       "x2": 0.0,
+       "y2": -3.0,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.0,
+       "y1": -3.0,
+       "x2": 0.117,
+       "y2": -2.986,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.117,
+       "y1": -2.986,
+       "x2": 0.233,
+       "y2": -2.946,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.233,
+       "y1": -2.946,
+       "x2": 0.35,
+       "y2": -2.877,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.35,
+       "y1": -2.877,
+       "x2": 0.467,
+       "y2": -2.782,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.467,
+       "y1": -2.782,
+       "x2": 0.583,
+       "y2": -2.66,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.583,
+       "y1": -2.66,
+       "x2": 0.7,
+       "y2": -2.51,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.7,
+       "y1": -2.51,
+       "x2": 0.817,
+       "y2": -2.333,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.817,
+       "y1": -2.333,
+       "x2": 0.933,
+       "y2": -2.129,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 0.933,
+       "y1": -2.129,
+       "x2": 1.05,
+       "y2": -1.898,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.05,
+       "y1": -1.898,
+       "x2": 1.167,
+       "y2": -1.639,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.167,
+       "y1": -1.639,
+       "x2": 1.283,
+       "y2": -1.353,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.283,
+       "y1": -1.353,
+       "x2": 1.4,
+       "y2": -1.04,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.4,
+       "y1": -1.04,
+       "x2": 1.517,
+       "y2": -0.7,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.517,
+       "y1": -0.7,
+       "x2": 1.633,
+       "y2": -0.332,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.633,
+       "y1": -0.332,
+       "x2": 1.75,
+       "y2": 0.062,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.75,
+       "y1": 0.062,
+       "x2": 1.867,
+       "y2": 0.484,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.867,
+       "y1": 0.484,
+       "x2": 1.983,
+       "y2": 0.934,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 1.983,
+       "y1": 0.934,
+       "x2": 2.1,
+       "y2": 1.41,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.1,
+       "y1": 1.41,
+       "x2": 2.217,
+       "y2": 1.914,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.217,
+       "y1": 1.914,
+       "x2": 2.333,
+       "y2": 2.444,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.333,
+       "y1": 2.444,
+       "x2": 2.45,
+       "y2": 3.003,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.45,
+       "y1": 3.003,
+       "x2": 2.567,
+       "y2": 3.588,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.567,
+       "y1": 3.588,
+       "x2": 2.683,
+       "y2": 4.2,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.683,
+       "y1": 4.2,
+       "x2": 2.8,
+       "y2": 4.84,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.8,
+       "y1": 4.84,
+       "x2": 2.917,
+       "y2": 5.507,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 2.917,
+       "y1": 5.507,
+       "x2": 3.033,
+       "y2": 6.201,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 3.033,
+       "y1": 6.201,
+       "x2": 3.15,
+       "y2": 6.923,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 3.15,
+       "y1": 6.923,
+       "x2": 3.267,
+       "y2": 7.671,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 3.267,
+       "y1": 7.671,
+       "x2": 3.383,
+       "y2": 8.447,
+       "color": "accent1",
+       "width": 2.6
+      },
+      {
+       "x1": 3.383,
+       "y1": 8.447,
+       "x2": 3.5,
+       "y2": 9.25,
+       "color": "accent1",
+       "width": 2.6
+      }
+     ]
+    }
+   },
+   "hinge": {
+    "q": "y = x² gives (−2, 4), (−1, 1), (0, 0), (1, 1) and (2, 4). What shape do the points make?",
+    "opts": [
+     "a U-shaped curve",
+     "a straight line",
+     "a V shape with straight sides",
+     "a horizontal line"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ they go down, then up, along a smooth curve",
+     "A straight line can't go down and then up again",
+     "The steps are 3, 1, 1, 3: not equal, so the sides aren't straight",
+     "The y-values change"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Patterns in coordinates",
+   "title": "Patterns in the coordinates of a linear graph",
+   "los": "Objective 2",
+   "sectionAnim": "steps",
+   "concept": {
+    "title": "A constant step",
+    "points": [
+     "In a table of values for a linear relationship, each time x goes up by 1, y changes by the same amount.",
+     "y = 3x − 1: x = 0, 1, 2, 3 gives y = −1, 2, 5, 8. The step is +3 every time.",
+     "If the steps are not all the same, the relationship is non-linear: y = x² gives 0, 1, 4, 9 (steps of +1, +3, +5)."
+    ],
+    "key": "Linear: the same step every time",
+    "graph": {
+     "xr": [
+      -6,
+      6,
+      1
+     ],
+     "yr": [
+      -6,
+      6,
+      1
+     ],
+     "pts": [
+      {
+       "x": 0,
+       "y": -1,
+       "color": "accent2"
+      },
+      {
+       "x": 1,
+       "y": 2,
+       "color": "accent2"
+      },
+      {
+       "x": 2,
+       "y": 5,
+       "color": "accent2"
+      }
+     ],
+     "lines": [
+      {
+       "m": 3,
+       "c": -1,
+       "color": "accent3"
+      }
+     ],
+     "tris": [
+      {
+       "x1": 0,
+       "y1": -1,
+       "x2": 1,
+       "y2": 2,
+       "color": "accent1",
+       "runL": "+1",
+       "riseL": "+3"
+      },
+      {
+       "x1": 1,
+       "y1": 2,
+       "x2": 2,
+       "y2": 5,
+       "color": "accent1",
+       "runL": "+1",
+       "riseL": "+3"
+      }
+     ]
+    },
+    "notes": "A constant step is what makes the points line up."
+   },
+   "pairs": [
+    {
+     "change": "finding the step.",
+     "method": {
+      "title": "Find the step in y",
+      "steps": [
+       [
+        "Check that x goes up by 1 each time.",
+        "0, 1, 2, 3"
+       ],
+       [
+        "Find each change in y.",
+        "−1, 2, 5, 8: +3, +3, +3"
+       ],
+       [
+        "All the same: linear.",
+        "a constant step of +3"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x = 0, 1, 2 and 3 gives y = −1, 2, 5 and 8. Is it linear?",
+      "steps": [
+       "x goes up by 1 each time",
+       "y: +3, +3, +3",
+       "The same step every time: linear"
+      ]
+     },
+     "wedo": {
+      "q": "x = 0, 1, 2 and 3 gives y = 2, 3, 5 and 8. Is it linear?",
+      "steps": [
+       "x goes up by 1 each time",
+       "y: +1, +2, +3",
+       "The steps change: non-linear"
+      ]
+     }
+    },
+    {
+     "change": "predicting points.",
+     "method": {
+      "title": "Predict missing values",
+      "steps": [
+       [
+        "Find the step.",
+        "(1, 4), (2, 7), (3, 10): +3"
+       ],
+       [
+        "Add the step to go forwards.",
+        "x = 4: 13, x = 5: 16"
+       ],
+       [
+        "Take it away to go backwards.",
+        "x = 0: 1"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "(1, 4), (2, 7) and (3, 10) are on a straight line. Find y when x = 0 and when x = 5.",
+      "steps": [
+       "The step is +3",
+       "Backwards: x = 0 gives 4 − 3 = 1",
+       "Forwards: 13, then 16 when x = 5"
+      ]
+     },
+     "wedo": {
+      "q": "(2, 9), (3, 7) and (4, 5) are on a straight line. Find y when x = 0 and when x = 6.",
+      "steps": [
+       "The step is −2",
+       "Backwards: x = 1 gives 11, x = 0 gives 13",
+       "Forwards: 3, then 1 when x = 6"
+      ]
+     }
+    },
+    {
+     "change": "bigger steps in x.",
+     "method": {
+      "title": "When x goes up in bigger steps",
+      "steps": [
+       [
+        "Find how much x goes up.",
+        "0, 2, 4: up 2"
+       ],
+       [
+        "Find how much y goes up.",
+        "1, 7, 13: up 6"
+       ],
+       [
+        "Share the step out.",
+        "up 6 for 2 across is up 3 for 1 across"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "(0, 1), (2, 7) and (4, 13) are on a straight line. Find y when x = 1.",
+      "steps": [
+       "x goes up 2, y goes up 6",
+       "So y goes up 3 for each 1 in x",
+       "x = 1: 1 + 3 = 4"
+      ]
+     },
+     "wedo": {
+      "q": "(0, 10), (3, 4) and (6, −2) are on a straight line. Find y when x = 1.",
+      "steps": [
+       "x goes up 3, y goes down 6",
+       "So y goes down 2 for each 1 in x",
+       "x = 1: 10 − 2 = 8"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "For a linear relationship, each time x goes up by 1, y changes by the {same} amount. For (0, 2), (1, 5) and (2, 8), the step is {3}, so when x = 3, y = {11}.",
+    "extra": [
+     "different",
+     "2",
+     "10"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "x = 0, 1 and 2. Which y-values make points on a straight line?",
+     "opts": [
+      "2, 5, 8",
+      "1, 2, 4",
+      "0, 1, 4",
+      "5, 3, 2"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ y goes up 3 each time",
+      "y goes up 1, then 2",
+      "y goes up 1, then 3",
+      "y goes down 2, then 1"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "(1, 6), (2, 10) and (3, 14) are on a straight line. What is y when x = 5?",
+     "opts": [
+      "22",
+      "18",
+      "30",
+      "24"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ the step is +4: 14, 18, 22",
+      "18 is when x = 4: one more step",
+      "30 is 6 × 5: y isn't 6 times x",
+      "24 adds 5 each time: the step is 4"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Kai",
+     "task": "(2, 9), (3, 12) and (4, 15) are on a straight line. Find y when x = 0.",
+     "lines": [
+      "The step is +3",
+      "So x = 0 gives 9 − 3 = 6",
+      "(0, 6)"
+     ],
+     "wrong": 1,
+     "why": "x = 0 is two steps back from x = 2, so take away 3 twice.",
+     "fix": [
+      "The step is +3",
+      "x = 1 gives 9 − 3 = 6, then x = 0 gives 6 − 3 = 3",
+      "(0, 3)"
+     ],
+     "notes": "Count the steps in x first."
+    }
+   ],
+   "activity": {
+    "title": "Patterns in coordinates",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "x = 0, 1, 2 and 3 gives y = 4, 6, 8 and 10. What is the step in y?",
+       "a": "+2"
+      },
+      {
+       "q": "x = 0, 1, 2 and 3 gives y = 1, 2, 4 and 7. Is it linear?",
+       "a": "No: the steps are 1, 2, 3"
+      },
+      {
+       "q": "(1, 5), (2, 8) and (3, 11) are on a straight line. Find y when x = 4.",
+       "a": "14"
+      },
+      {
+       "q": "(0, 10), (1, 8) and (2, 6) are on a straight line. Find y when x = 3.",
+       "a": "4"
+      },
+      {
+       "q": "x = 0, 1, 2 and 3 gives y = −3, −1, 1 and 3. Is it linear?",
+       "a": "Yes: +2 each time"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "(1, 4), (2, 7) and (3, 10) are on a straight line. Find y when x = 0.",
+       "a": "1"
+      },
+      {
+       "q": "(2, 9), (3, 7) and (4, 5) are on a straight line. Find y when x = 6.",
+       "a": "1"
+      },
+      {
+       "q": "(0, 1), (2, 7) and (4, 13) are on a straight line. Find y when x = 1.",
+       "a": "4"
+      },
+      {
+       "q": "x = 1, 2, 3 and 4 gives y = 3, 6, 11 and 18. Is it linear?",
+       "a": "No: the steps are 3, 5, 7"
+      },
+      {
+       "q": "(3, 5) and (4, 9) are on a straight line. Find y when x = 10.",
+       "a": "33"
+      }
+     ],
+     "red": [
+      {
+       "q": "(0, 10), (3, 4) and (6, −2) are on a straight line. Find y when x = 1.",
+       "a": "8"
+      },
+      {
+       "q": "(2, 3) and (5, 12) are on a straight line. Find y when x = 0.",
+       "a": "−3"
+      },
+      {
+       "q": "(1, a), (2, 7) and (3, 11) are on a straight line. Find a.",
+       "a": "3"
+      },
+      {
+       "q": "A straight line goes up 5 in y for every 1 in x, and goes through (0, −2). Find y when x = 7.",
+       "a": "33"
+      },
+      {
+       "q": "(1, 2), (3, 8) and (5, k) are on a straight line. Find k.",
+       "a": "14"
+      }
+     ]
+    }
+   },
+   "problem": {
+    "title": "The candle",
+    "context": "A candle is 24 cm tall when it is lit. After 1, 2 and 3 hours it is 21 cm, 18 cm and 15 cm tall.",
+    "question": "(a) Is the relationship between time and height linear? Explain. (b) Predict the height after 5 hours. (c) After how many hours does the candle burn out? (d) Plot the points and draw the graph.",
+    "think": [
+     "Find the step in the height each hour.",
+     "Keep taking the step away.",
+     "Burnt out means a height of 0 cm."
+    ],
+    "graph": {
+     "xr": [
+      0,
+      9,
+      1
+     ],
+     "yr": [
+      0,
+      24,
+      4
+     ]
+    },
+    "answer": [
+     "(a) Yes: the height goes down 3 cm every hour, a constant step.",
+     "(b) After 5 hours the candle is 24 − 15 = 9 cm tall.",
+     "(c) It burns out after 24 ÷ 3 = 8 hours.",
+     "(d) A straight line from (0, 24) down to (8, 0)."
+    ],
+    "notes": "Time can't be negative, and the line stops at (8, 0)."
+   },
+   "hinge": {
+    "q": "(1, 7), (2, 11) and (3, 15) are on a straight line. What is y when x = 0?",
+    "opts": [
+     "3",
+     "7",
+     "4",
+     "−1"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ one step back: 7 − 4 = 3",
+     "7 is when x = 1",
+     "4 is the step, not the value",
+     "That goes back two steps"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "y = x². Complete the table of values for x = 0, 1, 2 and 3.",
+    "0, 1, 4, 9",
+    {
+     "ms": [
+      "0 × 0 = 0, 1 × 1 = 1",
+      "2 × 2 = 4",
+      "3 × 3 = 9"
+     ],
+     "twin": {
+      "q": "y = x² + 1. Complete the table of values for x = −1, 0, 1 and 2.",
+      "a": "2, 1, 2, 5",
+      "ms": [
+       "(−1)² + 1 = 2",
+       "0 + 1 = 1, 1 + 1 = 2",
+       "4 + 1 = 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "x = 0, 1, 2 and 3 gives y = 5, 7, 9 and 11. What is the step in y? Is it linear?",
+    "+2 each time: linear",
+    {
+     "ms": [
+      "+2, +2, +2",
+      "The same each time",
+      "Linear"
+     ],
+     "twin": {
+      "q": "x = 0, 1, 2 and 3 gives y = 1, 4, 9 and 16. What are the steps in y? Is it linear?",
+      "a": "+3, +5, +7: not linear",
+      "ms": [
+       "+3, +5, +7",
+       "They change",
+       "Non-linear"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Is the graph linear or non-linear? Explain.",
+    "Non-linear: it is a curve",
+    {
+     "ms": [
+      "It bends",
+      "Not a straight line",
+      "Non-linear"
+     ],
+     "twin": {
+      "q": "Is the graph linear or non-linear? Explain.",
+      "a": "Linear: it is a straight line",
+      "ms": [
+       "It doesn't bend",
+       "A straight line",
+       "Linear"
+      ],
+      "graph": {
+       "xr": [
+        -6,
+        6,
+        1
+       ],
+       "yr": [
+        -6,
+        6,
+        1
+       ],
+       "lines": [
+        {
+         "m": 2,
+         "c": -3,
+         "color": "accent3"
+        }
+       ]
+      }
+     },
+     "graph": {
+      "xr": [
+       -6,
+       6,
+       1
+      ],
+      "yr": [
+       -6,
+       6,
+       1
+      ],
+      "segs": [
+       {
+        "x1": -3.5,
+        "y1": 10.25,
+        "x2": -3.383,
+        "y2": 9.447,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -3.383,
+        "y1": 9.447,
+        "x2": -3.267,
+        "y2": 8.671,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -3.267,
+        "y1": 8.671,
+        "x2": -3.15,
+        "y2": 7.922,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -3.15,
+        "y1": 7.922,
+        "x2": -3.033,
+        "y2": 7.201,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -3.033,
+        "y1": 7.201,
+        "x2": -2.917,
+        "y2": 6.507,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.917,
+        "y1": 6.507,
+        "x2": -2.8,
+        "y2": 5.84,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.8,
+        "y1": 5.84,
+        "x2": -2.683,
+        "y2": 5.2,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.683,
+        "y1": 5.2,
+        "x2": -2.567,
+        "y2": 4.588,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.567,
+        "y1": 4.588,
+        "x2": -2.45,
+        "y2": 4.003,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.45,
+        "y1": 4.003,
+        "x2": -2.333,
+        "y2": 3.444,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.333,
+        "y1": 3.444,
+        "x2": -2.217,
+        "y2": 2.914,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.217,
+        "y1": 2.914,
+        "x2": -2.1,
+        "y2": 2.41,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -2.1,
+        "y1": 2.41,
+        "x2": -1.983,
+        "y2": 1.934,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.983,
+        "y1": 1.934,
+        "x2": -1.867,
+        "y2": 1.484,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.867,
+        "y1": 1.484,
+        "x2": -1.75,
+        "y2": 1.062,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.75,
+        "y1": 1.062,
+        "x2": -1.633,
+        "y2": 0.668,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.633,
+        "y1": 0.668,
+        "x2": -1.517,
+        "y2": 0.3,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.517,
+        "y1": 0.3,
+        "x2": -1.4,
+        "y2": -0.04,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.4,
+        "y1": -0.04,
+        "x2": -1.283,
+        "y2": -0.353,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.283,
+        "y1": -0.353,
+        "x2": -1.167,
+        "y2": -0.639,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.167,
+        "y1": -0.639,
+        "x2": -1.05,
+        "y2": -0.898,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -1.05,
+        "y1": -0.898,
+        "x2": -0.933,
+        "y2": -1.129,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.933,
+        "y1": -1.129,
+        "x2": -0.817,
+        "y2": -1.333,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.817,
+        "y1": -1.333,
+        "x2": -0.7,
+        "y2": -1.51,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.7,
+        "y1": -1.51,
+        "x2": -0.583,
+        "y2": -1.66,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.583,
+        "y1": -1.66,
+        "x2": -0.467,
+        "y2": -1.782,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.467,
+        "y1": -1.782,
+        "x2": -0.35,
+        "y2": -1.877,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.35,
+        "y1": -1.877,
+        "x2": -0.233,
+        "y2": -1.946,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.233,
+        "y1": -1.946,
+        "x2": -0.117,
+        "y2": -1.986,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": -0.117,
+        "y1": -1.986,
+        "x2": 0.0,
+        "y2": -2.0,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.0,
+        "y1": -2.0,
+        "x2": 0.117,
+        "y2": -1.986,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.117,
+        "y1": -1.986,
+        "x2": 0.233,
+        "y2": -1.946,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.233,
+        "y1": -1.946,
+        "x2": 0.35,
+        "y2": -1.877,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.35,
+        "y1": -1.877,
+        "x2": 0.467,
+        "y2": -1.782,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.467,
+        "y1": -1.782,
+        "x2": 0.583,
+        "y2": -1.66,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.583,
+        "y1": -1.66,
+        "x2": 0.7,
+        "y2": -1.51,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.7,
+        "y1": -1.51,
+        "x2": 0.817,
+        "y2": -1.333,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.817,
+        "y1": -1.333,
+        "x2": 0.933,
+        "y2": -1.129,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 0.933,
+        "y1": -1.129,
+        "x2": 1.05,
+        "y2": -0.898,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.05,
+        "y1": -0.898,
+        "x2": 1.167,
+        "y2": -0.639,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.167,
+        "y1": -0.639,
+        "x2": 1.283,
+        "y2": -0.353,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.283,
+        "y1": -0.353,
+        "x2": 1.4,
+        "y2": -0.04,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.4,
+        "y1": -0.04,
+        "x2": 1.517,
+        "y2": 0.3,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.517,
+        "y1": 0.3,
+        "x2": 1.633,
+        "y2": 0.668,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.633,
+        "y1": 0.668,
+        "x2": 1.75,
+        "y2": 1.062,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.75,
+        "y1": 1.062,
+        "x2": 1.867,
+        "y2": 1.484,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.867,
+        "y1": 1.484,
+        "x2": 1.983,
+        "y2": 1.934,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 1.983,
+        "y1": 1.934,
+        "x2": 2.1,
+        "y2": 2.41,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.1,
+        "y1": 2.41,
+        "x2": 2.217,
+        "y2": 2.914,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.217,
+        "y1": 2.914,
+        "x2": 2.333,
+        "y2": 3.444,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.333,
+        "y1": 3.444,
+        "x2": 2.45,
+        "y2": 4.003,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.45,
+        "y1": 4.003,
+        "x2": 2.567,
+        "y2": 4.588,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.567,
+        "y1": 4.588,
+        "x2": 2.683,
+        "y2": 5.2,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.683,
+        "y1": 5.2,
+        "x2": 2.8,
+        "y2": 5.84,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.8,
+        "y1": 5.84,
+        "x2": 2.917,
+        "y2": 6.507,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 2.917,
+        "y1": 6.507,
+        "x2": 3.033,
+        "y2": 7.201,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 3.033,
+        "y1": 7.201,
+        "x2": 3.15,
+        "y2": 7.923,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 3.15,
+        "y1": 7.923,
+        "x2": 3.267,
+        "y2": 8.671,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 3.267,
+        "y1": 8.671,
+        "x2": 3.383,
+        "y2": 9.447,
+        "color": "accent1",
+        "width": 2.6
+       },
+       {
+        "x1": 3.383,
+        "y1": 9.447,
+        "x2": 3.5,
+        "y2": 10.25,
+        "color": "accent1",
+        "width": 2.6
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "(1, 3), (2, 5) and (3, 7) are on a straight line. Find y when x = 4 and when x = 5.",
+    "9 and 11",
+    {
+     "ms": [
+      "The step is +2",
+      "7 + 2 = 9",
+      "9 + 2 = 11"
+     ],
+     "twin": {
+      "q": "(0, 8), (1, 6) and (2, 4) are on a straight line. Find y when x = 3 and when x = 4.",
+      "a": "2 and 0",
+      "ms": [
+       "The step is −2",
+       "4 − 2 = 2",
+       "2 − 2 = 0"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Do (0, 2), (1, 4), (2, 8) and (3, 16) lie on a straight line? Explain.",
+    "No: the steps are 2, 4, 8",
+    {
+     "ms": [
+      "+2, +4, +8",
+      "Not the same",
+      "No"
+     ],
+     "twin": {
+      "q": "Do (0, 7), (1, 4), (2, 1) and (3, −2) lie on a straight line? Explain.",
+      "a": "Yes: down 3 each time",
+      "ms": [
+       "−3, −3, −3",
+       "The same each time",
+       "Yes"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "(2, 5), (3, 8) and (4, 11) are on a straight line. Find y when x = 0 and when x = 10.",
+    "−1 and 29",
+    {
+     "ms": [
+      "The step is +3",
+      "Back 2 steps: 5 − 6 = −1",
+      "Forward 6 steps from x = 4: 11 + 18 = 29"
+     ],
+     "twin": {
+      "q": "(1, 9), (2, 5) and (3, 1) are on a straight line. Find y when x = 0 and when x = 6.",
+      "a": "13 and −11",
+      "ms": [
+       "The step is −4",
+       "Back 1: 13",
+       "Forward 3 from x = 3: 1 − 12 = −11"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "y = x² − 4. Complete the table of values for x = −3, −1, 0, 1 and 3. Is it linear?",
+    "5, −3, −4, −3, 5: non-linear",
+    {
+     "ms": [
+      "9 − 4 = 5, 1 − 4 = −3",
+      "0 − 4 = −4",
+      "It goes down then up: non-linear"
+     ],
+     "twin": {
+      "q": "y = 10 − x². Complete the table of values for x = −3, −1, 0, 1 and 3. Is it linear?",
+      "a": "1, 9, 10, 9, 1: non-linear",
+      "ms": [
+       "10 − 9 = 1, 10 − 1 = 9",
+       "10 − 0 = 10",
+       "Up then down: non-linear"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "(0, 3), (2, 11) and (4, 19) are on a straight line. Find y when x = 1 and when x = 3.",
+    "7 and 15",
+    {
+     "ms": [
+      "Up 8 for 2 across",
+      "Up 4 for 1 across",
+      "7 and 15"
+     ],
+     "twin": {
+      "q": "(0, 20), (5, 10) and (10, 0) are on a straight line. Find y when x = 1 and when x = 4.",
+      "a": "18 and 12",
+      "ms": [
+       "Down 10 for 5 across",
+       "Down 2 for 1 across",
+       "18 and 12"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Find the two points where y = x² and y = 2x meet.",
+    "(0, 0) and (2, 4)",
+    {
+     "ms": [
+      "Make both tables",
+      "x = 0: 0 and 0",
+      "x = 2: 4 and 4"
+     ],
+     "twin": {
+      "q": "Find the two points where y = x² and y = 3x meet.",
+      "a": "(0, 0) and (3, 9)",
+      "ms": [
+       "Make both tables",
+       "x = 0: 0 and 0",
+       "x = 3: 9 and 9"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "(0, 4), (1, 7), (2, 10), (3, 12) and (4, 16) should be linear, but one point is wrong. Which one, and what should it be?",
+    "(3, 12) should be (3, 13)",
+    {
+     "ms": [
+      "Steps: 3, 3, 2, 4",
+      "The step should be +3",
+      "(3, 13)"
+     ],
+     "twin": {
+      "q": "(0, 9), (1, 7), (2, 6), (3, 3) and (4, 1) should be linear, but one point is wrong. Which one, and what should it be?",
+      "a": "(2, 6) should be (2, 5)",
+      "ms": [
+       "Steps: −2, −1, −3, −2",
+       "The step should be −2",
+       "(2, 5)"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "(3, 10) and (7, 22) are on a straight line. Find y when x = 0.",
+    "1",
+    {
+     "ms": [
+      "Up 12 for 4 across",
+      "Up 3 for 1 across",
+      "Back 3 steps: 10 − 9 = 1"
+     ],
+     "twin": {
+      "q": "(2, 1) and (6, −11) are on a straight line. Find y when x = 0.",
+      "a": "7",
+      "ms": [
+       "Down 12 for 4 across",
+       "Down 3 for 1 across",
+       "Back 2 steps: 1 + 6 = 7"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why y = x² is non-linear, using the steps in its table of values.",
+    "x = 0, 1, 2, 3 gives 0, 1, 4, 9: the steps are 1, 3, 5, not equal",
+    {
+     "ms": [
+      "0, 1, 4, 9",
+      "Steps 1, 3, 5",
+      "Not constant: non-linear"
+     ],
+     "twin": {
+      "q": "Explain why y = 12 ÷ x is non-linear.",
+      "a": "x = 1, 2, 3, 4 gives 12, 6, 4, 3: the steps are −6, −2, −1, not equal",
+      "ms": [
+       "12, 6, 4, 3",
+       "Steps −6, −2, −1",
+       "Not constant: non-linear"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A straight line goes through (1, 4) and (4, 13). Write its rule as y = …",
+    "y = 3x + 1",
+    {
+     "ms": [
+      "Up 9 for 3 across: 3 for 1",
+      "x = 0: 4 − 3 = 1",
+      "y = 3x + 1"
+     ],
+     "twin": {
+      "q": "A straight line goes through (2, 1) and (5, 7). Write its rule as y = …",
+      "a": "y = 2x − 3",
+      "ms": [
+       "Up 6 for 3 across: 2 for 1",
+       "x = 0: 1 − 4 = −3",
+       "y = 2x − 3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "At which two points do y = x² − 2 and y = x meet?",
+    "(−1, −1) and (2, 2)",
+    {
+     "ms": [
+      "Make both tables",
+      "x = −1: −1 and −1",
+      "x = 2: 2 and 2"
+     ],
+     "twin": {
+      "q": "At which two points do y = x² − 3 and y = 2x meet?",
+      "a": "(−1, −2) and (3, 6)",
+      "ms": [
+       "Make both tables",
+       "x = −1: −2 and −2",
+       "x = 3: 6 and 6"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "(a, 5), (a + 1, 9) and (a + 2, 13) are on a straight line through (0, 1). Find a.",
+    "1",
+    {
+     "ms": [
+      "The step is +4",
+      "From (0, 1): 1 + 4a = 5",
+      "a = 1"
+     ],
+     "twin": {
+      "q": "(b, 2), (b + 1, 5) and (b + 2, 8) are on a straight line through (0, −4). Find b.",
+      "a": "2",
+      "ms": [
+       "The step is +3",
+       "From (0, −4): −4 + 3b = 2",
+       "b = 2"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Do (0, 4), (1, 6), (2, 9) and (3, 13) lie on a straight line? Explain.",
+   "a": "No: the steps are 2, 3, 4, not equal"
+  },
+  {
+   "q": "(1, 5), (2, 9) and (3, 13) are on a straight line. Find y when x = 0 and when x = 6.",
+   "a": "1 and 25"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Is y = x² + 2 linear? Use its table of values for x = 0, 1, 2 and 3 to explain.",
+   "a": "No: 2, 3, 6, 11 go up 1, 3, 5"
+  },
+  {
+   "q": "(2, 10), (3, 8) and (4, 6) are on a straight line. Find y when x = 0.",
+   "a": "14"
+  }
+ ],
+ "plenary": {
+  "q": "How can you tell whether a relationship is linear from its graph, and from its table of values?",
+  "follow": "Next lesson: gradient, a number for how steep a straight line is.",
+  "graph": {
+   "xr": [
+    -6,
+    6,
+    1
+   ],
+   "yr": [
+    -6,
+    6,
+    1
+   ],
+   "lines": [
+    {
+     "m": 2,
+     "c": -1,
+     "color": "accent3"
+    }
+   ],
+   "segs": [
+    {
+     "x1": -2.9,
+     "y1": 6.41,
+     "x2": -2.803,
+     "y2": 5.859,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.803,
+     "y1": 5.859,
+     "x2": -2.707,
+     "y2": 5.326,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.707,
+     "y1": 5.326,
+     "x2": -2.61,
+     "y2": 4.812,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.61,
+     "y1": 4.812,
+     "x2": -2.513,
+     "y2": 4.317,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.513,
+     "y1": 4.317,
+     "x2": -2.417,
+     "y2": 3.84,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.417,
+     "y1": 3.84,
+     "x2": -2.32,
+     "y2": 3.382,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.32,
+     "y1": 3.382,
+     "x2": -2.223,
+     "y2": 2.943,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.223,
+     "y1": 2.943,
+     "x2": -2.127,
+     "y2": 2.523,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.127,
+     "y1": 2.523,
+     "x2": -2.03,
+     "y2": 2.121,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -2.03,
+     "y1": 2.121,
+     "x2": -1.933,
+     "y2": 1.738,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.933,
+     "y1": 1.738,
+     "x2": -1.837,
+     "y2": 1.373,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.837,
+     "y1": 1.373,
+     "x2": -1.74,
+     "y2": 1.028,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.74,
+     "y1": 1.028,
+     "x2": -1.643,
+     "y2": 0.701,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.643,
+     "y1": 0.701,
+     "x2": -1.547,
+     "y2": 0.392,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.547,
+     "y1": 0.392,
+     "x2": -1.45,
+     "y2": 0.103,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.45,
+     "y1": 0.103,
+     "x2": -1.353,
+     "y2": -0.168,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.353,
+     "y1": -0.168,
+     "x2": -1.257,
+     "y2": -0.421,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.257,
+     "y1": -0.421,
+     "x2": -1.16,
+     "y2": -0.654,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.16,
+     "y1": -0.654,
+     "x2": -1.063,
+     "y2": -0.869,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -1.063,
+     "y1": -0.869,
+     "x2": -0.967,
+     "y2": -1.066,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.967,
+     "y1": -1.066,
+     "x2": -0.87,
+     "y2": -1.243,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.87,
+     "y1": -1.243,
+     "x2": -0.773,
+     "y2": -1.402,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.773,
+     "y1": -1.402,
+     "x2": -0.677,
+     "y2": -1.542,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.677,
+     "y1": -1.542,
+     "x2": -0.58,
+     "y2": -1.664,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.58,
+     "y1": -1.664,
+     "x2": -0.483,
+     "y2": -1.766,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.483,
+     "y1": -1.766,
+     "x2": -0.387,
+     "y2": -1.85,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.387,
+     "y1": -1.85,
+     "x2": -0.29,
+     "y2": -1.916,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.29,
+     "y1": -1.916,
+     "x2": -0.193,
+     "y2": -1.963,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.193,
+     "y1": -1.963,
+     "x2": -0.097,
+     "y2": -1.991,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": -0.097,
+     "y1": -1.991,
+     "x2": 0.0,
+     "y2": -2.0,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.0,
+     "y1": -2.0,
+     "x2": 0.097,
+     "y2": -1.991,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.097,
+     "y1": -1.991,
+     "x2": 0.193,
+     "y2": -1.963,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.193,
+     "y1": -1.963,
+     "x2": 0.29,
+     "y2": -1.916,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.29,
+     "y1": -1.916,
+     "x2": 0.387,
+     "y2": -1.85,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.387,
+     "y1": -1.85,
+     "x2": 0.483,
+     "y2": -1.766,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.483,
+     "y1": -1.766,
+     "x2": 0.58,
+     "y2": -1.664,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.58,
+     "y1": -1.664,
+     "x2": 0.677,
+     "y2": -1.542,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.677,
+     "y1": -1.542,
+     "x2": 0.773,
+     "y2": -1.402,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.773,
+     "y1": -1.402,
+     "x2": 0.87,
+     "y2": -1.243,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.87,
+     "y1": -1.243,
+     "x2": 0.967,
+     "y2": -1.066,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 0.967,
+     "y1": -1.066,
+     "x2": 1.063,
+     "y2": -0.869,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.063,
+     "y1": -0.869,
+     "x2": 1.16,
+     "y2": -0.654,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.16,
+     "y1": -0.654,
+     "x2": 1.257,
+     "y2": -0.421,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.257,
+     "y1": -0.421,
+     "x2": 1.353,
+     "y2": -0.168,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.353,
+     "y1": -0.168,
+     "x2": 1.45,
+     "y2": 0.102,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.45,
+     "y1": 0.102,
+     "x2": 1.547,
+     "y2": 0.392,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.547,
+     "y1": 0.392,
+     "x2": 1.643,
+     "y2": 0.701,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.643,
+     "y1": 0.701,
+     "x2": 1.74,
+     "y2": 1.028,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.74,
+     "y1": 1.028,
+     "x2": 1.837,
+     "y2": 1.373,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.837,
+     "y1": 1.373,
+     "x2": 1.933,
+     "y2": 1.738,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 1.933,
+     "y1": 1.738,
+     "x2": 2.03,
+     "y2": 2.121,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.03,
+     "y1": 2.121,
+     "x2": 2.127,
+     "y2": 2.523,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.127,
+     "y1": 2.523,
+     "x2": 2.223,
+     "y2": 2.943,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.223,
+     "y1": 2.943,
+     "x2": 2.32,
+     "y2": 3.382,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.32,
+     "y1": 3.382,
+     "x2": 2.417,
+     "y2": 3.84,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.417,
+     "y1": 3.84,
+     "x2": 2.513,
+     "y2": 4.317,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.513,
+     "y1": 4.317,
+     "x2": 2.61,
+     "y2": 4.812,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.61,
+     "y1": 4.812,
+     "x2": 2.707,
+     "y2": 5.326,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.707,
+     "y1": 5.326,
+     "x2": 2.803,
+     "y2": 5.859,
+     "color": "accent1",
+     "width": 2.6
+    },
+    {
+     "x1": 2.803,
+     "y1": 5.859,
+     "x2": 2.9,
+     "y2": 6.41,
+     "color": "accent1",
+     "width": 2.6
+    }
+   ]
+  },
+  "notes": "Graph: straight line or curve. Table: the same step in y each time, or not."
+ }
+}

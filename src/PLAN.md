@@ -243,7 +243,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 139 | y7-u17-l7 | Percentages greater than 100% | ☐ |
 | 140 | y7-u17-l8 | Percentage increase and decrease | ☐ |
 
-## Year 8 (121 of 128 built)
+## Year 8 (122 of 128 built)
 
 ### Year 8 Unit 1: Sequences
 
@@ -293,7 +293,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 27 | u4-l3 | Coordinate grid inequalities | ✅ |
 | 28 | u4-l4 | Lattice points | ✅ |
 | 29 | u4-l5 | Relating ordinates | ✅ |
-| 30 | u4-l6 | Linear graphs | ☐ |
+| 30 | u4-l6 | Linear graphs | ✅ |
 | 31 | u4-l7 | Gradient | ☐ |
 | 32 | u4-l8 | Equation of a line (1) | ☐ |
 | 33 | u4-l9 | Parallel and perpendicular line graphs | ◐ |

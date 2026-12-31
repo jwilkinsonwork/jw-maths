@@ -62,4 +62,17 @@
 - Practice similar questions: psim/u4-l5.js writes Silver 3 (where a line crosses each axis), Gold 2 ((a, a + d) fits y = kx), Gold 3 (can three points be on one of these straight lines: equal steps) and Gold 5 (a rule from three points, typed); the rest use the activity generators through pmap.
 - Tests: texD5 (explorer: guided steps with a wrong click or pick first, then 20 free-play tasks), tsimD5, tuD5 (student-mode marking, including "any two points", a rule in another form and the Draw it buttons), a brute-force check of 4,500 generated questions re-derived from their text and graphs and marked with the engine's checker (/home/claude/tools/simcheck_u4l5.py), 1,200 practice questions and 900 extension questions. All pass; 42 slides, no page errors; columns fit with answers shown.
 - pmap u4-l5, test_rules U4-L5, publish entry. Unit test bank u4: U4-L1 to U4-L5 (U4-L5: easy 120, medium 120, hard 136; questions that need the line, coordinates, equations or drawing are left out).
-- Next: U4-L6 Linear graphs.
+- (Next was U4-L6: built 31 Dec, below.)
+
+## 31 Dec 2026 — U4-L6 Linear graphs
+- make_u4l6.py, u4-l6.lesson.js, u4-l6.checks.js, psim/u4-l6.js. Key words: non-linear, curve, difference, constant, predict.
+- L.O.1 linear and non-linear graphs (straight line or curve from a graph or plotted points; y = x² and its tables; where y = x² meets a straight line, or crosses the x-axis). L.O.2 patterns in the coordinates of a linear graph (a constant step in y; predicting points forwards and backwards; x going up in steps of 2 or 3; one point breaking the pattern). Problem: the candle (24 cm, down 3 cm an hour: 9 cm after 5 hours, burnt out after 8).
+- The word gradient is not used yet (U4-L7): the lesson says "the step in y each time x goes up 1". Curves are drawn as many short segments (the engine's grids draw straight lines only).
+- Points where graphs meet, and x-axis crossings of y = x² − n², are typed as a list and marked with the Unit 4 set check.
+- No Draw graphs tab, for the same reason as U4-L5.
+- Explorer "linear or not?": decide whether plotted points (with their table) are linear (steps shown in the feedback; then the line or curve is drawn), or click where the next or previous point of a linear graph goes. 4 guided steps, then free play (straight lines, curves y = x² + c and y = 2^x + c, and straight lines with one point moved).
+- Build it up (part 2): predict a point (the step, how many steps, add them on).
+- Practice similar questions: psim/u4-l6.js writes Silver 5 (which point breaks the pattern, and its right y-value), Gold 2 (is it linear: the steps), Gold 3 (the rule through two points, typed) and Gold 5 ((a, …) on a line through (0, c)); the rest use the activity generators through pmap.
+- Tests: texD6, tsimD6, tuD6, a brute-force check of 4,500 generated questions re-derived from their text and graphs (/home/claude/tools/simcheck_u4l6.py; it caught "y = -4x" written with a hyphen, fixed), 1,200 practice questions and 900 extension questions. All pass; 42 slides, no page errors; columns fit with answers shown.
+- pmap u4-l6, test_rules U4-L6, publish entry. Unit test bank u4: U4-L1 to U4-L6 (U4-L6: easy 96, medium 168, hard 140).
+- Next: U4-L7 Gradient.
