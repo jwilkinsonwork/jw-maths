@@ -1071,7 +1071,7 @@
     "answer": [
      "(a) The sign says 120 ≤ h < 190.",
      "(b) No: 190 is not under 190, so the circle at 190 is open.",
-     "(c) 120, 121, …, 189: that's 189 − 120 + 1 = 70 heights."
+     "(c) The heights are 120, 121, …, 189: that's 189 − 120 + 1 = 70 heights."
     ],
     "notes": "Counting the integers from a to b: b − a + 1. 190 − 120 = 70 only works here because 190 itself is left out."
    },

@@ -1,0 +1,1737 @@
+{
+ "id": "U3-L5",
+ "unit": "Year 8 · Forming and solving inequalities",
+ "title": "Forming inequalities",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Perimeter and length",
+   "head": "Perimeter and length",
+   "text": "I can form an inequality from a perimeter or a length, choosing the symbol from the words, and solve it.",
+   "pos": "Understand inequalities as representations of relationships from contexts; be able to form inequalities to express relationships in perimeter",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Angles",
+   "head": "Angles",
+   "text": "I can form an inequality from facts about angles, such as an angle being acute or obtuse, and solve it.",
+   "pos": "Experience forming inequalities from given contexts",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: perimeter and length"
+  ],
+  [
+   "24–39",
+   "Part 2: angles (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Perimeter",
+   "remind": "Add the lengths of all the sides.",
+   "eg": "a rectangle x by 5: x + 5 + x + 5 = 2x + 10"
+  },
+  {
+   "title": "Angle facts",
+   "remind": "A triangle's angles add to 180°; so do angles on a straight line.",
+   "eg": "angles x and 2x in a triangle: the third is 180 − 3x"
+  },
+  {
+   "title": "Solving inequalities",
+   "remind": "Do the same to both sides.",
+   "eg": "2x + 10 > 26: 2x > 16, x > 8"
+  }
+ ],
+ "explore": {
+  "title": "the shape stretcher",
+  "intro": "A guided investigation, then free play. The shape's sides or angles are written with x. Slide x and watch the shape change. Is the condition true? Find the boundary, then the set of values of x.",
+  "prompts": [
+   "Which words told you the symbol?",
+   "What happens to the third angle as x grows?",
+   "Why can't x be any number at all?",
+   "Which values of x make the shape impossible?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Perimeter",
+   "meaning": "The total distance around the outside of a shape: add every side.",
+   "eg": "a rectangle x by 5 has perimeter 2x + 10",
+   "match": "The distance around a shape.",
+   "tr": {
+    "ar": "المحيط",
+    "bn": "পরিসীমা",
+    "zh": "周长",
+    "fr": "Périmètre",
+    "pl": "Obwód",
+    "pt": "Perímetro",
+    "ro": "Perimetru",
+    "es": "Perímetro",
+    "tr": "Çevre",
+    "uk": "Периметр",
+    "ur": "احاطہ"
+   }
+  },
+  {
+   "word": "Acute angle",
+   "meaning": "An angle between 0° and 90°.",
+   "eg": "3x is acute: 0 < 3x < 90",
+   "match": "Between 0° and 90°.",
+   "tr": {
+    "ar": "زاوية حادة",
+    "bn": "সূক্ষ্মকোণ",
+    "zh": "锐角",
+    "fr": "Angle aigu",
+    "pl": "Kąt ostry",
+    "pt": "Ângulo agudo",
+    "ro": "Unghi ascuțit",
+    "es": "Ángulo agudo",
+    "tr": "Dar açı",
+    "uk": "Гострий кут",
+    "ur": "حادہ زاویہ"
+   }
+  },
+  {
+   "word": "Obtuse angle",
+   "meaning": "An angle between 90° and 180°.",
+   "eg": "180 − 3x is obtuse: 180 − 3x > 90",
+   "match": "Between 90° and 180°.",
+   "tr": {
+    "ar": "زاوية منفرجة",
+    "bn": "স্থূলকোণ",
+    "zh": "钝角",
+    "fr": "Angle obtus",
+    "pl": "Kąt rozwarty",
+    "pt": "Ângulo obtuso",
+    "ro": "Unghi obtuz",
+    "es": "Ángulo obtuso",
+    "tr": "Geniş açı",
+    "uk": "Тупий кут",
+    "ur": "منفرجہ زاویہ"
+   }
+  },
+  {
+   "word": "At least",
+   "meaning": "That amount or more: use ≥.",
+   "eg": "at least 20 cm: P ≥ 20",
+   "match": "That amount or more (≥).",
+   "tr": {
+    "ar": "على الأقل",
+    "bn": "অন্তত",
+    "zh": "至少",
+    "fr": "Au moins",
+    "pl": "Co najmniej",
+    "pt": "Pelo menos",
+    "ro": "Cel puțin",
+    "es": "Al menos",
+    "tr": "En az",
+    "uk": "Щонайменше",
+    "ur": "کم از کم"
+   }
+  },
+  {
+   "word": "At most",
+   "meaning": "That amount or less: use ≤.",
+   "eg": "at most 40 cm: P ≤ 40",
+   "match": "That amount or less (≤).",
+   "tr": {
+    "ar": "على الأكثر",
+    "bn": "সর্বাধিক",
+    "zh": "至多",
+    "fr": "Au plus",
+    "pl": "Co najwyżej",
+    "pt": "No máximo",
+    "ro": "Cel mult",
+    "es": "Como máximo",
+    "tr": "En fazla",
+    "uk": "Щонайбільше",
+    "ur": "زیادہ سے زیادہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U3 L4 Solving inequalities",
+   "q": "Solve 3x − 4 ≥ 11.",
+   "a": "x ≥ 5"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U3 L1 Describing sets of numbers",
+   "q": "How many integers satisfy −2 ≤ x < 3?",
+   "a": "5"
+  },
+  {
+   "tag": "LAST MONTH · Y8 U1 L5 Number grid sequences",
+   "q": "Find the 10th term of 40, 37, 34, 31, …",
+   "a": "40 − 9 × 3 = 13"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U4 L1 Equal and non-equal priority",
+   "q": "Work out 20 − 12 ÷ 4 × 2.",
+   "a": "20 − 6 = 14"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Perimeter and length",
+   "title": "Perimeter and length",
+   "los": "Objective 1",
+   "sectionAnim": "perim",
+   "concept": {
+    "title": "From words to an inequality",
+    "points": [
+     "Write the quantity with x: a rectangle x by x + 3 has perimeter x + x + 3 + x + x + 3 = 4x + 6.",
+     "Choose the symbol from the words: ‘less than 30’ means 4x + 6 < 30. ‘At most’ is ≤, ‘at least’ is ≥.",
+     "Solve it: 4x < 24, so x < 6. A length must be positive too, so 0 < x < 6."
+    ],
+    "key": "Write the quantity, choose the symbol, then solve",
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        6,
+        3.2
+       ],
+       [
+        0,
+        3.2
+       ]
+      ],
+      "sides": [
+       {
+        "i": 0,
+        "t": "x"
+       },
+       {
+        "i": 1,
+        "t": "x + 3"
+       },
+       {
+        "i": 2,
+        "t": "x"
+       },
+       {
+        "i": 3,
+        "t": "x + 3"
+       }
+      ]
+     }
+    },
+    "notes": "The words decide the symbol: less than <, at most ≤, more than >, at least ≥."
+   },
+   "pairs": [
+    {
+     "change": "one length.",
+     "method": {
+      "title": "Words into symbols",
+      "steps": [
+       [
+        "Write the length with x.",
+        "x + 4"
+       ],
+       [
+        "Choose the symbol.",
+        "less than: <"
+       ],
+       [
+        "Solve.",
+        "x + 4 < 10, x < 6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A pole is (x + 4) metres long. It is less than 10 metres long. Write and solve an inequality.",
+      "steps": [
+       "Length: x + 4",
+       "less than 10: x + 4 < 10",
+       "x < 6"
+      ]
+     },
+     "wedo": {
+      "q": "A plank is (2x + 1) metres long. It is at least 9 metres long. Write and solve an inequality.",
+      "steps": [
+       "Length: 2x + 1",
+       "at least 9: 2x + 1 ≥ 9",
+       "x ≥ 4"
+      ]
+     }
+    },
+    {
+     "change": "a perimeter.",
+     "method": {
+      "title": "Perimeter",
+      "steps": [
+       [
+        "Add every side.",
+        "x + 5 + x + 5 = 2x + 10"
+       ],
+       [
+        "Choose the symbol.",
+        "more than 26: >"
+       ],
+       [
+        "Solve.",
+        "2x > 16, x > 8"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A rectangle is x cm by 5 cm. Its perimeter is more than 26 cm. Write and solve an inequality.",
+      "steps": [
+       "Perimeter: 2x + 10",
+       "2x + 10 > 26",
+       "2x > 16, so x > 8"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          6,
+          3.2
+         ],
+         [
+          0,
+          3.2
+         ]
+        ],
+        "sides": [
+         {
+          "i": 0,
+          "t": "x cm"
+         },
+         {
+          "i": 1,
+          "t": "5 cm"
+         },
+         {
+          "i": 2,
+          "t": "x cm"
+         },
+         {
+          "i": 3,
+          "t": "5 cm"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A square has side x cm. Its perimeter is at most 36 cm. Write and solve an inequality.",
+      "steps": [
+       "Perimeter: 4x",
+       "4x ≤ 36",
+       "x ≤ 9"
+      ]
+     }
+    },
+    {
+     "change": "x in every side.",
+     "method": {
+      "title": "Sides with x",
+      "steps": [
+       [
+        "Add every side and collect.",
+        "x + x + 2 + 2x = 4x + 2"
+       ],
+       [
+        "Choose the symbol.",
+        "at least 26: ≥"
+       ],
+       [
+        "Solve.",
+        "4x ≥ 24, x ≥ 6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A triangle has sides x, x + 2 and 2x. Its perimeter is at least 26. Write and solve an inequality.",
+      "steps": [
+       "Perimeter: 4x + 2",
+       "4x + 2 ≥ 26",
+       "4x ≥ 24, so x ≥ 6"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          2.42,
+          1.78
+         ]
+        ],
+        "sides": [
+         {
+          "i": 0,
+          "t": "2x"
+         },
+         {
+          "i": 1,
+          "t": "x + 2"
+         },
+         {
+          "i": 2,
+          "t": "x"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A rectangle is x cm by (x + 3) cm. Its perimeter is less than 30 cm. Write and solve an inequality.",
+      "steps": [
+       "Perimeter: 4x + 6",
+       "4x + 6 < 30",
+       "4x < 24, so x < 6"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "The {perimeter} is the distance around a shape: add every side. ‘At most’ means the symbol {≤}, and ‘at least’ means {≥}.",
+    "extra": [
+     "<",
+     ">",
+     "area"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which inequality says ‘the perimeter of a square of side x is at least 20’?",
+     "opts": [
+      "4x ≥ 20",
+      "4x > 20",
+      "x ≥ 20",
+      "4x ≤ 20"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ perimeter 4x; at least is ≥",
+      "At least includes 20 itself",
+      "The perimeter is 4x, not x",
+      "That says at most"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A triangle has sides x, x and 8. Its perimeter is less than 30. Solve the inequality.",
+     "opts": [
+      "x < 11",
+      "x < 22",
+      "x < 15",
+      "x > 11"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2x + 8 < 30, so 2x < 22",
+      "Didn't divide by 2",
+      "Left out the 8: 2x < 30",
+      "The symbol doesn't turn round"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Sam",
+     "task": "A rectangle is x cm by 6 cm. Its perimeter is at most 40 cm. Find x.",
+     "lines": [
+      "Perimeter: x + 6",
+      "x + 6 ≤ 40",
+      "x ≤ 34"
+     ],
+     "wrong": 0,
+     "why": "The perimeter goes all the way round: x + 6 + x + 6 = 2x + 12.",
+     "fix": [
+      "Perimeter: 2x + 12",
+      "2x + 12 ≤ 40",
+      "2x ≤ 28, so x ≤ 14"
+     ],
+     "notes": "Sketch the shape and label every side before adding."
+    }
+   ],
+   "activity": {
+    "title": "Perimeter and length",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "The rectangle is x cm by 5 cm. Which expression is its perimeter: 2x + 10, x + 5, 5x or 2x + 5?",
+       "a": "2x + 10"
+      },
+      {
+       "q": "Its perimeter is more than 26 cm. Write and solve an inequality for x.",
+       "a": "2x + 10 > 26, so x > 8"
+      },
+      {
+       "q": "A square has side x cm. Its perimeter is at most 36 cm. Solve 4x ≤ 36.",
+       "a": "x ≤ 9"
+      },
+      {
+       "q": "Write ‘x is at least 7’ as an inequality.",
+       "a": "x ≥ 7"
+      },
+      {
+       "q": "A pole is (x + 4) metres long. It is less than 10 metres long. Solve the inequality.",
+       "a": "x < 6"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A rectangle is x cm by (x + 3) cm. Its perimeter is less than 30 cm. Solve for x.",
+       "a": "4x + 6 < 30, so x < 6"
+      },
+      {
+       "q": "A triangle has sides x, x + 2 and 2x. Its perimeter is at least 26. Solve for x.",
+       "a": "4x + 2 ≥ 26, so x ≥ 6"
+      },
+      {
+       "q": "A square has side (x − 1) cm. Its perimeter is more than 20 cm. Solve for x.",
+       "a": "4(x − 1) > 20, so x > 6"
+      },
+      {
+       "q": "An isosceles triangle has sides x cm, x cm and 6 cm. Its perimeter is at most 20 cm. Find the largest x.",
+       "a": "7"
+      },
+      {
+       "q": "A rope is cut into lengths x, x and (2x + 1) metres. It is shorter than 25 metres. Solve for x.",
+       "a": "4x + 1 < 25, so x < 6"
+      }
+     ],
+     "red": [
+      {
+       "q": "A rectangle's length is 3 cm more than its width w. Its perimeter is at most 46 cm. Find the greatest whole-number w.",
+       "a": "10"
+      },
+      {
+       "q": "A rectangle is (2x + 1) cm by (x − 2) cm. Its perimeter is more than 34 cm. Solve for x.",
+       "a": "6x − 2 > 34, so x > 6"
+      },
+      {
+       "q": "An equilateral triangle has side (2x − 1) cm. Its perimeter is at most 33 cm. Solve for x.",
+       "a": "3(2x − 1) ≤ 33, so x ≤ 6"
+      },
+      {
+       "q": "A regular hexagon has side (x + 2) cm. Its perimeter is less than 48 cm. Solve for x.",
+       "a": "6(x + 2) < 48, so x < 6"
+      },
+      {
+       "q": "A garden is x by 2x metres. Fencing all round costs £5 a metre, and Ali has at most £300. Find the greatest whole-number x.",
+       "a": "10"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        6,
+        3.2
+       ],
+       [
+        0,
+        3.2
+       ]
+      ],
+      "sides": [
+       {
+        "i": 0,
+        "t": "x cm"
+       },
+       {
+        "i": 1,
+        "t": "5 cm"
+       },
+       {
+        "i": 2,
+        "t": "x cm"
+       },
+       {
+        "i": 3,
+        "t": "5 cm"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "A rectangle is (x + 1) cm by 4 cm. Its perimeter is less than 22 cm. Which is the solution?",
+    "opts": [
+     "x < 6",
+     "x < 21",
+     "x < 17",
+     "x > 6"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ 2(x + 1) + 8 < 22, so 2x < 12",
+     "Used one side only: x + 1 < 22",
+     "Added each side once: x + 5 < 22",
+     "The symbol doesn't turn round"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Angles",
+   "title": "Angles",
+   "los": "Objective 2",
+   "sectionAnim": "angles",
+   "concept": {
+    "title": "Inequalities from angle facts",
+    "points": [
+     "Write the angle with x: a triangle with angles x and 2x has a third angle of 180 − 3x.",
+     "Turn the fact into an inequality: ‘obtuse’ means more than 90°, so 180 − 3x > 90. ‘Acute’ means less than 90°.",
+     "Solve it. Add 3x to both sides so x stays positive: 180 > 90 + 3x, so 90 > 3x and x < 30."
+    ],
+    "key": "Write the angle, turn the fact into a symbol, solve",
+    "graph": {
+     "circ": {
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ]
+       },
+       {
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         4.8541,
+         3.5267
+        ]
+       },
+       {
+        "a": [
+         4.8541,
+         3.5267
+        ],
+        "b": [
+         0,
+         0
+        ]
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         4.8541,
+         3.5267
+        ],
+        "t": "x",
+        "c": "#0F9D8A",
+        "r": 2.0
+       },
+       {
+        "at": [
+         6,
+         0
+        ],
+        "a": [
+         4.8541,
+         3.5267
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "t": "2x",
+        "c": "#C26A12",
+        "r": 2.0
+       },
+       {
+        "at": [
+         4.8541,
+         3.5267
+        ],
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ],
+        "t": "?",
+        "c": "#4A6CF7",
+        "r": 2.0
+       }
+      ],
+      "aspect": 1.4
+     }
+    },
+    "notes": "Test it: x = 20 gives a third angle of 120°, obtuse. x = 40 gives 60°, acute."
+   },
+   "pairs": [
+    {
+     "change": "one angle.",
+     "method": {
+      "title": "Acute or obtuse",
+      "steps": [
+       [
+        "Write the fact as an inequality.",
+        "acute: 3x < 90"
+       ],
+       [
+        "Solve.",
+        "x < 30"
+       ],
+       [
+        "Think: can x be 0 or less?",
+        "no: 0 < x < 30"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "An angle of 3x is acute. Write and solve an inequality for x.",
+      "steps": [
+       "Acute: 3x < 90",
+       "x < 30",
+       "An angle is positive, so 0 < x < 30"
+      ]
+     },
+     "wedo": {
+      "q": "An angle of (x + 40)° is obtuse and less than 180°. Find the smallest whole-number value of x.",
+      "steps": [
+       "Obtuse: x + 40 > 90",
+       "x > 50",
+       "Smallest whole number: 51"
+      ]
+     }
+    },
+    {
+     "change": "the third angle.",
+     "method": {
+      "title": "The angle that's left",
+      "steps": [
+       [
+        "Write the third angle.",
+        "180 − 3x"
+       ],
+       [
+        "Write the fact.",
+        "obtuse: 180 − 3x > 90"
+       ],
+       [
+        "Add 3x to both sides, then solve.",
+        "90 > 3x, x < 30"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A triangle has angles x, 2x and a third angle. The third angle is obtuse. Find the values of x.",
+      "steps": [
+       "Third angle: 180 − 3x",
+       "180 − 3x > 90",
+       "Add 3x: 180 > 90 + 3x, so x < 30"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ]
+         },
+         {
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           4.8541,
+           3.5267
+          ]
+         },
+         {
+          "a": [
+           4.8541,
+           3.5267
+          ],
+          "b": [
+           0,
+           0
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           4.8541,
+           3.5267
+          ],
+          "t": "x",
+          "c": "#0F9D8A",
+          "r": 2.0
+         },
+         {
+          "at": [
+           6,
+           0
+          ],
+          "a": [
+           4.8541,
+           3.5267
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "2x",
+          "c": "#C26A12",
+          "r": 2.0
+         },
+         {
+          "at": [
+           4.8541,
+           3.5267
+          ],
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ],
+          "t": "?",
+          "c": "#4A6CF7",
+          "r": 2.0
+         }
+        ],
+        "aspect": 1.4
+       }
+      }
+     },
+     "wedo": {
+      "q": "An isosceles triangle has two base angles of x. The top angle is acute. Find the values of x.",
+      "steps": [
+       "Top angle: 180 − 2x",
+       "180 − 2x < 90",
+       "Add 2x: 180 < 90 + 2x, so x > 45"
+      ]
+     }
+    },
+    {
+     "change": "angles on a line.",
+     "method": {
+      "title": "A straight line",
+      "steps": [
+       [
+        "The angles add to 180°.",
+        "x + y = 180"
+       ],
+       [
+        "Use the fact about one angle.",
+        "x > 100"
+       ],
+       [
+        "Say what that means for the other.",
+        "y < 80"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Angles x and y lie on a straight line, and x is more than 100°. What can you say about y?",
+      "steps": [
+       "x + y = 180",
+       "x > 100",
+       "So y < 80"
+      ]
+     },
+     "wedo": {
+      "q": "Two angles on a straight line are 3x and y. 3x is acute. What is the largest whole-number x?",
+      "steps": [
+       "Acute: 3x < 90",
+       "x < 30",
+       "Largest whole number: 29"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "An {acute} angle is less than 90°. An {obtuse} angle is between 90° and 180°. The angles in a triangle add up to {180}°.",
+    "extra": [
+     "360",
+     "reflex",
+     "right"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Angle y is obtuse. Which inequality is true?",
+     "opts": [
+      "90 < y < 180",
+      "0 < y < 90",
+      "90 ≤ y ≤ 180",
+      "y > 180"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ more than 90°, less than 180°",
+      "That's acute",
+      "90° is a right angle and 180° a straight line",
+      "That's a reflex angle"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A triangle has angles x, 50° and a third angle. The third angle is acute. Which is the solution?",
+     "opts": [
+      "x > 40",
+      "x < 40",
+      "x > 130",
+      "x < 90"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 130 − x < 90, so 130 < 90 + x and x > 40",
+      "The wrong side: try x = 20, the third angle is 110°",
+      "Didn't subtract 90",
+      "x being acute isn't the fact given"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zoe",
+     "task": "A triangle has angles x, 2x and a third angle that is obtuse. Find the values of x.",
+     "lines": [
+      "Third angle: 180 − 3x",
+      "180 − 3x < 90",
+      "So x > 30"
+     ],
+     "wrong": 1,
+     "why": "Obtuse means more than 90°, so 180 − 3x > 90. Zoe's set says the third angle is acute.",
+     "fix": [
+      "Third angle: 180 − 3x",
+      "180 − 3x > 90",
+      "Add 3x: 90 > 3x, so x < 30"
+     ],
+     "notes": "Test x = 40: the third angle is 60°, acute, so Zoe's set is wrong."
+    }
+   ],
+   "activity": {
+    "title": "Angles",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "The triangle's angles are x, 2x and a third angle. Which expression is the third angle: 180 − 3x, 180 − 2x, 3x − 180 or 90 − 3x?",
+       "a": "180 − 3x"
+      },
+      {
+       "q": "An angle of 3x is acute. Write and solve an inequality for x.",
+       "a": "3x < 90, so x < 30"
+      },
+      {
+       "q": "An angle of (x + 40)° is obtuse. What is the smallest whole-number value of x?",
+       "a": "51"
+      },
+      {
+       "q": "Write ‘angle y is at most 60°’ as an inequality.",
+       "a": "y ≤ 60"
+      },
+      {
+       "q": "Angles x and y lie on a straight line. x is more than 100°. Write an inequality for y.",
+       "a": "y < 80"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A triangle has angles x, 2x and a third angle. The third angle is obtuse. Solve for x.",
+       "a": "180 − 3x > 90, so x < 30"
+      },
+      {
+       "q": "Two angles on a straight line are 3x and y. 3x is acute. What is the largest whole-number x?",
+       "a": "29"
+      },
+      {
+       "q": "A triangle has angles x, x + 10 and a third angle. The third angle is more than 60°. Solve for x.",
+       "a": "170 − 2x > 60, so x < 55"
+      },
+      {
+       "q": "An isosceles triangle has base angles of x. The top angle is acute. Solve for x.",
+       "a": "180 − 2x < 90, so x > 45"
+      },
+      {
+       "q": "Two angles of a triangle are 2x and 3x. The third angle is at least 30°. Solve for x.",
+       "a": "180 − 5x ≥ 30, so x ≤ 30"
+      }
+     ],
+     "red": [
+      {
+       "q": "A triangle has angles x, 3x and a third angle. All three are acute. Find the values of x.",
+       "a": "22.5 < x < 30"
+      },
+      {
+       "q": "Angles on a straight line are (2x + 10)° and y. y is acute. Find the smallest whole-number x.",
+       "a": "41"
+      },
+      {
+       "q": "An isosceles triangle has top angle 4x. Each base angle is more than 50°. Solve for x.",
+       "a": "90 − 2x > 50, so x < 20"
+      },
+      {
+       "q": "Two angles of a triangle are 40° and x. The third angle is obtuse. Find the values of x.",
+       "a": "0 < x < 50"
+      },
+      {
+       "q": "Angles around a point are 3x, 2x and an angle of more than 100°. Solve for x.",
+       "a": "360 − 5x > 100, so x < 52"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ]
+       },
+       {
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         4.8541,
+         3.5267
+        ]
+       },
+       {
+        "a": [
+         4.8541,
+         3.5267
+        ],
+        "b": [
+         0,
+         0
+        ]
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         4.8541,
+         3.5267
+        ],
+        "t": "x",
+        "c": "#0F9D8A",
+        "r": 2.0
+       },
+       {
+        "at": [
+         6,
+         0
+        ],
+        "a": [
+         4.8541,
+         3.5267
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "t": "2x",
+        "c": "#C26A12",
+        "r": 2.0
+       },
+       {
+        "at": [
+         4.8541,
+         3.5267
+        ],
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ],
+        "t": "?",
+        "c": "#4A6CF7",
+        "r": 2.0
+       }
+      ],
+      "aspect": 1.4
+     }
+    }
+   },
+   "problem": {
+    "title": "The garden pen",
+    "context": "Ella has 40 metres of fencing for a rectangular pen. The pen's length is 4 metres more than its width, w metres.",
+    "question": "(a) Which inequality must w satisfy? (b) What is the greatest whole-number width? (c) The area is w(w + 4). What is the largest area with a whole-number width?",
+    "think": [
+     "The fencing goes all the way round: add all four sides.",
+     "‘40 metres of fencing’ means the perimeter is at most 40.",
+     "Use your answer to (b) for the area."
+    ],
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        6,
+        2.6
+       ],
+       [
+        0,
+        2.6
+       ]
+      ],
+      "sides": [
+       {
+        "i": 0,
+        "t": "w"
+       },
+       {
+        "i": 1,
+        "t": "w + 4"
+       },
+       {
+        "i": 2,
+        "t": "w"
+       },
+       {
+        "i": 3,
+        "t": "w + 4"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) The perimeter is at most 40: 2(w + w + 4) ≤ 40, so 4w + 8 ≤ 40.",
+     "(b) Solve it: 4w ≤ 32, so w ≤ 8. The greatest width is 8 metres.",
+     "(c) With w = 8: 8 × 12 = 96 m²."
+    ],
+    "notes": "A smaller width gives a smaller area here, so the greatest width gives the largest area."
+   },
+   "hinge": {
+    "q": "A triangle has angles x, 4x and a third angle that is obtuse. Which inequality is right?",
+    "opts": [
+     "180 − 5x > 90",
+     "180 − 5x < 90",
+     "5x > 90",
+     "180 − 4x > 90"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ third angle 180 − 5x, obtuse means > 90",
+     "That says acute",
+     "That's x + 4x, not the third angle",
+     "Left out the x"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "A square has side x cm. Its perimeter is more than 28 cm. Solve 4x > 28.",
+    "x > 7",
+    {
+     "ms": [
+      "4x > 28",
+      "÷ 4",
+      "x > 7"
+     ],
+     "twin": {
+      "q": "A square has side x cm. Its perimeter is less than 36 cm. Solve 4x < 36.",
+      "a": "x < 9",
+      "ms": [
+       "4x < 36",
+       "÷ 4",
+       "x < 9"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write ‘x is no more than 12’ as an inequality.",
+    "x ≤ 12",
+    {
+     "ms": [
+      "no more than: the number or less",
+      "≤",
+      "x ≤ 12"
+     ],
+     "twin": {
+      "q": "Write ‘y is at least 5’ as an inequality.",
+      "a": "y ≥ 5",
+      "ms": [
+       "at least: the number or more",
+       "≥",
+       "y ≥ 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram. The rectangle is x cm by 4 cm, and its perimeter is at most 30 cm. Write and solve an inequality.",
+    "2x + 8 ≤ 30, so x ≤ 11",
+    {
+     "ms": [
+      "Perimeter: 2x + 8",
+      "2x + 8 ≤ 30",
+      "2x ≤ 22, x ≤ 11"
+     ],
+     "twin": {
+      "q": "Use the diagram. The rectangle is x cm by 6 cm, and its perimeter is at least 32 cm. Write and solve an inequality.",
+      "a": "2x + 12 ≥ 32, so x ≥ 10",
+      "ms": [
+       "Perimeter: 2x + 12",
+       "2x + 12 ≥ 32",
+       "x ≥ 10"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          6,
+          3.2
+         ],
+         [
+          0,
+          3.2
+         ]
+        ],
+        "sides": [
+         {
+          "i": 0,
+          "t": "x cm"
+         },
+         {
+          "i": 1,
+          "t": "6 cm"
+         },
+         {
+          "i": 2,
+          "t": "x cm"
+         },
+         {
+          "i": 3,
+          "t": "6 cm"
+         }
+        ]
+       }
+      }
+     },
+     "graph": {
+      "poly": {
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         6,
+         0
+        ],
+        [
+         6,
+         3.2
+        ],
+        [
+         0,
+         3.2
+        ]
+       ],
+       "sides": [
+        {
+         "i": 0,
+         "t": "x cm"
+        },
+        {
+         "i": 1,
+         "t": "4 cm"
+        },
+        {
+         "i": 2,
+         "t": "x cm"
+        },
+        {
+         "i": 3,
+         "t": "4 cm"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "An angle of 2x is acute. Write and solve an inequality for x.",
+    "2x < 90, so x < 45",
+    {
+     "ms": [
+      "Acute: less than 90°",
+      "2x < 90",
+      "x < 45"
+     ],
+     "twin": {
+      "q": "An angle of 4x is acute. Write and solve an inequality for x.",
+      "a": "4x < 90, so x < 22.5",
+      "ms": [
+       "4x < 90",
+       "÷ 4",
+       "x < 22.5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Angles x and y lie on a straight line. y is less than 70°. Write an inequality for x.",
+    "x > 110",
+    {
+     "ms": [
+      "x + y = 180",
+      "y < 70",
+      "x > 110"
+     ],
+     "twin": {
+      "q": "Angles x and y lie on a straight line. y is more than 130°. Write an inequality for x.",
+      "a": "x < 50",
+      "ms": [
+       "x + y = 180",
+       "y > 130",
+       "x < 50"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "A triangle has sides x, 2x and x + 5. Its perimeter is less than 33. Write and solve an inequality.",
+    "4x + 5 < 33, so x < 7",
+    {
+     "ms": [
+      "Perimeter: 4x + 5",
+      "4x + 5 < 33",
+      "4x < 28, x < 7"
+     ],
+     "twin": {
+      "q": "A triangle has sides x, x + 1 and 3x. Its perimeter is at least 21. Write and solve an inequality.",
+      "a": "5x + 1 ≥ 21, so x ≥ 4",
+      "ms": [
+       "5x + 1",
+       "5x + 1 ≥ 21",
+       "x ≥ 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A rectangle's length is twice its width w. Its perimeter is at most 54 cm. What is the greatest whole-number width?",
+    "9 cm, because 6w ≤ 54",
+    {
+     "ms": [
+      "Perimeter: w + 2w + w + 2w = 6w",
+      "6w ≤ 54",
+      "w ≤ 9"
+     ],
+     "twin": {
+      "q": "A rectangle's length is 3 times its width w. Its perimeter is less than 56 cm. What is the greatest whole-number width?",
+      "a": "6 cm, because 8w < 56",
+      "ms": [
+       "8w < 56",
+       "w < 7",
+       "6"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A triangle has angles x, 3x and a third angle. The third angle is obtuse. Solve for x.",
+    "180 − 4x > 90, so x < 22.5",
+    {
+     "ms": [
+      "Third angle: 180 − 4x",
+      "180 − 4x > 90",
+      "90 > 4x, x < 22.5"
+     ],
+     "twin": {
+      "q": "A triangle has angles x, 2x and a third angle. The third angle is acute. Solve for x.",
+      "a": "180 − 3x < 90, so x > 30",
+      "ms": [
+       "180 − 3x",
+       "180 − 3x < 90",
+       "x > 30"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "An isosceles triangle has base angles of x each. The top angle is obtuse. Solve for x.",
+    "180 − 2x > 90, so x < 45",
+    {
+     "ms": [
+      "Top angle: 180 − 2x",
+      "180 − 2x > 90",
+      "90 > 2x, x < 45"
+     ],
+     "twin": {
+      "q": "An isosceles triangle has base angles of x each. The top angle is acute. Solve for x.",
+      "a": "180 − 2x < 90, so x > 45",
+      "ms": [
+       "180 − 2x",
+       "< 90",
+       "x > 45"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Two angles are 2x and x + 30. For which values of x is 2x the bigger angle?",
+    "x > 30, because 2x > x + 30 gives x > 30",
+    {
+     "ms": [
+      "2x > x + 30",
+      "Take x off both sides",
+      "x > 30"
+     ],
+     "twin": {
+      "q": "Two angles are 3x and x + 40. For which values of x is 3x the bigger angle?",
+      "a": "x > 20",
+      "ms": [
+       "3x > x + 40",
+       "2x > 40",
+       "x > 20"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "A triangle has sides 5 cm, 9 cm and x cm. Each side is shorter than the other two added together. List the possible whole-number values of x.",
+    "5, 6, 7, 8, 9, 10, 11, 12, 13, because 4 < x < 14",
+    {
+     "ms": [
+      "x < 5 + 9, so x < 14",
+      "9 < 5 + x, so x > 4",
+      "5, 6, …, 13"
+     ],
+     "twin": {
+      "q": "A triangle has sides 3 cm, 8 cm and x cm. List the possible whole-number values of x.",
+      "a": "6, 7, 8, 9, 10, because 5 < x < 11",
+      "ms": [
+       "x < 11",
+       "8 < 3 + x, x > 5",
+       "6, 7, 8, 9, 10"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A rectangle is (x + 2) cm by (x − 1) cm. Its perimeter is more than 18 cm and less than 30 cm. Find the possible whole-number values of x.",
+    "5, 6",
+    {
+     "ms": [
+      "Perimeter: 4x + 2",
+      "18 < 4x + 2 < 30",
+      "4 < x < 7: x = 5 or 6"
+     ],
+     "twin": {
+      "q": "A rectangle is (x + 3) cm by x cm. Its perimeter is more than 26 cm and less than 42 cm. Find the possible whole-number values of x.",
+      "a": "6, 7, 8",
+      "ms": [
+       "4x + 6",
+       "26 < 4x + 6 < 42",
+       "5 < x < 9"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A triangle has angles x, 3x and a third angle. All three angles are acute. Find the values of x.",
+    "22.5 < x < 30",
+    {
+     "ms": [
+      "3x < 90: x < 30",
+      "180 − 4x < 90: x > 22.5",
+      "22.5 < x < 30"
+     ],
+     "twin": {
+      "q": "A triangle has angles x, 2x and a third angle. All three are acute. Find the values of x.",
+      "a": "30 < x < 45",
+      "ms": [
+       "2x < 90: x < 45",
+       "180 − 3x < 90: x > 30",
+       "30 < x < 45"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Ravi says: ‘A triangle with angles x and 2x has an obtuse third angle when x > 30.’ Is he right? Explain.",
+    "No: 180 − 3x > 90 gives x < 30. For example, x = 40 gives a third angle of 60°, which is acute.",
+    {
+     "ms": [
+      "Third angle: 180 − 3x",
+      "Obtuse: 180 − 3x > 90, so x < 30",
+      "Test x = 40: 60°, acute, so Ravi is wrong"
+     ],
+     "twin": {
+      "q": "Mia says: ‘A triangle with angles x and 4x has an obtuse third angle when x < 18.’ Is she right?",
+      "a": "Yes: 180 − 5x > 90 gives x < 18",
+      "ms": [
+       "180 − 5x > 90",
+       "90 > 5x",
+       "x < 18: Mia is right"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A field is x metres by (x + 20) metres. Fencing costs £4 a metre, and the budget is at most £800. What is the greatest whole-number value of x?",
+    "40",
+    {
+     "ms": [
+      "Perimeter: 4x + 40",
+      "4(4x + 40) ≤ 800",
+      "16x ≤ 640, x ≤ 40"
+     ],
+     "twin": {
+      "q": "A field is x metres by 2x metres. Fencing costs £6 a metre, and the budget is at most £540. What is the greatest whole-number value of x?",
+      "a": "15",
+      "ms": [
+       "Perimeter: 6x",
+       "36x ≤ 540",
+       "x ≤ 15"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "A rectangle is x cm by 7 cm. Its perimeter is less than 34 cm. Write and solve an inequality.",
+   "a": "2x + 14 < 34, so x < 10"
+  },
+  {
+   "q": "A triangle has angles x, 2x and a third angle. The third angle is obtuse. Solve for x.",
+   "a": "180 − 3x > 90, so x < 30"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A square has side (x + 2) cm. Its perimeter is at least 40 cm. Solve for x.",
+   "a": "4(x + 2) ≥ 40, so x ≥ 8"
+  },
+  {
+   "q": "An isosceles triangle has base angles of x. The top angle is acute. Solve for x.",
+   "a": "180 − 2x < 90, so x > 45"
+  }
+ ],
+ "plenary": {
+  "q": "Which words in a question tell you which inequality symbol to use?",
+  "follow": "Next lesson: forming and solving inequalities with bar models, including x on both sides.",
+  "graph": {
+   "tbl": {
+    "heads": [
+     "words",
+     "symbol"
+    ],
+    "rows": [
+     [
+      "less than, shorter than",
+      "<"
+     ],
+     [
+      "at most, no more than",
+      "≤"
+     ],
+     [
+      "more than, longer than",
+      ">"
+     ],
+     [
+      "at least, no less than",
+      "≥"
+     ]
+    ],
+    "widths": [
+     9,
+     4
+    ]
+   }
+  },
+  "notes": "Acute: less than 90°. Obtuse: more than 90° and less than 180°."
+ }
+}

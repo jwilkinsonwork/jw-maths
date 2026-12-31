@@ -23,7 +23,8 @@ if LID.startswith('u'):  # multiple-choice answers in balanced, unpredictable pl
     except FileNotFoundError: pass
 checks = open(W + ('checks.js' if LID == 'l9' else f'{LID}.checks.js')).read()
 s = open(W + 'lesson.html').read()
-mf = open('/home/claude/web/u11lib/mathfmt_u11.js' if LID.split('-')[0] in ('u1', 'u2', 'u3', 'u4', 'u11', 'u12', 'u13', 'u14') else '/home/claude/web/u7lib/mathfmt_u7.js' if LID.split('-')[0] in ('u7', 'u8', 'u9', 'u10') else '/home/claude/web/shared/mathfmt.js').read()  # Unit 7 reads speed units (m/s, km/h) as words
+mf = open(W + 'u11lib/mathfmt_u11.js').read()  # one maths formatter for every lesson (30 Dec 2026)
+s = s.replace('/*TOTEX*/', re.sub(r'(?m)^export ', '', open(W + 'shared/totex.js').read()))
 s = s.replace('/*MATHPIECES*/', 'const MF = (function () { const module = { exports: {} };\n' + mf + '\nreturn module.exports; })();')
 s = s.replace('/*CORE_JS*/', open('/home/claude/web/shared/core.js').read())
 s = s.replace('/*CHECKS*/', checks)
@@ -70,14 +71,16 @@ s = s.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/
 FONTS = {"FONT_KALAM_400": "kalam-latin-400-normal", "FONT_KALAM_700": "kalam-latin-700-normal", "FONT_LEXEND_400": "lexend-latin-400-normal",
          "FONT_LEXEND_500": "lexend-latin-500-normal", "FONT_LEXEND_700": "lexend-latin-700-normal", "FONT_PATRICK_400": "patrick-hand-latin-400-normal",
          "FONT_ATK_400": "atkinson-hyperlegible-latin-400-normal", "FONT_ATK_700": "atkinson-hyperlegible-latin-700-normal",
-         "FONT_PLEX_400": "ibm-plex-sans-latin-400-normal", "FONT_PLEX_500": "ibm-plex-sans-latin-500-normal", "FONT_PLEX_600": "ibm-plex-sans-latin-600-normal", "FONT_PLEX_700": "ibm-plex-sans-latin-700-normal"}  # Atkinson: easy-read font for reading help
+         "FONT_PLEX_400": "ibm-plex-sans-latin-400-normal", "FONT_PLEX_500": "ibm-plex-sans-latin-500-normal", "FONT_PLEX_600": "ibm-plex-sans-latin-600-normal", "FONT_PLEX_700": "ibm-plex-sans-latin-700-normal",
+         "FONT_LEXEND_600": "lexend-latin-600-normal", "FONT_NUNITO_LATIN": "nunito-latin-wght-normal", "FONT_NUNITO_LATINEXT": "nunito-latin-ext-wght-normal", "FONT_NUNITO_CYRILLIC": "nunito-cyrillic-wght-normal",
+         "FONT_STIX_LATIN": "stix-two-text-latin-wght-normal", "FONT_STIX_LATIN_I": "stix-two-text-latin-wght-italic", "FONT_STIX_GREEK": "stix-two-text-greek-wght-normal", "FONT_STIX_GREEK_I": "stix-two-text-greek-wght-italic"}  # Atkinson: easy-read font for reading help
 for k, f in FONTS.items():
     if f"url({k})" not in s: continue
-    path = (glob.glob(f"/tmp/fs/*/package/files/{f}.woff2") + glob.glob(W + f"fonts_src/{f}.woff2"))[0]
+    path = W + f"fonts_src/{f}.woff2"  # every font is kept in src/fonts_src (licences in fonts_src/licences)
     s = s.replace(f"url({k})", "url(data:font/woff2;base64," + base64.b64encode(open(path, "rb").read()).decode() + ")")
 s = s.replace('/*BOOKS_JS*/', open(W + 'books.js').read())
 s = s.replace('/*SAFESCROLL*/', open(W + 'safescroll.js').read())
-assert '/*GAME_JS*/' not in s and 'cdnjs' not in s and '/*LESSON_JS*/' not in s and '/*DATA*/' not in s
+assert '/*GAME_JS*/' not in s and 'cdnjs' not in s and 'fonts.googleapis' not in s and 'fonts.gstatic' not in s and 'url(FONT_' not in s and '/*LESSON_JS*/' not in s and '/*DATA*/' not in s
 import datetime as _dt
 s = s.replace('__BUILD__', _dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'), 1)  # which build a report came from
 # MathLive (maths keyboard for the notepads), kept as inert text in the page; the notepad starts it the first time a pupil writes maths

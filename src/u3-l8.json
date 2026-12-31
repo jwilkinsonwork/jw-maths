@@ -1,0 +1,1409 @@
+{
+ "id": "U3-L8",
+ "unit": "Year 8 · Forming and solving inequalities",
+ "title": "Manipulating inequalities and equations",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Written methods",
+   "head": "Equations and inequalities",
+   "text": "I can solve an inequality with x on both sides, including brackets and division, using the same steps as an equation.",
+   "pos": "Be able to manipulate written inequalities; be able to form and solve inequalities with unknowns on both sides; experience the similarities and differences between solving equations and inequalities",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Negative numbers",
+   "head": "Multiplying or dividing by a negative",
+   "text": "I know that multiplying or dividing both sides by a negative number reverses the symbol, and I can solve inequalities like 10 − 3x ≥ 4.",
+   "pos": "Understand the treatment of the inequality relationship when multiplying an inequality by a negative coefficient",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: equations and inequalities"
+  ],
+  [
+   "24–39",
+   "Part 2: multiplying or dividing by a negative (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Equations with x on both sides",
+   "remind": "Take the smaller x term off both sides, then solve.",
+   "eg": "5x − 3 = 2x + 9: 3x = 12, x = 4"
+  },
+  {
+   "title": "Negative numbers on a number line",
+   "remind": "The further left, the smaller: −4 < −2.",
+   "eg": "−4 is left of −2, so −4 < −2"
+  },
+  {
+   "title": "Solving inequalities",
+   "remind": "Adding, subtracting and dividing by a positive number keep the symbol.",
+   "eg": "3x + 2 < 17: x < 5"
+  }
+ ],
+ "explore": {
+  "title": "the order keeper",
+  "intro": "A guided investigation, then free play. Two numbers sit on a number line, the bigger one to the right. Do the same thing to both, predict whether the symbol stays or turns round, then check.",
+  "prompts": [
+   "Which changes keep the bigger number on the right?",
+   "What does multiplying by −1 do to the order?",
+   "Why does dividing by a negative turn the symbol round too?",
+   "How can you solve 10 − 3x ≥ 4 without dividing by a negative?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Equation",
+   "meaning": "Two expressions that are equal: it has an = sign, and its solution is one value.",
+   "eg": "5x − 3 = 2x + 9 gives x = 4",
+   "match": "Two expressions that are equal (=).",
+   "tr": {
+    "ar": "معادلة",
+    "bn": "সমীকরণ",
+    "zh": "方程",
+    "fr": "Équation",
+    "pl": "Równanie",
+    "pt": "Equação",
+    "ro": "Ecuație",
+    "es": "Ecuación",
+    "tr": "Denklem",
+    "uk": "Рівняння",
+    "ur": "مساوات"
+   }
+  },
+  {
+   "word": "Solution set",
+   "meaning": "All the values that satisfy an inequality, written as an inequality in x.",
+   "eg": "2x + 3 > 11: the solution set is x > 4",
+   "match": "All the values that make it true.",
+   "tr": {
+    "ar": "مجموعة الحل",
+    "bn": "সমাধান সেট",
+    "zh": "解集",
+    "fr": "Ensemble des solutions",
+    "pl": "Zbiór rozwiązań",
+    "pt": "Conjunto solução",
+    "ro": "Mulțimea soluțiilor",
+    "es": "Conjunto solución",
+    "tr": "Çözüm kümesi",
+    "uk": "Множина розв'язків",
+    "ur": "حل کا سیٹ"
+   }
+  },
+  {
+   "word": "Inverse operation",
+   "meaning": "The operation that undoes another: + and − undo each other, × and ÷ undo each other.",
+   "eg": "4x − 3 ≥ 13: add 3 to undo − 3",
+   "match": "The operation that undoes another.",
+   "tr": {
+    "ar": "العملية العكسية",
+    "bn": "বিপরীত প্রক্রিয়া",
+    "zh": "逆运算",
+    "fr": "Opération inverse",
+    "pl": "Działanie odwrotne",
+    "pt": "Operação inversa",
+    "ro": "Operație inversă",
+    "es": "Operación inversa",
+    "tr": "Ters işlem",
+    "uk": "Обернена дія",
+    "ur": "الٹا عمل"
+   }
+  },
+  {
+   "word": "Negative coefficient",
+   "meaning": "A negative number multiplying the letter.",
+   "eg": "in 10 − 3x, the coefficient of x is −3",
+   "match": "A negative number in front of the letter.",
+   "tr": {
+    "ar": "معامل سالب",
+    "bn": "ঋণাত্মক সহগ",
+    "zh": "负系数",
+    "fr": "Coefficient négatif",
+    "pl": "Współczynnik ujemny",
+    "pt": "Coeficiente negativo",
+    "ro": "Coeficient negativ",
+    "es": "Coeficiente negativo",
+    "tr": "Negatif katsayı",
+    "uk": "Від'ємний коефіцієнт",
+    "ur": "منفی ضریب"
+   }
+  },
+  {
+   "word": "Reverse",
+   "meaning": "Turn the inequality symbol round: < becomes > and ≤ becomes ≥.",
+   "eg": "−2x > 6: ÷ (−2) reverses > to <, so x < −3",
+   "match": "Turn the symbol round.",
+   "tr": {
+    "ar": "يعكس",
+    "bn": "উল্টানো",
+    "zh": "反转",
+    "fr": "Inverser",
+    "pl": "Odwrócić",
+    "pt": "Inverter",
+    "ro": "A inversa",
+    "es": "Invertir",
+    "tr": "Ters çevirmek",
+    "uk": "Змінити на протилежний",
+    "ur": "الٹنا"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U3 L7 Bar model inequalities",
+   "q": "3x > 12. Complete: 3x + 4 > ?",
+   "a": "16"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U3 L4 Solving inequalities",
+   "q": "Solve 2(x − 3) ≥ 8.",
+   "a": "x ≥ 7"
+  },
+  {
+   "tag": "LAST MONTH · Y8 U1 L8 Position-to-term rules",
+   "q": "Find the 15th term of 5n − 2.",
+   "a": "5 × 15 − 2 = 73"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U4 L4 Unknowns in written calculations",
+   "q": "Find the missing number: 7 × ? − 5 = 51.",
+   "a": "8"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Written methods",
+   "title": "Equations and inequalities",
+   "los": "Objective 1",
+   "sectionAnim": "same",
+   "concept": {
+    "title": "The same steps",
+    "points": [
+     "5x − 3 = 2x + 9 and 5x − 3 < 2x + 9 are solved with the same steps.",
+     "Take 2x off both sides, then add 3: 3x = 12, or 3x < 12.",
+     "Divide by 3: x = 4 is one value. x < 4 is a set of values."
+    ],
+    "key": "The same steps: an equation gives one value, an inequality a set",
+    "graph": {
+     "tbl": {
+      "heads": [
+       "",
+       "equation",
+       "inequality"
+      ],
+      "rows": [
+       [
+        "start",
+        "5x − 3 = 2x + 9",
+        "5x − 3 < 2x + 9"
+       ],
+       [
+        "− 2x",
+        "3x − 3 = 9",
+        "3x − 3 < 9"
+       ],
+       [
+        "+ 3",
+        "3x = 12",
+        "3x < 12"
+       ],
+       [
+        "÷ 3",
+        "x = 4",
+        "x < 4"
+       ]
+      ],
+      "widths": [
+       3,
+       6,
+       6
+      ]
+     }
+    },
+    "notes": "Every step here keeps the symbol: adding, subtracting, and dividing by a positive number."
+   },
+   "pairs": [
+    {
+     "change": "x on both sides.",
+     "method": {
+      "title": "x on both sides",
+      "steps": [
+       [
+        "Take the smaller x term off both sides.",
+        "3x − 3 < 9"
+       ],
+       [
+        "Undo the number.",
+        "3x < 12"
+       ],
+       [
+        "Divide by the coefficient.",
+        "x < 4"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve 5x − 3 < 2x + 9.",
+      "steps": [
+       "− 2x: 3x − 3 < 9",
+       "+ 3: 3x < 12",
+       "÷ 3: x < 4"
+      ]
+     },
+     "wedo": {
+      "q": "Solve 7x + 2 ≥ 3x + 18.",
+      "steps": [
+       "− 3x: 4x + 2 ≥ 18",
+       "− 2: 4x ≥ 16",
+       "÷ 4: x ≥ 4"
+      ]
+     }
+    },
+    {
+     "change": "brackets.",
+     "method": {
+      "title": "Brackets",
+      "steps": [
+       [
+        "Expand the brackets.",
+        "6x + 3 > 2x + 15"
+       ],
+       [
+        "Take the smaller x term off.",
+        "4x + 3 > 15"
+       ],
+       [
+        "Solve.",
+        "x > 3"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve 3(2x + 1) > 2x + 15.",
+      "steps": [
+       "6x + 3 > 2x + 15",
+       "4x + 3 > 15",
+       "4x > 12, so x > 3"
+      ]
+     },
+     "wedo": {
+      "q": "Solve 2(x + 5) ≤ 4(x − 1).",
+      "steps": [
+       "2x + 10 ≤ 4x − 4",
+       "− 2x: 10 ≤ 2x − 4",
+       "14 ≤ 2x, so x ≥ 7"
+      ]
+     }
+    },
+    {
+     "change": "a division.",
+     "method": {
+      "title": "Undo a division",
+      "steps": [
+       [
+        "Multiply both sides by the number you divide by.",
+        "x + 4 < 3(x − 2)"
+       ],
+       [
+        "Expand and take the smaller x term off.",
+        "10 < 2x"
+       ],
+       [
+        "Solve and read from the x side.",
+        "x > 5"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve (x + 4) ÷ 3 < x − 2.",
+      "steps": [
+       "× 3: x + 4 < 3x − 6",
+       "− x: 4 < 2x − 6, so 10 < 2x",
+       "5 < x, so x > 5"
+      ]
+     },
+     "wedo": {
+      "q": "Solve (2x + 1) ÷ 3 ≥ x − 1.",
+      "steps": [
+       "× 3: 2x + 1 ≥ 3x − 3",
+       "− 2x: 1 ≥ x − 3",
+       "4 ≥ x, so x ≤ 4"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Solving an inequality uses the {same} steps as an equation. An equation's solution is one {value}; an inequality's solution is a {set} of values.",
+    "extra": [
+     "different",
+     "line",
+     "graph"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Solve 4x + 5 ≤ x + 17.",
+     "opts": [
+      "x ≤ 4",
+      "x ≥ 4",
+      "x ≤ 12",
+      "x ≤ 22 ÷ 3"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 3x + 5 ≤ 17, so 3x ≤ 12",
+      "Dividing by a positive number keeps the symbol",
+      "Didn't divide by 3",
+      "Added 5 instead of taking it off"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Solve 2(x − 1) > x + 4.",
+     "opts": [
+      "x > 6",
+      "x > 5",
+      "x > 2",
+      "x < 6"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2x − 2 > x + 4, so x > 6",
+      "Multiplied only the x by 2: 2x − 1",
+      "Took 2 off instead of adding 2",
+      "The symbol doesn't turn round"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ella",
+     "task": "Solve 6x − 4 > 2x + 8.",
+     "lines": [
+      "4x − 4 > 8",
+      "4x > 4",
+      "x > 1"
+     ],
+     "wrong": 1,
+     "why": "Undo − 4 by adding 4 to both sides: 4x > 12.",
+     "fix": [
+      "4x − 4 > 8",
+      "4x > 12",
+      "x > 3"
+     ],
+     "notes": "Check x = 2, which is in Ella's answer: 8 > 12 is false."
+    }
+   ],
+   "activity": {
+    "title": "Written methods",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Solve 3x + 1 < x + 9.",
+       "a": "x < 4"
+      },
+      {
+       "q": "Solve 5x − 2 ≥ 2x + 7.",
+       "a": "x ≥ 3"
+      },
+      {
+       "q": "Solve 4x + 3 = x + 15, then 4x + 3 > x + 15.",
+       "a": "x = 4, then x > 4"
+      },
+      {
+       "q": "Solve 2(x + 3) > x + 10.",
+       "a": "x > 4"
+      },
+      {
+       "q": "Solve 6x ≤ 2x + 20.",
+       "a": "x ≤ 5"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Solve 7x − 5 > 3x + 11.",
+       "a": "x > 4"
+      },
+      {
+       "q": "Solve 3(x − 2) ≤ x + 4.",
+       "a": "x ≤ 5"
+      },
+      {
+       "q": "Solve 4(x + 1) ≥ 2(x + 7).",
+       "a": "x ≥ 5"
+      },
+      {
+       "q": "Solve x + 13 > 3x + 5.",
+       "a": "x < 4"
+      },
+      {
+       "q": "Solve (x + 6) ÷ 2 < x.",
+       "a": "x > 6"
+      }
+     ],
+     "red": [
+      {
+       "q": "Solve 5(x − 1) < 3(x + 1).",
+       "a": "x < 4"
+      },
+      {
+       "q": "Solve (2x + 5) ÷ 3 ≥ x − 1.",
+       "a": "x ≤ 8"
+      },
+      {
+       "q": "x is an integer, 2x + 3 > 7 and 3x − 1 ≤ x + 9. How many values can x take?",
+       "a": "3: they are 3, 4 and 5"
+      },
+      {
+       "q": "Solve 0.5x + 3 > 2x − 6.",
+       "a": "x < 6"
+      },
+      {
+       "q": "Solve 3(2x − 1) ≤ 2(x + 4) + 1.",
+       "a": "x ≤ 3"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "tbl": {
+      "heads": [
+       "",
+       "equation",
+       "inequality"
+      ],
+      "rows": [
+       [
+        "start",
+        "5x − 3 = 2x + 9",
+        "5x − 3 < 2x + 9"
+       ],
+       [
+        "− 2x",
+        "3x − 3 = 9",
+        "3x − 3 < 9"
+       ],
+       [
+        "+ 3",
+        "3x = 12",
+        "3x < 12"
+       ],
+       [
+        "÷ 3",
+        "x = 4",
+        "x < 4"
+       ]
+      ],
+      "widths": [
+       3,
+       6,
+       6
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Solve 5x − 1 ≥ 2x + 11.",
+    "opts": [
+     "x ≥ 4",
+     "x ≥ 10 ÷ 3",
+     "x ≤ 4",
+     "x ≥ 12"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ 3x − 1 ≥ 11, so 3x ≥ 12",
+     "Took 1 off instead of adding it",
+     "Dividing by a positive number keeps the symbol",
+     "Didn't divide by 3"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Negative numbers",
+   "title": "Multiplying or dividing by a negative",
+   "los": "Objective 2",
+   "sectionAnim": "neg",
+   "concept": {
+    "title": "The order turns round",
+    "points": [
+     "4 > 2. Multiply both by −1: −4 and −2. On a number line −4 is left of −2, so −4 < −2.",
+     "Multiplying or dividing both sides by a negative number reverses the symbol.",
+     "So −2x > 6 gives x < −3. Check x = −4: 8 > 6, true."
+    ],
+    "key": "× or ÷ by a negative number: reverse the symbol",
+    "graph": {
+     "inl": {
+      "from": -5,
+      "to": 5,
+      "sets": [],
+      "dots": [
+       4,
+       2,
+       -4,
+       -2
+      ],
+      "marks": [
+       {
+        "v": 4,
+        "t": "4"
+       },
+       {
+        "v": 2,
+        "t": "2"
+       },
+       {
+        "v": -4,
+        "t": "−4"
+       },
+       {
+        "v": -2,
+        "t": "−2"
+       }
+      ]
+     }
+    },
+    "notes": "Adding or subtracting a negative number doesn't reverse it: only multiplying or dividing by one."
+   },
+   "pairs": [
+    {
+     "change": "dividing by a negative.",
+     "method": {
+      "title": "Divide by a negative",
+      "steps": [
+       [
+        "Divide both sides by the negative number.",
+        "÷ (−2)"
+       ],
+       [
+        "Reverse the symbol.",
+        "> becomes <"
+       ],
+       [
+        "Check a value.",
+        "x = −4: 8 > 6 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve −2x > 6.",
+      "steps": [
+       "÷ (−2) reverses >",
+       "x < −3",
+       "Check x = −4: 8 > 6 ✓"
+      ]
+     },
+     "wedo": {
+      "q": "Solve −3x ≤ 12.",
+      "steps": [
+       "÷ (−3) reverses ≤",
+       "x ≥ −4",
+       "Check x = 0: 0 ≤ 12 ✓"
+      ]
+     }
+    },
+    {
+     "change": "two steps.",
+     "method": {
+      "title": "A negative coefficient",
+      "steps": [
+       [
+        "Take 10 off both sides.",
+        "−3x ≥ −6"
+       ],
+       [
+        "Divide by the negative and reverse.",
+        "x ≤ 2"
+       ],
+       [
+        "Check a value.",
+        "x = 0: 10 ≥ 4 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve 10 − 3x ≥ 4.",
+      "steps": [
+       "Take 10 off both sides: −3x ≥ −6",
+       "÷ (−3) reverses ≥: x ≤ 2",
+       "Check x = 0: 10 ≥ 4 ✓"
+      ]
+     },
+     "wedo": {
+      "q": "Solve 5 − 2x < 11.",
+      "steps": [
+       "− 5: −2x < 6",
+       "÷ (−2) reverses <: x > −3",
+       "Check x = 0: 5 < 11 ✓"
+      ]
+     }
+    },
+    {
+     "change": "the other way.",
+     "method": {
+      "title": "Keep x positive",
+      "steps": [
+       [
+        "Add the x term to both sides.",
+        "10 ≥ 4 + 3x"
+       ],
+       [
+        "Solve.",
+        "6 ≥ 3x, so 2 ≥ x"
+       ],
+       [
+        "Read from the x side.",
+        "x ≤ 2: the same answer"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve 10 − 3x ≥ 4 by adding 3x to both sides.",
+      "steps": [
+       "10 ≥ 4 + 3x",
+       "6 ≥ 3x, so 2 ≥ x",
+       "x ≤ 2"
+      ]
+     },
+     "wedo": {
+      "q": "Solve 8 − x > 2x − 1 by adding x to both sides.",
+      "steps": [
+       "8 > 3x − 1",
+       "9 > 3x, so 3 > x",
+       "x < 3"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Multiplying or dividing both sides by a {negative} number {reverses} the inequality symbol. Adding or subtracting never changes it.",
+    "extra": [
+     "positive",
+     "keeps",
+     "zero"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Solve −4x < 20.",
+     "opts": [
+      "x > −5",
+      "x < −5",
+      "x > 5",
+      "x < 5"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ ÷ (−4) reverses <",
+      "Dividing by −4 reverses the symbol",
+      "20 ÷ (−4) = −5, not 5",
+      "Both the number and the symbol are wrong"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which step reverses the inequality symbol?",
+     "opts": [
+      "÷ (−3)",
+      "− 3",
+      "× 3",
+      "+ (−3)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ dividing by a negative number",
+      "Subtracting never changes the symbol",
+      "Multiplying by a positive number keeps it",
+      "Adding −3 is the same as subtracting 3"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Solve 7 − 2x > 1.",
+     "lines": [
+      "−2x > −6",
+      "x > 3"
+     ],
+     "wrong": 1,
+     "why": "Dividing both sides by −2 reverses the symbol: x < 3.",
+     "fix": [
+      "−2x > −6",
+      "÷ (−2): x < 3",
+      "Check x = 0: 7 > 1 ✓"
+     ],
+     "notes": "Leo's x = 4 gives 7 − 8 = −1, and −1 > 1 is false."
+    }
+   ],
+   "activity": {
+    "title": "Negative numbers",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "4 > 2. Multiply both sides by −1. Which symbol goes between −4 and −2?",
+       "a": "<"
+      },
+      {
+       "q": "Solve −2x > 8.",
+       "a": "x < −4"
+      },
+      {
+       "q": "Solve −3x ≤ 15.",
+       "a": "x ≥ −5"
+      },
+      {
+       "q": "Solve −x < 6.",
+       "a": "x > −6"
+      },
+      {
+       "q": "Solve x ÷ (−2) ≥ 3.",
+       "a": "x ≤ −6"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Solve 10 − 2x > 4.",
+       "a": "x < 3"
+      },
+      {
+       "q": "Solve 5 − 3x ≤ 20.",
+       "a": "x ≥ −5"
+      },
+      {
+       "q": "Solve 12 − 4x < 0.",
+       "a": "x > 3"
+      },
+      {
+       "q": "Solve 7 − x ≥ 2x + 1.",
+       "a": "x ≤ 2"
+      },
+      {
+       "q": "Solve 3 − 2x > x + 9.",
+       "a": "x < −2"
+      }
+     ],
+     "red": [
+      {
+       "q": "Solve 4 − 3x ≥ 2x − 11.",
+       "a": "x ≤ 3"
+      },
+      {
+       "q": "Solve 2(5 − x) < 3x + 5.",
+       "a": "x > 1"
+      },
+      {
+       "q": "Solve (6 − x) ÷ 2 > 4.",
+       "a": "x < −2"
+      },
+      {
+       "q": "x is an integer and 9 − 2x > 1. What is the largest value x can take?",
+       "a": "3"
+      },
+      {
+       "q": "Solve −3(x + 2) ≤ 9.",
+       "a": "x ≥ −5"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "inl": {
+      "from": -5,
+      "to": 5,
+      "sets": [],
+      "dots": [
+       4,
+       2,
+       -4,
+       -2
+      ],
+      "marks": [
+       {
+        "v": 4,
+        "t": "4"
+       },
+       {
+        "v": 2,
+        "t": "2"
+       },
+       {
+        "v": -4,
+        "t": "−4"
+       },
+       {
+        "v": -2,
+        "t": "−2"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "The cooling drink",
+    "context": "A drink is at 25 °C. It cools by 4 °C every minute, so after t minutes its temperature is 25 − 4t °C.",
+    "question": "(a) Which inequality shows when the drink is below 5 °C? (b) Solve it. (c) After how many whole minutes is the drink first below 5 °C?",
+    "think": [
+     "Below 5 °C: the temperature is less than 5.",
+     "Take 25 off both sides, then divide by −4: reverse the symbol.",
+     "t must be a whole number bigger than the boundary."
+    ],
+    "graph": {
+     "tbl": {
+      "heads": [
+       "t (minutes)",
+       "0",
+       "1",
+       "2",
+       "3"
+      ],
+      "rows": [
+       [
+        "25 − 4t (°C)",
+        "25",
+        "21",
+        "17",
+        "13"
+       ]
+      ],
+      "widths": [
+       6,
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    },
+    "answer": [
+     "(a) The inequality is 25 − 4t < 5.",
+     "(b) Take 25 off both sides: −4t < −20. Divide by −4 and reverse: t > 5.",
+     "(c) At 5 minutes it is exactly 5 °C, so the first whole minute below 5 °C is 6 minutes (1 °C)."
+    ],
+    "notes": "Check (b) with t = 6: 25 − 24 = 1 < 5 ✓."
+   },
+   "hinge": {
+    "q": "Solve 8 − 2x < 2.",
+    "opts": [
+     "x > 3",
+     "x < 3",
+     "x > −3",
+     "x < 5"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ −2x < −6, and ÷ (−2) reverses <",
+     "Divide by −2: reverse the symbol",
+     "−6 ÷ (−2) = 3, not −3",
+     "Added 2 instead of taking 8 off"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Solve 4x + 2 > x + 11.",
+    "x > 3",
+    {
+     "ms": [
+      "− x: 3x + 2 > 11",
+      "3x > 9",
+      "x > 3"
+     ],
+     "twin": {
+      "q": "Solve 5x + 1 > 2x + 13.",
+      "a": "x > 4",
+      "ms": [
+       "3x + 1 > 13",
+       "3x > 12",
+       "x > 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Solve 3x − 4 = x + 6 and 3x − 4 < x + 6. How are the answers different?",
+    "x = 5, and x < 5: the equation has one value, the inequality a set",
+    {
+     "ms": [
+      "Same steps: 2x = 10 and 2x < 10",
+      "x = 5",
+      "x < 5, a set of values"
+     ],
+     "twin": {
+      "q": "Solve 4x + 1 = 2x + 9 and 4x + 1 ≥ 2x + 9.",
+      "a": "x = 4, and x ≥ 4",
+      "ms": [
+       "2x = 8 and 2x ≥ 8",
+       "x = 4",
+       "x ≥ 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Solve −2x < 10.",
+    "x > −5",
+    {
+     "ms": [
+      "÷ (−2)",
+      "Reverse the symbol",
+      "x > −5"
+     ],
+     "twin": {
+      "q": "Solve −5x ≥ 15.",
+      "a": "x ≤ −3",
+      "ms": [
+       "÷ (−5)",
+       "Reverse",
+       "x ≤ −3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "5 > 3. Multiply both sides by −2. Use the number line to write the new inequality.",
+    "−10 < −6",
+    {
+     "ms": [
+      "5 × (−2) = −10, 3 × (−2) = −6",
+      "−10 is left of −6",
+      "−10 < −6"
+     ],
+     "twin": {
+      "q": "−1 < 4. Multiply both sides by −3. Use the number line to write the new inequality.",
+      "a": "3 > −12",
+      "ms": [
+       "−1 × (−3) = 3, 4 × (−3) = −12",
+       "3 is right of −12",
+       "3 > −12"
+      ],
+      "graph": {
+       "inl": {
+        "from": -14,
+        "to": 6,
+        "sets": [],
+        "step": 2,
+        "dots": [
+         -1,
+         4,
+         3,
+         -12
+        ],
+        "marks": [
+         {
+          "v": -1,
+          "t": "−1"
+         },
+         {
+          "v": 4,
+          "t": "4"
+         }
+        ]
+       }
+      }
+     },
+     "graph": {
+      "inl": {
+       "from": -12,
+       "to": 6,
+       "sets": [],
+       "step": 2,
+       "dots": [
+        5,
+        3,
+        -10,
+        -6
+       ],
+       "marks": [
+        {
+         "v": 5,
+         "t": "5"
+        },
+        {
+         "v": 3,
+         "t": "3"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Solve 9 − x > 4.",
+    "x < 5",
+    {
+     "ms": [
+      "− 9: −x > −5",
+      "× (−1) reverses",
+      "x < 5"
+     ],
+     "twin": {
+      "q": "Solve 6 − x ≤ 1.",
+      "a": "x ≥ 5",
+      "ms": [
+       "−x ≤ −5",
+       "Reverse",
+       "x ≥ 5"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Solve 3(x + 4) ≤ 5x + 2.",
+    "x ≥ 5",
+    {
+     "ms": [
+      "3x + 12 ≤ 5x + 2",
+      "− 3x: 12 ≤ 2x + 2",
+      "10 ≤ 2x, so x ≥ 5"
+     ],
+     "twin": {
+      "q": "Solve 2(x + 7) ≤ 4x + 4.",
+      "a": "x ≥ 5",
+      "ms": [
+       "2x + 14 ≤ 4x + 4",
+       "10 ≤ 2x",
+       "x ≥ 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Solve (x + 9) ÷ 2 > x + 2.",
+    "x < 5",
+    {
+     "ms": [
+      "× 2: x + 9 > 2x + 4",
+      "− x: 9 > x + 4",
+      "5 > x, so x < 5"
+     ],
+     "twin": {
+      "q": "Solve (x + 10) ÷ 3 ≥ x − 2.",
+      "a": "x ≤ 8",
+      "ms": [
+       "x + 10 ≥ 3x − 6",
+       "16 ≥ 2x",
+       "x ≤ 8"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Solve 11 − 3x ≥ 2.",
+    "x ≤ 3",
+    {
+     "ms": [
+      "− 11: −3x ≥ −9",
+      "÷ (−3) reverses",
+      "x ≤ 3"
+     ],
+     "twin": {
+      "q": "Solve 14 − 4x < 2.",
+      "a": "x > 3",
+      "ms": [
+       "−4x < −12",
+       "÷ (−4) reverses",
+       "x > 3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Solve 12 − 2x > x + 3 in two ways: by dividing by a negative, and by adding 2x.",
+    "x < 3 both ways",
+    {
+     "ms": [
+      "− 12, − x: −3x > −9, so x < 3",
+      "+ 2x: 12 > 3x + 3",
+      "9 > 3x, so x < 3"
+     ],
+     "twin": {
+      "q": "Solve 10 − x ≤ x + 4 in two ways.",
+      "a": "x ≥ 3 both ways",
+      "ms": [
+       "−2x ≤ −6, so x ≥ 3",
+       "10 ≤ 2x + 4",
+       "x ≥ 3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "x is an integer and 15 − 2x > 4. What is the largest value x can take?",
+    "5",
+    {
+     "ms": [
+      "−2x > −11",
+      "x < 5.5",
+      "5"
+     ],
+     "twin": {
+      "q": "x is an integer and 20 − 3x ≥ 5. What is the largest value x can take?",
+      "a": "5",
+      "ms": [
+       "−3x ≥ −15",
+       "x ≤ 5",
+       "5"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Solve 4(x − 2) − 3(x − 5) > 10.",
+    "x > 3",
+    {
+     "ms": [
+      "4x − 8 − 3x + 15 > 10",
+      "x + 7 > 10",
+      "x > 3"
+     ],
+     "twin": {
+      "q": "Solve 5(x + 1) − 2(x − 3) ≤ 26.",
+      "a": "x ≤ 5",
+      "ms": [
+       "5x + 5 − 2x + 6 ≤ 26",
+       "3x + 11 ≤ 26",
+       "x ≤ 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Find the integers that satisfy both 5 − 2x < 1 and 3x − 4 ≤ 11.",
+    "3, 4 and 5",
+    {
+     "ms": [
+      "5 − 2x < 1: x > 2",
+      "3x − 4 ≤ 11: x ≤ 5",
+      "3, 4, 5"
+     ],
+     "twin": {
+      "q": "Find the integers that satisfy both 8 − x > 3 and 2x + 1 ≥ 5.",
+      "a": "2, 3 and 4",
+      "ms": [
+       "x < 5",
+       "x ≥ 2",
+       "2, 3, 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Kim multiplies both sides of 3 < 7 by −1 and writes −3 < −7. Explain her mistake.",
+    "−3 is to the right of −7, so −3 > −7: multiplying by a negative number reverses the symbol",
+    {
+     "ms": [
+      "−3 and −7 on a number line",
+      "−3 is right of −7",
+      "So −3 > −7"
+     ],
+     "twin": {
+      "q": "Ben divides both sides of −6 < 9 by −3 and writes 2 < −3. Explain his mistake.",
+      "a": "2 > −3: dividing by a negative number reverses the symbol",
+      "ms": [
+       "−6 ÷ (−3) = 2, 9 ÷ (−3) = −3",
+       "2 is right of −3",
+       "2 > −3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Is the solution of 2x + 3 = 3x − 1 in the solution set of 2x + 3 < 3x − 1? Explain.",
+    "No: the equation gives x = 4, and the inequality gives x > 4, which leaves 4 out",
+    {
+     "ms": [
+      "Equation: x = 4",
+      "Inequality: 4 < x",
+      "4 isn't more than 4"
+     ],
+     "twin": {
+      "q": "Is the solution of 4x − 2 = 2x + 6 in the solution set of 4x − 2 ≥ 2x + 6? Explain.",
+      "a": "Yes: x = 4, and x ≥ 4 includes 4",
+      "ms": [
+       "x = 4",
+       "x ≥ 4",
+       "≥ includes 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A drink at 30 °C cools by 3 °C a minute. After how many whole minutes is it first below 10 °C?",
+    "7 minutes: after 6 minutes it is 12 °C, after 7 minutes 9 °C",
+    {
+     "ms": [
+      "30 − 3t < 10",
+      "−3t < −20, so 3t > 20",
+      "t = 6 gives 12 °C, t = 7 gives 9 °C: 7 minutes"
+     ],
+     "twin": {
+      "q": "A tank holds 50 litres and loses 4 litres a minute. After how many whole minutes does it first hold less than 18 litres?",
+      "a": "9 minutes, because 50 − 4t < 18 gives t > 8",
+      "ms": [
+       "50 − 4t < 18",
+       "−4t < −32, so t > 8",
+       "9 minutes"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Solve 6x − 1 > 2x + 11.",
+   "a": "x > 3"
+  },
+  {
+   "q": "Solve 13 − 3x ≤ 4.",
+   "a": "x ≥ 3"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Solve 5x + 2 ≤ 2x + 14.",
+   "a": "x ≤ 4"
+  },
+  {
+   "q": "Solve 9 − 2x > 3.",
+   "a": "x < 3"
+  }
+ ],
+ "plenary": {
+  "q": "How is solving an inequality like solving an equation, and when is it different?",
+  "follow": "Next unit: linear graphs, including inequalities on a grid.",
+  "graph": {
+   "tbl": {
+    "heads": [
+     "step",
+     "equation",
+     "inequality"
+    ],
+    "rows": [
+     [
+      "+ or − the same",
+      "same",
+      "symbol stays"
+     ],
+     [
+      "× or ÷ by a positive",
+      "same",
+      "symbol stays"
+     ],
+     [
+      "× or ÷ by a negative",
+      "same",
+      "reverse the symbol"
+     ],
+     [
+      "the answer",
+      "one value",
+      "a set of values"
+     ]
+    ],
+    "widths": [
+     7,
+     4,
+     6
+    ]
+   }
+  },
+  "notes": "That completes Unit 3."
+ }
+}

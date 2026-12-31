@@ -38,12 +38,12 @@ function mountExplorer(host) {
     let g = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Number line from −8 to 8 with a point at ${FMT3(v)}"><line x1="${pad - 16}" y1="${base}" x2="${W - pad + 16}" y2="${base}" stroke="#23264A" stroke-width="3" stroke-linecap="round"/>`;
     for (let k = FROM; k <= TO; k++) g += `<line x1="${X(k)}" y1="${base - 9}" x2="${X(k)}" y2="${base + 9}" stroke="#23264A" stroke-width="2"/><text x="${X(k)}" y="${base + 34}" text-anchor="middle" font-size="19" font-weight="700" fill="#23264A">${NEG3(k)}</text>`;
     tested.forEach((t) => (g += `<circle cx="${X(t.v)}" cy="${base}" r="6" fill="${t.in ? "#0F9D8A" : "#C4314B"}"/>`));
-    if (shown) { const y = 62, c = "#0F9D8A", x1 = hasA ? X(s.a) : pad - 10, x2 = hasB ? X(s.b) : W - pad + 10;
+    if (shown) { const y = 26, c = "#0F9D8A", x1 = hasA ? X(s.a) : pad - 10, x2 = hasB ? X(s.b) : W - pad + 10;
       g += `<line x1="${hasA ? x1 + 11 : x1 + 14}" y1="${y}" x2="${hasB ? x2 - 11 : x2 - 14}" y2="${y}" stroke="${c}" stroke-width="9"/>`;
       if (!hasA) g += `<path d="M ${x1 - 8} ${y} l 26 -15 v 30 z" fill="${c}"/>`; if (!hasB) g += `<path d="M ${x2 + 8} ${y} l -26 -15 v 30 z" fill="${c}"/>`;
       [[hasA, s.a, s.ao], [hasB, s.b, s.bo]].forEach(([has, e, open]) => { if (has) g += `<line x1="${X(e)}" y1="${y + 11}" x2="${X(e)}" y2="${base - 6}" stroke="${c}" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${X(e)}" cy="${y}" r="11" fill="${open ? "#fff" : c}" stroke="${c}" stroke-width="5"/>`; }); }
     const inNow = IN3(s, v);
-    g += `<line x1="${X(v)}" y1="${base - 30}" x2="${X(v)}" y2="${base - 4}" stroke="#23264A" stroke-width="3"/><circle cx="${X(v)}" cy="${base - 40}" r="13" fill="#FFB020" stroke="#23264A" stroke-width="3"/><text x="${X(v)}" y="${base - 60}" text-anchor="middle" font-size="18" font-weight="900" fill="#23264A">x = ${FMT3(v)}</text>`;
+    g += `<line x1="${X(v)}" y1="${base - 30}" x2="${X(v)}" y2="${base - 4}" stroke="#23264A" stroke-width="3"/><circle cx="${X(v)}" cy="${base - 40}" r="13" fill="#FFB020" stroke="#23264A" stroke-width="3"/><text x="${X(v)}" y="${base - 60}" text-anchor="middle" font-size="18" font-weight="900" fill="#23264A" stroke="#fff" stroke-width="6" paint-order="stroke">x = ${FMT3(v)}</text>`;
     return g + `</svg>`; }
   function render() {
     q("[data-ineq]").innerHTML = tex(P.show); q("[data-words]").textContent = P.words; q("[data-g]").innerHTML = svg(); q("[data-vv]").textContent = FMT3(val());

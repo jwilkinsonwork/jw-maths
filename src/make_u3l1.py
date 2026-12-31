@@ -186,7 +186,7 @@ Ld = {
     "question": "(a) Which inequality matches the sign? (b) Can someone exactly 190 cm tall ride? (c) Heights are measured in whole centimetres. How many different heights are allowed?",
     "think": ["‘At least’ includes the number; ‘under’ does not.", "Test 190: is 190 under 190?", "Find the smallest and largest allowed heights, then count the whole numbers from one to the other."],
     "graph": inl(100, 200, btw(120, False, 190, True), step=20, minor=10),
-    "answer": ["(a) The sign says 120 ≤ h < 190.", "(b) No: 190 is not under 190, so the circle at 190 is open.", "(c) 120, 121, …, 189: that's 189 − 120 + 1 = 70 heights."],
+    "answer": ["(a) The sign says 120 ≤ h < 190.", "(b) No: 190 is not under 190, so the circle at 190 is open.", "(c) The heights are 120, 121, …, 189: that's 189 − 120 + 1 = 70 heights."],
     "notes": "Counting the integers from a to b: b − a + 1. 190 − 120 = 70 only works here because 190 itself is left out."},
    "hinge": {"q": "Open circle at −1, filled circle at 4, joined. Which integer is NOT in the set?", "opts": ["−1", "4", "0", "3"], "ans": "A", "fs": "30",
     "why": ["✓ open circle: −1 is left out", "Filled: 4 is in", "0 is between them, so it's in", "3 is between them, so it's in"], "notes": ""}}],

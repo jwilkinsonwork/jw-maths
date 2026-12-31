@@ -1,0 +1,1679 @@
+{
+ "id": "U4-L2",
+ "unit": "Year 8 · Linear graphs",
+ "title": "Coordinate grid geometry",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Horizontal and vertical",
+   "head": "Equations of horizontal and vertical lines",
+   "text": "I can plot and name horizontal and vertical lines, like x = 3 and y = −2.",
+   "pos": "Be able to plot horizontal and vertical lines on the Cartesian plane; be able to identify horizontal and vertical lines on the Cartesian plane",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Lines and shapes",
+   "head": "Lines, points and shapes",
+   "text": "I can use coordinates to say whether a point is on a line, find where lines cross, and work with the shapes they make.",
+   "pos": "Understand how the equation of a line relates to the coordinates of that line",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: equations of horizontal and vertical lines"
+  ],
+  [
+   "24–39",
+   "Part 2: lines, points and shapes (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Squared paper or printed grids. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Coordinates in four quadrants",
+   "remind": "x first, then y.",
+   "eg": "(−2, 3): 2 left, 3 up"
+  },
+  {
+   "title": "Points that share a coordinate",
+   "remind": "The same x-coordinate: they line up vertically.",
+   "eg": "(2, −1), (2, 3), (2, 5)"
+  },
+  {
+   "title": "Area and perimeter of a rectangle",
+   "remind": "Area = length × width; perimeter = all the sides added.",
+   "eg": "4 by 3: area 12, perimeter 14"
+  }
+ ],
+ "explore": {
+  "title": "the line namer",
+  "intro": "A guided investigation, then free play. Look at the points or lines on the grid, choose the equation or the crossing point, then see the line drawn.",
+  "prompts": [
+   "Which coordinate stays the same along a vertical line?",
+   "Why is a vertical line x = something, not y = something?",
+   "What is the equation of the x-axis?",
+   "Where do x = 2 and y = −3 meet, and why?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Horizontal",
+   "meaning": "Going straight across, like the horizon. A horizontal line has an equation like y = 3.",
+   "eg": "y = −2 is a horizontal line",
+   "match": "Straight across: y = a number.",
+   "tr": {
+    "ar": "أفقي",
+    "bn": "অনুভূমিক",
+    "zh": "水平",
+    "fr": "Horizontal",
+    "pl": "Poziomy",
+    "pt": "Horizontal",
+    "ro": "Orizontal",
+    "es": "Horizontal",
+    "tr": "Yatay",
+    "uk": "Горизонтальний",
+    "ur": "افقی"
+   }
+  },
+  {
+   "word": "Vertical",
+   "meaning": "Going straight up and down. A vertical line has an equation like x = 3.",
+   "eg": "x = 4 is a vertical line",
+   "match": "Straight up and down: x = a number.",
+   "tr": {
+    "ar": "رأسي",
+    "bn": "উল্লম্ব",
+    "zh": "竖直",
+    "fr": "Vertical",
+    "pl": "Pionowy",
+    "pt": "Vertical",
+    "ro": "Vertical",
+    "es": "Vertical",
+    "tr": "Dikey",
+    "uk": "Вертикальний",
+    "ur": "عمودی"
+   }
+  },
+  {
+   "word": "Equation of a line",
+   "meaning": "A rule that every point on the line fits, and no other point does.",
+   "eg": "every point on x = 3 has x-coordinate 3",
+   "match": "The rule every point on the line fits.",
+   "tr": {
+    "ar": "معادلة المستقيم",
+    "bn": "সরলরেখার সমীকরণ",
+    "zh": "直线方程",
+    "fr": "Équation d'une droite",
+    "pl": "Równanie prostej",
+    "pt": "Equação da reta",
+    "ro": "Ecuația dreptei",
+    "es": "Ecuación de la recta",
+    "tr": "Doğru denklemi",
+    "uk": "Рівняння прямої",
+    "ur": "خط کی مساوات"
+   }
+  },
+  {
+   "word": "Intersection",
+   "meaning": "The point where two lines cross. It is on both lines.",
+   "eg": "x = 2 and y = −3 cross at (2, −3)",
+   "match": "Where two lines cross.",
+   "tr": {
+    "ar": "نقطة التقاطع",
+    "bn": "ছেদবিন্দু",
+    "zh": "交点",
+    "fr": "Point d'intersection",
+    "pl": "Punkt przecięcia",
+    "pt": "Ponto de interseção",
+    "ro": "Punct de intersecție",
+    "es": "Punto de intersección",
+    "tr": "Kesişim noktası",
+    "uk": "Точка перетину",
+    "ur": "نقطۂ تقاطع"
+   }
+  },
+  {
+   "word": "Parallel",
+   "meaning": "Lines that go in the same direction and never meet. They stay the same distance apart.",
+   "eg": "y = 1 and y = 5 are parallel",
+   "match": "Same direction, never meet.",
+   "tr": {
+    "ar": "متوازي",
+    "bn": "সমান্তরাল",
+    "zh": "平行",
+    "fr": "Parallèle",
+    "pl": "Równoległy",
+    "pt": "Paralelo",
+    "ro": "Paralel",
+    "es": "Paralelo",
+    "tr": "Paralel",
+    "uk": "Паралельний",
+    "ur": "متوازی"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U4 L1 Coordinate grids",
+   "q": "Find the point with x-coordinate 4 where x + y = 1.",
+   "a": "(4, −3)"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U3 L6 Forming and solving inequalities",
+   "q": "Solve 10 + 2n < 4n.",
+   "a": "n > 5"
+  },
+  {
+   "tag": "LAST MONTH · Y8 U2 L3 Perimeter equations",
+   "q": "A rectangle is 7 cm by x cm. Its perimeter is 30 cm. Find x.",
+   "a": "8"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U10 L2 Line segments",
+   "q": "How long is the line segment from (−3, 2) to (5, 2)?",
+   "a": "8"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Horizontal and vertical",
+   "title": "Equations of horizontal and vertical lines",
+   "los": "Objective 1",
+   "sectionAnim": "hv",
+   "concept": {
+    "title": "One coordinate stays the same",
+    "points": [
+     "Every point on the vertical line x = 3 has x-coordinate 3: (3, −4), (3, 0), (3, 4).",
+     "Every point on the horizontal line y = −2 has y-coordinate −2.",
+     "The x-axis is the line y = 0. The y-axis is the line x = 0."
+    ],
+    "key": "x = a number: vertical. y = a number: horizontal.",
+    "graph": {
+     "xr": [
+      -5,
+      5,
+      1
+     ],
+     "yr": [
+      -5,
+      5,
+      1
+     ],
+     "pts": [
+      {
+       "x": 3,
+       "y": -2,
+       "color": "accent1"
+      }
+     ],
+     "lines": [
+      {
+       "vx": 3,
+       "color": "accent3",
+       "label": "x = 3",
+       "lx": 3.25,
+       "ly": 4.2
+      },
+      {
+       "m": 0,
+       "c": -2,
+       "color": "accent2",
+       "label": "y = −2",
+       "lx": -4.8,
+       "ly": -1.45
+      }
+     ]
+    },
+    "notes": "The marked point (3, −2) is on both lines. Ask which line is x = 0, and why."
+   },
+   "pairs": [
+    {
+     "change": "naming a line.",
+     "method": {
+      "title": "Name a line",
+      "steps": [
+       [
+        "Read two points on the line.",
+        "(−2, 0), (−2, 3)"
+       ],
+       [
+        "Spot the coordinate that stays the same.",
+        "x is −2 both times"
+       ],
+       [
+        "Write the equation.",
+        "x = −2"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Write the equation of line A.",
+      "steps": [
+       "Points on A: (−2, 0), (−2, 3)",
+       "x is −2 every time",
+       "x = −2"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "lines": [
+        {
+         "vx": -2,
+         "color": "accent3",
+         "label": "A",
+         "lx": -1.75,
+         "ly": 4.3
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Write the equation of line B.",
+      "steps": [
+       "Points on B: (0, 3), (4, 3)",
+       "y is 3 every time",
+       "y = 3"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "lines": [
+        {
+         "m": 0,
+         "c": 3,
+         "color": "accent2",
+         "label": "B",
+         "lx": -4.8,
+         "ly": 3.4
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "drawing a line.",
+     "method": {
+      "title": "Draw a line",
+      "steps": [
+       [
+        "Write points that fit the equation.",
+        "y = −1: (−3, −1), (0, −1), (4, −1)"
+       ],
+       [
+        "Plot them.",
+        "side by side"
+       ],
+       [
+        "Join them with a straight line.",
+        "a horizontal line"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Draw the line y = −1.",
+      "steps": [
+       "(−3, −1), (0, −1), (4, −1)",
+       "Plot the points",
+       "Join them: a horizontal line"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "pts": [
+        {
+         "x": -3,
+         "y": -1,
+         "color": "accent1"
+        },
+        {
+         "x": 0,
+         "y": -1,
+         "color": "accent1"
+        },
+        {
+         "x": 4,
+         "y": -1,
+         "color": "accent1"
+        }
+       ],
+       "lines": [
+        {
+         "m": 0,
+         "c": -1,
+         "color": "accent2",
+         "label": "y = −1",
+         "lx": -4.8,
+         "ly": -1.6
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Draw the line x = 4.",
+      "steps": [
+       "(4, −2), (4, 0), (4, 3)",
+       "Plot the points",
+       "Join them: a vertical line"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "pts": [
+        {
+         "x": 4,
+         "y": -2,
+         "color": "accent1"
+        },
+        {
+         "x": 4,
+         "y": 0,
+         "color": "accent1"
+        },
+        {
+         "x": 4,
+         "y": 3,
+         "color": "accent1"
+        }
+       ],
+       "lines": [
+        {
+         "vx": 4,
+         "color": "accent3",
+         "label": "x = 4",
+         "lx": 2.3,
+         "ly": 4.3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "the axes.",
+     "method": {
+      "title": "The axes are lines",
+      "steps": [
+       [
+        "Points on the x-axis have y-coordinate 0.",
+        "(−4, 0), (2, 0)"
+       ],
+       [
+        "So the x-axis is a line.",
+        "y = 0"
+       ],
+       [
+        "Points on the y-axis have x-coordinate 0.",
+        "x = 0"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What is the equation of the x-axis?",
+      "steps": [
+       "Points on it: (−4, 0), (1, 0), (5, 0)",
+       "y is 0 every time",
+       "y = 0"
+      ]
+     },
+     "wedo": {
+      "q": "What is the equation of the y-axis?",
+      "steps": [
+       "Points on it: (0, −3), (0, 2)",
+       "x is 0 every time",
+       "x = 0"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "The line x = 4 is {vertical}: every point on it has {x}-coordinate 4. The line y = −1 is {horizontal}.",
+    "extra": [
+     "diagonal",
+     "y",
+     "curved"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which line is vertical?",
+     "opts": [
+      "x = −3",
+      "y = −3",
+      "y = 3",
+      "y = x"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ x = a number: vertical",
+      "y = a number is horizontal",
+      "y = a number is horizontal",
+      "y = x slopes"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which point is on the line y = 4?",
+     "opts": [
+      "(−2, 4)",
+      "(4, −2)",
+      "(4, 0)",
+      "(0, −4)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ its y-coordinate is 4",
+      "x is 4, not y: this one is on x = 4",
+      "This is on the x-axis, y = 0",
+      "y is −4, not 4"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zoe",
+     "task": "Write the equation of the line through (5, −2) and (5, 3).",
+     "lines": [
+      "The y-coordinates change",
+      "so it is y = 5"
+     ],
+     "wrong": 1,
+     "why": "The x-coordinate stays 5, so the line is x = 5, a vertical line.",
+     "fix": [
+      "The x-coordinates stay 5",
+      "so it is x = 5"
+     ],
+     "notes": "Check: (5, 0) is on the line, and its x-coordinate is 5."
+    }
+   ],
+   "activity": {
+    "title": "Horizontal and vertical lines",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Write the equation of line A.",
+       "a": "x = 4"
+      },
+      {
+       "q": "Write the equation of line B.",
+       "a": "y = 2"
+      },
+      {
+       "q": "Write the equation of line C.",
+       "a": "x = −3"
+      },
+      {
+       "q": "Write the equation of line D.",
+       "a": "y = −4"
+      },
+      {
+       "q": "Is line D horizontal or vertical?",
+       "a": "horizontal"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Write the equation of the line through (−2, 6) and (−2, −1).",
+       "a": "x = −2"
+      },
+      {
+       "q": "Write the equation of the line through (1, −5) and (7, −5).",
+       "a": "y = −5"
+      },
+      {
+       "q": "Write two points on the line y = 7.",
+       "a": "e.g. (0, 7), (3, 7)"
+      },
+      {
+       "q": "How many of (−1, 4), (4, −1), (−1, −1) and (1, −1) are on x = −1?",
+       "a": "2: (−1, 4) and (−1, −1)"
+      },
+      {
+       "q": "Write the equation of the line halfway between x = 1 and x = 7.",
+       "a": "x = 4"
+      }
+     ],
+     "red": [
+      {
+       "q": "Write the equation of the line halfway between y = −3 and y = 5.",
+       "a": "y = 1"
+      },
+      {
+       "q": "(3a − 8, 2) is on the line x = a. Find a.",
+       "a": "4"
+      },
+      {
+       "q": "Line P is y = 2. Line Q is parallel to P and 5 units below it. Write the equation of Q.",
+       "a": "y = −3"
+      },
+      {
+       "q": "A rectangle has vertices (1, 2), (7, 2), (7, 5) and (1, 5). Write the equation of its vertical line of symmetry.",
+       "a": "x = 4"
+      },
+      {
+       "q": "How many points with whole-number coordinates are on x = 3 from y = −2 to y = 4, including both ends?",
+       "a": "7"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "xr": [
+      -5,
+      5,
+      1
+     ],
+     "yr": [
+      -5,
+      5,
+      1
+     ],
+     "lines": [
+      {
+       "vx": 4,
+       "color": "accent3",
+       "label": "A",
+       "lx": 4.25,
+       "ly": 4.3
+      },
+      {
+       "m": 0,
+       "c": 2,
+       "color": "accent2",
+       "label": "B",
+       "lx": -4.8,
+       "ly": 2.4
+      },
+      {
+       "vx": -3,
+       "color": "accent5",
+       "label": "C",
+       "lx": -2.75,
+       "ly": 4.3
+      },
+      {
+       "m": 0,
+       "c": -4,
+       "color": "accent4",
+       "label": "D",
+       "lx": -4.8,
+       "ly": -3.6
+      }
+     ]
+    }
+   },
+   "hinge": {
+    "q": "What is the equation of the line through (−3, 1) and (5, 1)?",
+    "opts": [
+     "y = 1",
+     "x = 1",
+     "y = −3",
+     "x = 5"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ the y-coordinate stays 1",
+     "x changes, so it can't be x = a number",
+     "−3 is an x-coordinate",
+     "5 is just one point's x-coordinate"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Lines and shapes",
+   "title": "Lines, points and shapes",
+   "los": "Objective 2",
+   "sectionAnim": "meet",
+   "concept": {
+    "title": "Where lines meet",
+    "points": [
+     "x = 2 and y = −3 cross at (2, −3), the one point on both lines.",
+     "Four lines can make a rectangle: x = −1, x = 4, y = 1 and y = 3.",
+     "Its vertices are where the lines cross: (−1, 1), (4, 1), (4, 3) and (−1, 3)."
+    ],
+    "key": "x = a and y = b cross at (a, b)",
+    "graph": {
+     "xr": [
+      -5,
+      5,
+      1
+     ],
+     "yr": [
+      -5,
+      5,
+      1
+     ],
+     "lines": [
+      {
+       "vx": -1,
+       "color": "accent3",
+       "dash": true
+      },
+      {
+       "vx": 4,
+       "color": "accent3",
+       "dash": true
+      },
+      {
+       "m": 0,
+       "c": 1,
+       "color": "accent2",
+       "dash": true
+      },
+      {
+       "m": 0,
+       "c": 3,
+       "color": "accent2",
+       "dash": true
+      }
+     ],
+     "polys": [
+      {
+       "pts": [
+        [
+         -1,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         -1,
+         3
+        ]
+       ],
+       "color": "accent4",
+       "fill": 0.25
+      }
+     ]
+    },
+    "notes": "The rectangle is 5 wide (from −1 to 4) and 2 high (from 1 to 3), so its area is 10."
+   },
+   "pairs": [
+    {
+     "change": "where two lines cross.",
+     "method": {
+      "title": "Where two lines cross",
+      "steps": [
+       [
+        "Read the vertical line: it gives x.",
+        "x = 2"
+       ],
+       [
+        "Read the horizontal line: it gives y.",
+        "y = −3"
+       ],
+       [
+        "Write the point.",
+        "(2, −3)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Where do x = 2 and y = −3 cross?",
+      "steps": [
+       "On x = 2, x is 2",
+       "On y = −3, y is −3",
+       "They cross at (2, −3)"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "pts": [
+        {
+         "x": 2,
+         "y": -3,
+         "color": "accent1",
+         "label": "(2, −3)"
+        }
+       ],
+       "lines": [
+        {
+         "vx": 2,
+         "color": "accent3"
+        },
+        {
+         "m": 0,
+         "c": -3,
+         "color": "accent2"
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "Where do y = 4 and x = −5 cross?",
+      "steps": [
+       "On x = −5, x is −5",
+       "On y = 4, y is 4",
+       "They cross at (−5, 4): x first"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "pts": [
+        {
+         "x": -5,
+         "y": 4,
+         "color": "accent1",
+         "label": "(−5, 4)"
+        }
+       ],
+       "lines": [
+        {
+         "vx": -5,
+         "color": "accent3"
+        },
+        {
+         "m": 0,
+         "c": 4,
+         "color": "accent2"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "change": "a point on a line.",
+     "method": {
+      "title": "Is a point on the line?",
+      "steps": [
+       [
+        "Look at the equation.",
+        "y = −2"
+       ],
+       [
+        "Check that coordinate of the point.",
+        "(6, −2): y is −2"
+       ],
+       [
+        "The same: on the line. Different: not on it.",
+        "on the line"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Is (6, −2) on the line y = −2? Is (−2, 6)?",
+      "steps": [
+       "(6, −2): y is −2, so yes",
+       "(−2, 6): y is 6, so no",
+       "Only the y-coordinate matters"
+      ]
+     },
+     "wedo": {
+      "q": "Is (3, 0) on the line x = 3? Is (0, 3)?",
+      "steps": [
+       "(3, 0): x is 3, so yes",
+       "(0, 3): x is 0, so no",
+       "Only the x-coordinate matters"
+      ]
+     }
+    },
+    {
+     "change": "a shape made by lines.",
+     "method": {
+      "title": "A rectangle from four lines",
+      "steps": [
+       [
+        "Width: the difference between the x values.",
+        "6 − 1 = 5"
+       ],
+       [
+        "Height: the difference between the y values.",
+        "2 − (−2) = 4"
+       ],
+       [
+        "Area or perimeter.",
+        "5 × 4 = 20"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The lines x = 1, x = 6, y = −2 and y = 2 make a rectangle. Find its area.",
+      "steps": [
+       "Width 6 − 1 = 5",
+       "Height 2 − (−2) = 4",
+       "Area 5 × 4 = 20"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "lines": [
+        {
+         "vx": 1,
+         "color": "accent3",
+         "dash": true
+        },
+        {
+         "m": 0,
+         "c": -2,
+         "color": "accent2",
+         "dash": true
+        },
+        {
+         "m": 0,
+         "c": 2,
+         "color": "accent2",
+         "dash": true
+        }
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           1,
+           -2
+          ],
+          [
+           6,
+           -2
+          ],
+          [
+           6,
+           2
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.25
+        }
+       ]
+      }
+     },
+     "wedo": {
+      "q": "The lines x = −3, x = 2, y = 0 and y = 3 make a rectangle. Find its perimeter.",
+      "steps": [
+       "Width 2 − (−3) = 5",
+       "Height 3 − 0 = 3",
+       "Perimeter 5 + 3 + 5 + 3 = 16"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "lines": [
+        {
+         "vx": -3,
+         "color": "accent3",
+         "dash": true
+        },
+        {
+         "vx": 2,
+         "color": "accent3",
+         "dash": true
+        },
+        {
+         "m": 0,
+         "c": 3,
+         "color": "accent2",
+         "dash": true
+        }
+       ],
+       "polys": [
+        {
+         "pts": [
+          [
+           -3,
+           0
+          ],
+          [
+           2,
+           0
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           -3,
+           3
+          ]
+         ],
+         "color": "accent4",
+         "fill": 0.25
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "The lines x = 5 and y = −1 cross at their {intersection}, (5, −1). Two vertical lines are {parallel}: they never meet. Every point on y = −1 has the same {y}-coordinate.",
+    "extra": [
+     "origin",
+     "x",
+     "axis"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Where do x = −4 and y = 1 cross?",
+     "opts": [
+      "(−4, 1)",
+      "(1, −4)",
+      "(−4, −1)",
+      "(4, 1)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ x from the vertical line, y from the horizontal one",
+      "x and y are swapped",
+      "y is 1, not −1",
+      "x is −4, not 4"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which line is parallel to y = 3?",
+     "opts": [
+      "y = −1",
+      "x = 3",
+      "x = −1",
+      "y = x"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ both are horizontal",
+      "Vertical: it crosses y = 3",
+      "Vertical: it crosses y = 3",
+      "y = x slopes, so it crosses y = 3"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ravi",
+     "task": "Find the area of the rectangle made by x = −2, x = 3, y = 1 and y = 5.",
+     "lines": [
+      "Width 3 − 2 = 1",
+      "Height 5 − 1 = 4",
+      "Area 1 × 4 = 4"
+     ],
+     "wrong": 0,
+     "why": "The width is from −2 to 3: 3 − (−2) = 5.",
+     "fix": [
+      "Width 3 − (−2) = 5",
+      "Height 5 − 1 = 4",
+      "Area 5 × 4 = 20"
+     ],
+     "notes": "Count the squares on a grid to check: 5 across."
+    }
+   ],
+   "activity": {
+    "title": "Lines, points and shapes",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Where do x = 3 and y = 5 cross?",
+       "a": "(3, 5)"
+      },
+      {
+       "q": "Where do y = −2 and x = 4 cross?",
+       "a": "(4, −2)"
+      },
+      {
+       "q": "Is (2, −6) on the line y = 2?",
+       "a": "No"
+      },
+      {
+       "q": "Is (−3, 7) on the line x = −3?",
+       "a": "Yes"
+      },
+      {
+       "q": "Which line is parallel to x = 1: y = 1, x = −4 or y = −4?",
+       "a": "x = −4"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Where do x = −1 and y = −6 cross?",
+       "a": "(−1, −6)"
+      },
+      {
+       "q": "The lines x = 1, x = 5, y = 2 and y = 6 make a square. Find its area.",
+       "a": "16"
+      },
+      {
+       "q": "The lines x = −2, x = 4, y = −1 and y = 3 make a rectangle. Find its perimeter.",
+       "a": "20"
+      },
+      {
+       "q": "Write the equation of the line parallel to y = 4 through (5, −3).",
+       "a": "y = −3"
+      },
+      {
+       "q": "Write the equations of the vertical and horizontal lines through (3, −3).",
+       "a": "x = 3 and y = −3"
+      }
+     ],
+     "red": [
+      {
+       "q": "x = −3, x = 5, y = −2 and y = k (k > −2) make a rectangle of area 48. Find k.",
+       "a": "4"
+      },
+      {
+       "q": "A square has sides on x = 1, x = 6, y = −2 and a fourth side above y = −2. Find its equation.",
+       "a": "y = 3"
+      },
+      {
+       "q": "Find both lines of symmetry of the rectangle made by x = −1, x = 7, y = 0 and y = 4.",
+       "a": "x = 3 and y = 2"
+      },
+      {
+       "q": "How far apart are the parallel lines x = −4 and x = 9?",
+       "a": "13"
+      },
+      {
+       "q": "A(2, 5) and B(2, −1) are on a line. Write its equation, and where it crosses the x-axis.",
+       "a": "x = 2; (2, 0)"
+      }
+     ]
+    }
+   },
+   "problem": {
+    "title": "The garden plan",
+    "context": "A rectangular garden is marked out on a grid by the lines x = −2, x = 6, y = −1 and y = 4. A path runs across the garden along the line y = 1.",
+    "question": "(a) Write the coordinates of the garden's four corners. (b) Find the area of the garden. (c) The path splits the garden into two parts. Find the area of each part.",
+    "think": [
+     "Each corner is where a vertical line meets a horizontal one.",
+     "Width: from −2 to 6. Height: from −1 to 4.",
+     "Below the path: from y = −1 to y = 1. Above it: from y = 1 to y = 4."
+    ],
+    "graph": {
+     "xr": [
+      -3,
+      7,
+      1
+     ],
+     "yr": [
+      -3,
+      7,
+      1
+     ]
+    },
+    "answer": [
+     "(a) The corners are (−2, −1), (6, −1), (6, 4) and (−2, 4).",
+     "(b) The garden is 8 wide and 5 high: 8 × 5 = 40 square units.",
+     "(c) Below the path 8 × 2 = 16; above it 8 × 3 = 24. Check: 16 + 24 = 40."
+    ],
+    "notes": "Ask for the corners in order round the rectangle, starting bottom left."
+   },
+   "hinge": {
+    "q": "The lines x = 2, x = 7, y = −1 and y = 3 make a rectangle. What is its area?",
+    "opts": [
+     "20",
+     "15",
+     "18",
+     "9"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ 5 wide and 4 high",
+     "The height is 3 − (−1) = 4, not 3",
+     "18 is the perimeter",
+     "Added the width and height"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Write the equation of the vertical line through (6, −1).",
+    "x = 6",
+    {
+     "ms": [
+      "Vertical: x stays the same",
+      "x is 6",
+      "x = 6"
+     ],
+     "twin": {
+      "q": "Write the equation of the horizontal line through (−3, 5).",
+      "a": "y = 5",
+      "ms": [
+       "Horizontal: y stays the same",
+       "y is 5",
+       "y = 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write two points on the line x = −4.",
+    "e.g. (−4, 0) and (−4, 3)",
+    {
+     "ms": [
+      "x stays −4",
+      "y can be anything",
+      "(−4, 0), (−4, 3)"
+     ],
+     "twin": {
+      "q": "Write two points on the line y = 0.",
+      "a": "e.g. (2, 0) and (−5, 0)",
+      "ms": [
+       "y stays 0",
+       "x can be anything",
+       "(2, 0), (−5, 0)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write the equation of the line shown.",
+    "y = −3",
+    {
+     "ms": [
+      "Points: (0, −3), (2, −3)",
+      "y is −3 every time",
+      "y = −3"
+     ],
+     "twin": {
+      "q": "Write the equation of the line shown.",
+      "a": "x = 1",
+      "ms": [
+       "Points: (1, 0), (1, 2)",
+       "x is 1 every time",
+       "x = 1"
+      ],
+      "graph": {
+       "xr": [
+        -5,
+        5,
+        1
+       ],
+       "yr": [
+        -5,
+        5,
+        1
+       ],
+       "lines": [
+        {
+         "vx": 1,
+         "color": "accent3"
+        }
+       ]
+      }
+     },
+     "graph": {
+      "xr": [
+       -5,
+       5,
+       1
+      ],
+      "yr": [
+       -5,
+       5,
+       1
+      ],
+      "lines": [
+       {
+        "m": 0,
+        "c": -3,
+        "color": "accent2"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Where do x = −2 and y = 6 cross?",
+    "(−2, 6)",
+    {
+     "ms": [
+      "x = −2",
+      "y = 6",
+      "(−2, 6)"
+     ],
+     "twin": {
+      "q": "Where do y = −5 and x = 3 cross?",
+      "a": "(3, −5)",
+      "ms": [
+       "x = 3",
+       "y = −5",
+       "(3, −5)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Is (4, −1) on the line x = −1? Explain.",
+    "No: its x-coordinate is 4, not −1",
+    {
+     "ms": [
+      "The line needs x = −1",
+      "This point has x = 4",
+      "No"
+     ],
+     "twin": {
+      "q": "Is (−5, 2) on the line y = 2? Explain.",
+      "a": "Yes: its y-coordinate is 2",
+      "ms": [
+       "The line needs y = 2",
+       "This point has y = 2",
+       "Yes"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Write the equation of the line through (−3, −7) and (8, −7).",
+    "y = −7",
+    {
+     "ms": [
+      "y stays −7",
+      "horizontal",
+      "y = −7"
+     ],
+     "twin": {
+      "q": "Write the equation of the line through (9, 2) and (9, −4).",
+      "a": "x = 9",
+      "ms": [
+       "x stays 9",
+       "vertical",
+       "x = 9"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write the equation of the line halfway between y = −6 and y = 2.",
+    "y = −2",
+    {
+     "ms": [
+      "From −6 to 2 is 8",
+      "Half of 8 is 4",
+      "−6 + 4 = −2"
+     ],
+     "twin": {
+      "q": "Write the equation of the line halfway between x = −5 and x = 3.",
+      "a": "x = −1",
+      "ms": [
+       "8 apart",
+       "4 each side",
+       "x = −1"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "The lines x = 0, x = 7, y = 0 and y = 3 make a rectangle. Find its area and perimeter.",
+    "area 21, perimeter 20",
+    {
+     "ms": [
+      "7 wide, 3 high",
+      "7 × 3 = 21",
+      "7 + 3 + 7 + 3 = 20"
+     ],
+     "twin": {
+      "q": "The lines x = −2, x = 2, y = −3 and y = 1 make a rectangle. Find its area and perimeter.",
+      "a": "area 16, perimeter 16",
+      "ms": [
+       "4 wide, 4 high",
+       "4 × 4 = 16",
+       "4 × 4 = 16"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Write the equations of the horizontal and vertical lines through (−6, 4).",
+    "y = 4 and x = −6",
+    {
+     "ms": [
+      "Horizontal: y stays 4",
+      "Vertical: x stays −6",
+      "y = 4, x = −6"
+     ],
+     "twin": {
+      "q": "Write the equations of the horizontal and vertical lines through (5, −8).",
+      "a": "y = −8 and x = 5",
+      "ms": [
+       "y = −8",
+       "x = 5",
+       "y = −8, x = 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Line P is x = 3. Line Q is parallel to P and 4 units to its left. Write the equation of Q.",
+    "x = −1",
+    {
+     "ms": [
+      "Parallel: also vertical",
+      "4 left of 3",
+      "x = −1"
+     ],
+     "twin": {
+      "q": "Line P is y = −2. Line Q is parallel to P and 6 units above it. Write the equation of Q.",
+      "a": "y = 4",
+      "ms": [
+       "Also horizontal",
+       "6 above −2",
+       "y = 4"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "The lines x = −1, x = 5, y = 2 and y = k make a rectangle with area 30. Find two possible values of k.",
+    "7 or −3",
+    {
+     "ms": [
+      "Width 6",
+      "Height 30 ÷ 6 = 5",
+      "2 + 5 = 7 or 2 − 5 = −3"
+     ],
+     "twin": {
+      "q": "The lines x = 0, x = 4, y = −1 and y = k make a rectangle with area 20. Find two possible values of k.",
+      "a": "4 or −6",
+      "ms": [
+       "Width 4",
+       "Height 5",
+       "−1 + 5 = 4 or −1 − 5 = −6"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A square has sides on x = −2, x = 3 and y = 1. Find two possible equations for its fourth side.",
+    "y = 6 or y = −4",
+    {
+     "ms": [
+      "Side 3 − (−2) = 5",
+      "5 above or 5 below y = 1",
+      "y = 6 or y = −4"
+     ],
+     "twin": {
+      "q": "A square has sides on y = −1, y = 6 and x = 2. Find two possible equations for its fourth side.",
+      "a": "x = 9 or x = −5",
+      "ms": [
+       "Side 7",
+       "7 right or 7 left of x = 2",
+       "x = 9 or x = −5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Find the point on the line y = −3 that is the same distance from (1, 0) as from (7, 0).",
+    "(4, −3)",
+    {
+     "ms": [
+      "Halfway between x = 1 and x = 7 is x = 4",
+      "On y = −3",
+      "(4, −3)"
+     ],
+     "twin": {
+      "q": "Find the point on the line x = 2 that is the same distance from (0, −1) as from (0, 5).",
+      "a": "(2, 2)",
+      "ms": [
+       "Halfway between y = −1 and y = 5 is y = 2",
+       "On x = 2",
+       "(2, 2)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "The lines y = 1, y = 5, x = 2 and x = 9 make a rectangle. The line x = 4 cuts it in two. Find the area of each part.",
+    "8 and 20",
+    {
+     "ms": [
+      "Height 4",
+      "Widths 2 and 5",
+      "4 × 2 = 8, 4 × 5 = 20"
+     ],
+     "twin": {
+      "q": "The lines y = −2, y = 3, x = −1 and x = 5 make a rectangle. The line y = 0 cuts it in two. Find the area of each part.",
+      "a": "12 and 18",
+      "ms": [
+       "Width 6",
+       "Heights 2 and 3",
+       "12 and 18"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "How many points with whole-number coordinates lie on the line y = 2 from x = −4 to x = 4, including both ends?",
+    "9",
+    {
+     "ms": [
+      "x = −4, −3, …, 4",
+      "Count them",
+      "9"
+     ],
+     "twin": {
+      "q": "How many points with whole-number coordinates lie on x = −1 from y = −3 to y = 5, including both ends?",
+      "a": "9",
+      "ms": [
+       "y = −3, …, 5",
+       "Count them",
+       "9"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Write the equation of the horizontal line through (3, −5).",
+   "a": "y = −5"
+  },
+  {
+   "q": "Where do the lines x = −2 and y = 4 cross?",
+   "a": "(−2, 4)"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Write the equation of the vertical line through (−6, 1).",
+   "a": "x = −6"
+  },
+  {
+   "q": "Where do the lines y = −1 and x = 5 cross?",
+   "a": "(5, −1)"
+  }
+ ],
+ "plenary": {
+  "q": "How can you tell from its equation whether a line is horizontal or vertical? Where do x = a and y = b meet?",
+  "follow": "Next lesson: inequalities on a grid, like x > 2 and y ≤ 3, and the regions they make.",
+  "graph": {
+   "xr": [
+    -5,
+    5,
+    1
+   ],
+   "yr": [
+    -5,
+    5,
+    1
+   ],
+   "pts": [
+    {
+     "x": 2,
+     "y": -1,
+     "color": "accent1",
+     "label": "(2, −1)"
+    }
+   ],
+   "lines": [
+    {
+     "vx": 2,
+     "color": "accent3",
+     "label": "x = 2",
+     "lx": 2.25,
+     "ly": 4.2
+    },
+    {
+     "m": 0,
+     "c": -1,
+     "color": "accent2",
+     "label": "y = −1",
+     "lx": -4.8,
+     "ly": -1.6
+    }
+   ]
+  },
+  "notes": "x = a number is vertical and y = a number is horizontal; they meet at (a, b)."
+ }
+}

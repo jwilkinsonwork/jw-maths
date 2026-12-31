@@ -191,7 +191,7 @@ def inl(lo, hi, *sets, step=1, minor=1, dots=None, marks=None, hide=None):
     if step != 1: o["step"] = step
     if minor != 1: o["minor"] = minor
     if dots: o["dots"] = list(dots)
-    if marks: o["marks"] = [{"v": v, "t": t} for v, t in marks]
+    if marks: o["marks"] = [{"v": v, "t": t, **({"c": "#0F6E5C"} if "✓" in t else {})} for v, t in marks]  # a tick is green, a cross red
     if hide: o["hideLabels"] = list(hide)
     return {"inl": o}
 def ints(s, lo=-1000, hi=1000):

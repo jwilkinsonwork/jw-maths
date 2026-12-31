@@ -243,7 +243,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 139 | y7-u17-l7 | Percentages greater than 100% | ☐ |
 | 140 | y7-u17-l8 | Percentage increase and decrease | ☐ |
 
-## Year 8 (109 of 128 built)
+## Year 8 (119 of 128 built)
 
 ### Year 8 Unit 1: Sequences
 
@@ -276,21 +276,21 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | # | Lesson | Title | Status |
 |---|---|---|---|
 | 17 | u3-l1 | Describing sets of numbers | ✅ |
-| 18 | u3-l2 | Inequalities and substitution | ☐ |
-| 19 | u3-l3 | Further inequalities | ☐ |
-| 20 | u3-l4 | Solving inequalities | ☐ |
-| 21 | u3-l5 | Forming inequalities | ☐ |
-| 22 | u3-l6 | Forming and solving inequalities | ☐ |
-| 23 | u3-l7 | Bar model inequalities | ☐ |
-| 24 | u3-l8 | Manipulating inequalities and equations | ☐ |
+| 18 | u3-l2 | Inequalities and substitution | ✅ |
+| 19 | u3-l3 | Further inequalities | ✅ |
+| 20 | u3-l4 | Solving inequalities | ✅ |
+| 21 | u3-l5 | Forming inequalities | ✅ |
+| 22 | u3-l6 | Forming and solving inequalities | ✅ |
+| 23 | u3-l7 | Bar model inequalities | ✅ |
+| 24 | u3-l8 | Manipulating inequalities and equations | ✅ |
 
 ### Year 8 Unit 4: Linear graphs
 
 | # | Lesson | Title | Status |
 |---|---|---|---|
-| 25 | u4-l1 | Coordinate grids | ☐ |
-| 26 | u4-l2 | Coordinate grid geometry | ☐ |
-| 27 | u4-l3 | Coordinate grid inequalities | ☐ |
+| 25 | u4-l1 | Coordinate grids | ✅ |
+| 26 | u4-l2 | Coordinate grid geometry | ✅ |
+| 27 | u4-l3 | Coordinate grid inequalities | ✅ |
 | 28 | u4-l4 | Lattice points | ☐ |
 | 29 | u4-l5 | Relating ordinates | ☐ |
 | 30 | u4-l6 | Linear graphs | ☐ |

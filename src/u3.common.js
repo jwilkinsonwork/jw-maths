@@ -526,7 +526,8 @@ Object.assign(EXTRA_GRAPHS, {
       g += `<line x1="${f(m[0] - nrm[0] * s)}" y1="${f(m[1] - nrm[1] * s)}" x2="${f(m[0] + nrm[0] * s)}" y2="${f(m[1] + nrm[1] * s)}" stroke="#23264A" stroke-width="${sw * 0.8}"/>`; });
     const cx = P.reduce((s, p) => s + p[0], 0) / n, cy = P.reduce((s, p) => s + p[1], 0) / n;
     (o.sides || []).forEach((sd) => { const a = P[sd.i], b = nx(sd.i), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = Math.hypot(m[0] - cx, m[1] - cy) || 1, out = [(m[0] - cx) / d, (m[1] - cy) / d];
-      g += `<text x="${f(X(m) + out[0] * fs * 1.1)}" y="${f(Y(m) - out[1] * fs * 1.1 + fs * 0.35)}" font-size="${f(fs * 0.85)}" text-anchor="middle" fill="#23264A" font-weight="800">${esc(String(sd.t))}</text>`; });
+      const side = Math.abs(out[0]) > 0.55, anc = !side ? "middle" : out[0] > 0 ? "start" : "end"; // labels on upright sides sit beside the side, not across it
+      g += `<text x="${f(X(m) + out[0] * fs * (side ? 0.5 : 1.1))}" y="${f(Y(m) - out[1] * fs * (side ? 0.5 : 1.1) + fs * 0.35)}" font-size="${f(fs * 0.85)}" text-anchor="${anc}" fill="#23264A" font-weight="800" paint-order="stroke" stroke="#fff" stroke-width="${f(fs * 0.25)}" stroke-linejoin="round">${esc(String(sd.t))}</text>`; });
     if (o.dots || o.hlv) P.forEach((p, i) => { const hl = (o.hlv || []).includes(i); if (o.dots || hl) g += `<circle cx="${f(X(p))}" cy="${f(Y(p))}" r="${f(hl ? fs * 0.38 : fs * 0.22)}" fill="${hl ? "#F2B33D" : "#23264A"}"/>`; });
     (o.labels || []).forEach((t, i) => { if (!t) return; const p = P[i], dA = ang(p, pv(i)), dB = ang(p, nx(i)), start = ccw ? dB : dA, sweep = ccw ? mod(dA - dB) : mod(dB - dA), out = start + sweep / 2 + Math.PI;
       const ho = (o.angs || []).some((q) => q.at === i && q.out), dd = ho ? 1.7 : 1.15, oo = ho ? out - 1.1 : out; g += `<text x="${f(X(p) + Math.cos(oo) * fs * dd)}" y="${f(Y(p) - Math.sin(oo) * fs * dd + fs * 0.38)}" font-size="${f(fs)}" text-anchor="middle" fill="#23264A" font-weight="900" font-style="italic">${esc(t)}</text>`; });
@@ -937,7 +938,7 @@ const INTS3 = (s, lo = -1000, hi = 1000) => { const out = []; for (let k = lo; k
 Object.assign(EXTRA_GRAPHS, {
   inl(o, px = 300) {
     const sets = o.sets || [], n = Math.max(1, sets.length), W = px * 1.6, fs = Math.max(13, W / 26), gap = fs * 1.9, base = fs * 1.4 + n * gap, H = base + fs * 2.6;
-    const lab = sets.some((s) => s.label), pad = fs * (lab ? 3.4 : 1.3), padR = fs * 1.3, span = o.to - o.from, X = (v) => pad + ((v - o.from) / span) * (W - pad - padR);
+    const lab = sets.some((s) => s.label), pad = fs * (lab ? Math.max(3.4, 1 + 0.62 * Math.max(...sets.map((s) => String(s.label || "").length))) : 1.3), padR = fs * 1.3, span = o.to - o.from, X = (v) => pad + ((v - o.from) / span) * (W - pad - padR);
     const step = o.step || 1, minor = o.minor || 1, C = (c, i) => (c ? COL[c] || c : ["#0F9D8A", "#3E64E0", "#C26A12", "#8A4FC7"][i % 4]);
     let g = `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" data-inl="1" role="img" aria-label="Number line from ${NEG3(o.from)} to ${NEG3(o.to)}${sets.length ? " showing " + sets.map((s) => INEQ3(s)).join(", ") : ""}" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${(W - 2).toFixed(1)}" height="${(H - 2).toFixed(1)}" rx="${(fs * 0.6).toFixed(1)}" fill="#fff"/>`;
     g += `<line x1="${(pad - fs * 0.6).toFixed(1)}" y1="${base.toFixed(1)}" x2="${(W - padR + fs * 0.6).toFixed(1)}" y2="${base.toFixed(1)}" stroke="#23264A" stroke-width="${(W / 260).toFixed(2)}" stroke-linecap="round"/>`;

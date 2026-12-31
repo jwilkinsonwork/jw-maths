@@ -1,0 +1,1660 @@
+{
+ "id": "U3-L6",
+ "unit": "Year 8 · Forming and solving inequalities",
+ "title": "Forming and solving inequalities",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "x on both sides",
+   "head": "Bar models with x on both sides",
+   "text": "I can use a bar model to solve an inequality with x on both sides, by taking the same off both bars.",
+   "pos": "Be able to represent and solve inequalities pictorially; understand bar modelling as a representation of solving inequalities",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "From a context",
+   "head": "Forming and solving from a context",
+   "text": "I can form an inequality from a context, including two amounts to compare, and solve it.",
+   "pos": "Be able to form and solve inequalities from a context; experience identifying and representing inequalities from a context",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: bar models with x on both sides"
+  ],
+  [
+   "24–39",
+   "Part 2: forming and solving from a context (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Solving inequalities",
+   "remind": "Do the same to both sides. Adding, subtracting and dividing by a positive number keep the symbol.",
+   "eg": "3x + 2 < 17: 3x < 15, so x < 5"
+  },
+  {
+   "title": "Equations with x on both sides",
+   "remind": "Take the smaller x term off both sides first.",
+   "eg": "5x + 3 = 2x + 18: 3x + 3 = 18, so x = 5"
+  },
+  {
+   "title": "Words into symbols",
+   "remind": "More than >, at least ≥, less than <, at most ≤.",
+   "eg": "at most £20: ≤ 20"
+  }
+ ],
+ "explore": {
+  "title": "the bar leveller",
+  "intro": "A guided investigation, then free play. Both bars have x bars in them. Take the same off both bars and watch which bar is longer, until x is on its own.",
+  "prompts": [
+   "Why can you take an x off both bars?",
+   "Which bar should you take the x's off first?",
+   "What does 5 > x tell you about x?",
+   "How is this like solving an equation with x on both sides?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Unknown",
+   "meaning": "A letter for a number we don't know yet. In an inequality it can stand for a whole set of values.",
+   "eg": "3x + 1 < x + 9: the unknown is x, and x < 4",
+   "match": "A letter for a number we don't know.",
+   "tr": {
+    "ar": "مجهول",
+    "bn": "অজ্ঞাত রাশি",
+    "zh": "未知数",
+    "fr": "Inconnue",
+    "pl": "Niewiadoma",
+    "pt": "Incógnita",
+    "ro": "Necunoscută",
+    "es": "Incógnita",
+    "tr": "Bilinmeyen",
+    "uk": "Невідоме",
+    "ur": "نامعلوم"
+   }
+  },
+  {
+   "word": "Expression",
+   "meaning": "Numbers, letters and operations with no equals or inequality sign.",
+   "eg": "3x + 5 is the number of sweets Ali has",
+   "match": "Letters and numbers with no = or < sign.",
+   "tr": {
+    "ar": "تعبير جبري",
+    "bn": "রাশি",
+    "zh": "表达式",
+    "fr": "Expression",
+    "pl": "Wyrażenie",
+    "pt": "Expressão",
+    "ro": "Expresie",
+    "es": "Expresión",
+    "tr": "İfade",
+    "uk": "Вираз",
+    "ur": "جبری عبارت"
+   }
+  },
+  {
+   "word": "Form",
+   "meaning": "To write an inequality (or equation) from words or a picture.",
+   "eg": "Ali has more than Bea: 3x + 5 > x + 17",
+   "match": "Write it from words or a picture.",
+   "tr": {
+    "ar": "يُكوِّن",
+    "bn": "গঠন করা",
+    "zh": "列出",
+    "fr": "Former",
+    "pl": "Ułożyć",
+    "pt": "Formar",
+    "ro": "A forma",
+    "es": "Formar",
+    "tr": "Oluşturmak",
+    "uk": "Скласти",
+    "ur": "بنانا"
+   }
+  },
+  {
+   "word": "Context",
+   "meaning": "The real situation a question is about.",
+   "eg": "two taxis with different fares",
+   "match": "The real situation in a question.",
+   "tr": {
+    "ar": "سياق",
+    "bn": "প্রসঙ্গ",
+    "zh": "情境",
+    "fr": "Contexte",
+    "pl": "Kontekst",
+    "pt": "Contexto",
+    "ro": "Context",
+    "es": "Contexto",
+    "tr": "Bağlam",
+    "uk": "Контекст",
+    "ur": "سیاق و سباق"
+   }
+  },
+  {
+   "word": "Cheaper",
+   "meaning": "Costs less: use < between the two costs.",
+   "eg": "plan A is cheaper: 10 + 2n < 4n",
+   "match": "Costs less (<).",
+   "tr": {
+    "ar": "أرخص",
+    "bn": "সস্তা",
+    "zh": "更便宜",
+    "fr": "Moins cher",
+    "pl": "Tańszy",
+    "pt": "Mais barato",
+    "ro": "Mai ieftin",
+    "es": "Más barato",
+    "tr": "Daha ucuz",
+    "uk": "Дешевший",
+    "ur": "سستا"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U3 L5 Forming inequalities",
+   "q": "A rectangle is x cm by 4 cm. Its perimeter is more than 20 cm. Solve for x.",
+   "a": "2x + 8 > 20, so x > 6"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U3 L2 Inequalities and substitution",
+   "q": "Does x = 4 satisfy 3x − 2 > 2x + 1?",
+   "a": "Yes: 10 > 9"
+  },
+  {
+   "tag": "LAST MONTH · Y8 U1 L6 Tracking calculations",
+   "q": "A dot chain starts with 4 dots and adds 3 each time. Work out term 12.",
+   "a": "4 + 11 × 3 = 37"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U4 L2 Combined operations",
+   "q": "Work out 3 × (4 + 6) − 8 ÷ 2.",
+   "a": "30 − 4 = 26"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "x on both sides",
+   "title": "Bar models with x on both sides",
+   "los": "Objective 1",
+   "sectionAnim": "both",
+   "concept": {
+    "title": "x in both bars",
+    "points": [
+     "3x + 1 < x + 9: both bars have x bars in them.",
+     "Take one x off both bars: 2x + 1 < 9. The top bar is still the shorter one.",
+     "Then take 1 off both and share between the x bars: 2x < 8, so x < 4."
+    ],
+    "key": "Take the same x off both bars, then the number, then share",
+    "graph": {
+     "bmod": {
+      "rows": [
+       {
+        "label": "3x + 1",
+        "segs": [
+         {
+          "w": 3.0,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 3.0,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 3.0,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 1,
+          "t": "1",
+          "c": "accent4"
+         }
+        ]
+       },
+       {
+        "label": "x + 9",
+        "segs": [
+         {
+          "w": 3.0,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 9,
+          "t": "9",
+          "c": "accent4"
+         }
+        ]
+       }
+      ],
+      "top": "3x + 1 < x + 9"
+     }
+    },
+    "notes": "Take off the smaller number of x's, so every x term stays positive: the same as with equations."
+   },
+   "pairs": [
+    {
+     "change": "x on both sides.",
+     "method": {
+      "title": "Take x off both bars",
+      "steps": [
+       [
+        "Take the smaller number of x's off both bars.",
+        "x + 3 > 7"
+       ],
+       [
+        "Take the number off both bars.",
+        "x > 4"
+       ],
+       [
+        "Check a value.",
+        "x = 5: 13 > 12 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Use a bar model to solve 2x + 3 > x + 7.",
+      "steps": [
+       "Take x off both bars: x + 3 > 7",
+       "Take 3 off both bars",
+       "x > 4"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "2x + 3",
+          "segs": [
+           {
+            "w": 5.2,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 5.2,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 3,
+            "t": "3",
+            "c": "accent4"
+           }
+          ]
+         },
+         {
+          "label": "x + 7",
+          "segs": [
+           {
+            "w": 5.2,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 7,
+            "t": "7",
+            "c": "accent4"
+           }
+          ]
+         }
+        ],
+        "top": "2x + 3 > x + 7"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Solve 3x + 2 ≤ 2x + 6.",
+      "steps": [
+       "Take 2x off both bars: x + 2 ≤ 6",
+       "Take 2 off both bars",
+       "x ≤ 4"
+      ]
+     }
+    },
+    {
+     "change": "x bars left to share.",
+     "method": {
+      "title": "Take off, take off, share",
+      "steps": [
+       [
+        "Take the x's off.",
+        "2x + 1 < 9"
+       ],
+       [
+        "Take the number off.",
+        "2x < 8"
+       ],
+       [
+        "Share between the x bars.",
+        "x < 4"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve 3x + 1 < x + 9.",
+      "steps": [
+       "Take x off both: 2x + 1 < 9",
+       "Take 1 off both: 2x < 8",
+       "Share: x < 4"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "3x + 1",
+          "segs": [
+           {
+            "w": 3.0,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 3.0,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 3.0,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "1",
+            "c": "accent4"
+           }
+          ]
+         },
+         {
+          "label": "x + 9",
+          "segs": [
+           {
+            "w": 3.0,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 9,
+            "t": "9",
+            "c": "accent4"
+           }
+          ]
+         }
+        ],
+        "top": "3x + 1 < x + 9"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Solve 5x + 4 ≥ 2x + 19.",
+      "steps": [
+       "Take 2x off both: 3x + 4 ≥ 19",
+       "Take 4 off both: 3x ≥ 15",
+       "x ≥ 5"
+      ]
+     }
+    },
+    {
+     "change": "more x's on the right.",
+     "method": {
+      "title": "x's on the right",
+      "steps": [
+       [
+        "Take the smaller x term off both sides.",
+        "12 > 2x + 2"
+       ],
+       [
+        "Take the number off, then share.",
+        "10 > 2x, so 5 > x"
+       ],
+       [
+        "Read it from the x side.",
+        "5 > x means x < 5"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Solve x + 12 > 3x + 2.",
+      "steps": [
+       "Take x off both: 12 > 2x + 2",
+       "Take 2 off and share: 5 > x",
+       "5 > x means x < 5"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "x + 12",
+          "segs": [
+           {
+            "w": 3.75,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 12,
+            "t": "12",
+            "c": "accent4"
+           }
+          ]
+         },
+         {
+          "label": "3x + 2",
+          "segs": [
+           {
+            "w": 3.75,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 3.75,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 3.75,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 2,
+            "t": "2",
+            "c": "accent4"
+           }
+          ]
+         }
+        ],
+        "top": "x + 12 > 3x + 2"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Solve 2x + 15 ≤ 5x + 3.",
+      "steps": [
+       "Take 2x off both: 15 ≤ 3x + 3",
+       "12 ≤ 3x, so 4 ≤ x",
+       "x ≥ 4"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "With x on both sides, take the {same} number of x's off both bars. Take off the {smaller} number of x's so every x term stays positive. 5 > x says the same as x {<} 5.",
+    "extra": [
+     "larger",
+     "different",
+     ">"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Solve 4x + 3 > 2x + 11.",
+     "opts": [
+      "x > 4",
+      "x > 8",
+      "x > 7",
+      "x < 4"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2x + 3 > 11, so 2x > 8 and x > 4",
+      "4x − 2x is 2x, not x",
+      "Added 3 instead of taking it off: 2x > 14",
+      "Taking the same off both sides keeps the symbol"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Solve 3x + 8 ≥ 5x + 2.",
+     "opts": [
+      "x ≤ 3",
+      "x ≥ 3",
+      "x ≤ 6",
+      "x ≤ 5"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 8 ≥ 2x + 2, so 6 ≥ 2x and 3 ≥ x",
+      "3 ≥ x means x is at most 3",
+      "Share the 6 between the two x's",
+      "Added 2 instead of taking it off: 10 ≥ 2x"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Kim",
+     "task": "Solve 5x + 2 > 2x + 14.",
+     "lines": [
+      "7x + 2 > 14",
+      "7x > 12",
+      "x > 12 ÷ 7"
+     ],
+     "wrong": 0,
+     "why": "To take 2x off both bars, subtract it: 5x − 2x = 3x, not 7x.",
+     "fix": [
+      "3x + 2 > 14",
+      "3x > 12",
+      "x > 4"
+     ],
+     "notes": "Check x = 5: 27 > 24 ✓."
+    }
+   ],
+   "activity": {
+    "title": "x on both sides",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the bar model. Take x off both bars: x + 5 is more than what?",
+       "a": "9"
+      },
+      {
+       "q": "Now solve 2x + 5 > x + 9.",
+       "a": "x > 4"
+      },
+      {
+       "q": "Solve 3x + 1 ≤ 2x + 6.",
+       "a": "x ≤ 5"
+      },
+      {
+       "q": "Solve 2x + 7 < x + 10.",
+       "a": "x < 3"
+      },
+      {
+       "q": "Solve 4x ≥ 3x + 8.",
+       "a": "x ≥ 8"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Solve 3x + 2 > x + 12.",
+       "a": "x > 5"
+      },
+      {
+       "q": "Solve 5x + 1 ≤ 2x + 16.",
+       "a": "x ≤ 5"
+      },
+      {
+       "q": "Solve 4x − 3 < 2x + 7.",
+       "a": "x < 5"
+      },
+      {
+       "q": "Solve x + 15 ≥ 4x + 3.",
+       "a": "x ≤ 4"
+      },
+      {
+       "q": "Solve 6x + 5 > 2x + 7.",
+       "a": "x > 0.5"
+      }
+     ],
+     "red": [
+      {
+       "q": "Solve 7x − 4 ≥ 3x + 10.",
+       "a": "x ≥ 3.5"
+      },
+      {
+       "q": "Solve 2(x + 4) < x + 13.",
+       "a": "x < 5"
+      },
+      {
+       "q": "Solve 3(x + 1) > 5x − 7.",
+       "a": "x < 5"
+      },
+      {
+       "q": "x is an integer and 4x + 1 < 2x + 10. What is the largest value x can take?",
+       "a": "4"
+      },
+      {
+       "q": "Solve 5x + 2 ≤ 2(x + 7).",
+       "a": "x ≤ 4"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bmod": {
+      "rows": [
+       {
+        "label": "2x + 5",
+        "segs": [
+         {
+          "w": 5.2,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 5.2,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 5,
+          "t": "5",
+          "c": "accent4"
+         }
+        ]
+       },
+       {
+        "label": "x + 9",
+        "segs": [
+         {
+          "w": 5.2,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 9,
+          "t": "9",
+          "c": "accent4"
+         }
+        ]
+       }
+      ],
+      "top": "2x + 5 > x + 9"
+     }
+    }
+   },
+   "hinge": {
+    "q": "Solve 3x + 4 < x + 10.",
+    "opts": [
+     "x < 3",
+     "x < 6",
+     "x < 7",
+     "x > 3"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ 2x + 4 < 10, so 2x < 6 and x < 3",
+     "Didn't share: 2x < 6",
+     "Added 4 instead of taking it off: 2x < 14",
+     "Taking the same off both bars keeps the symbol"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "From a context",
+   "title": "Forming and solving from a context",
+   "los": "Objective 2",
+   "sectionAnim": "context",
+   "concept": {
+    "title": "From words to bars",
+    "points": [
+     "Ali has 3 bags of x sweets and 5 loose ones. Bea has 1 bag and 17 loose ones. Ali has more.",
+     "Write each amount with x: 3x + 5 and x + 17. ‘More’ gives >: 3x + 5 > x + 17.",
+     "Solve: 2x + 5 > 17, 2x > 12, so x > 6. Each bag has more than 6 sweets."
+    ],
+    "key": "Write each amount with x, choose the symbol, then solve",
+    "graph": {
+     "bmod": {
+      "rows": [
+       {
+        "label": "Ali",
+        "segs": [
+         {
+          "w": 7.800000000000001,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 7.800000000000001,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 7.800000000000001,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 5,
+          "t": "5",
+          "c": "accent4"
+         }
+        ]
+       },
+       {
+        "label": "Bea",
+        "segs": [
+         {
+          "w": 7.800000000000001,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 17,
+          "t": "17",
+          "c": "accent4"
+         }
+        ]
+       }
+      ],
+      "top": "3x + 5 > x + 17"
+     }
+    },
+    "notes": "Check: with 7 sweets in a bag, Ali has 26 and Bea has 24."
+   },
+   "pairs": [
+    {
+     "change": "one amount with a letter.",
+     "method": {
+      "title": "Words into an inequality",
+      "steps": [
+       [
+        "Write the amount with a letter.",
+        "20 + 5v"
+       ],
+       [
+        "Choose the symbol from the words.",
+        "at most £60: ≤"
+       ],
+       [
+        "Solve.",
+        "5v ≤ 40, so v ≤ 8"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A gym charges £20 to join and £5 a visit. Sam can spend at most £60. Write and solve an inequality for the number of visits, v.",
+      "steps": [
+       "20 + 5v ≤ 60",
+       "5v ≤ 40",
+       "v ≤ 8: at most 8 visits"
+      ]
+     },
+     "wedo": {
+      "q": "A plumber charges £30 plus £20 an hour. The bill is more than £110. Write and solve an inequality for the hours, h.",
+      "steps": [
+       "30 + 20h > 110",
+       "20h > 80",
+       "h > 4"
+      ]
+     }
+    },
+    {
+     "change": "two amounts to compare.",
+     "method": {
+      "title": "Two amounts",
+      "steps": [
+       [
+        "Write both amounts with x.",
+        "3x + 5 and x + 17"
+       ],
+       [
+        "Choose the symbol from the words.",
+        "more: >"
+       ],
+       [
+        "Solve.",
+        "2x + 5 > 17, so x > 6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Ali has 3 bags of x sweets and 5 loose ones. Bea has 1 bag of x sweets and 17 loose ones. Ali has more sweets than Bea. Write and solve an inequality.",
+      "steps": [
+       "3x + 5 > x + 17",
+       "2x + 5 > 17",
+       "2x > 12, so x > 6"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "Ali",
+          "segs": [
+           {
+            "w": 7.800000000000001,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 7.800000000000001,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 7.800000000000001,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 5,
+            "t": "5",
+            "c": "accent4"
+           }
+          ]
+         },
+         {
+          "label": "Bea",
+          "segs": [
+           {
+            "w": 7.800000000000001,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 17,
+            "t": "17",
+            "c": "accent4"
+           }
+          ]
+         }
+        ],
+        "top": "3x + 5 > x + 17"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Cal has 4 boxes of x pens and 2 loose pens. Dee has 2 boxes and 12 loose pens. Cal has at most as many pens as Dee. Write and solve an inequality.",
+      "steps": [
+       "4x + 2 ≤ 2x + 12",
+       "2x + 2 ≤ 12",
+       "2x ≤ 10, so x ≤ 5"
+      ]
+     }
+    },
+    {
+     "change": "comparing costs.",
+     "method": {
+      "title": "Which is cheaper?",
+      "steps": [
+       [
+        "Write each cost with the same letter.",
+        "A: 10 + 2n, B: 4n"
+       ],
+       [
+        "Cheaper means less than.",
+        "10 + 2n < 4n"
+       ],
+       [
+        "Take the smaller n term off, then solve.",
+        "10 < 2n, so n > 5"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Phone plan A costs £10 plus £2 a gigabyte. Plan B costs £4 a gigabyte. For how many gigabytes, n, is plan A cheaper?",
+      "steps": [
+       "10 + 2n < 4n",
+       "Take 2n off: 10 < 2n",
+       "5 < n, so n > 5"
+      ]
+     },
+     "wedo": {
+      "q": "Gym A costs £30 plus £3 a visit. Gym B costs £5 a visit. For how many visits, v, is gym A cheaper?",
+      "steps": [
+       "30 + 3v < 5v",
+       "Take 3v off: 30 < 2v",
+       "v > 15"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To form an inequality from a context, write each amount with the same {letter}. ‘Cheaper’ means {less} than, and ‘at most’ means {≤}.",
+    "extra": [
+     "more",
+     "≥",
+     "number"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Tia has 2 bags of x marbles and 9 loose ones. Raj has 5 bags and 3 loose ones. Raj has more. Which inequality is right?",
+     "opts": [
+      "5x + 3 > 2x + 9",
+      "2x + 9 > 5x + 3",
+      "5x + 3 ≥ 2x + 9",
+      "7x + 12 > 0"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Raj's amount is more than Tia's",
+      "That says Tia has more",
+      "‘More’ is >, not ≥",
+      "Added the amounts instead of comparing them"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Taxi A costs £5 plus £2 a mile. Taxi B costs £3 a mile. For how many miles, m, is taxi A cheaper?",
+     "opts": [
+      "m > 5",
+      "m < 5",
+      "m > 2.5",
+      "m ≥ 5"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 5 + 2m < 3m, so 5 < m",
+      "That's when taxi B is cheaper",
+      "Take 2m off both sides: 5 < m, not 5 < 2m",
+      "At 5 miles they cost the same, so 5 isn't included"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Hire A costs £12 plus £1 a day. Hire B costs £4 a day. When is hire A cheaper?",
+     "lines": [
+      "12 + d < 4d",
+      "12 < 3d",
+      "4 < d, so d < 4"
+     ],
+     "wrong": 2,
+     "why": "4 < d says d is more than 4. Read it from the d side: d > 4.",
+     "fix": [
+      "12 + d < 4d",
+      "12 < 3d",
+      "4 < d, so d > 4"
+     ],
+     "notes": "Check d = 5: hire A costs £17 and hire B costs £20, so A is cheaper ✓."
+    }
+   ],
+   "activity": {
+    "title": "From a context",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Tickets cost £6 each. Max has at most £30. Solve for the number of tickets, t.",
+       "a": "6t ≤ 30, so t ≤ 5"
+      },
+      {
+       "q": "A taxi costs £4 plus £2 a mile. The fare is less than £16. Solve for the miles, m.",
+       "a": "4 + 2m < 16, so m < 6"
+      },
+      {
+       "q": "Amy has 2 bags of x sweets and 3 more. Ben has 1 bag and 8 more. Amy has more. Solve 2x + 3 > x + 8.",
+       "a": "x > 5"
+      },
+      {
+       "q": "Kit has 3 bags of x marbles. Lou has 1 bag and 10 more. Kit has fewer. Solve 3x < x + 10.",
+       "a": "x < 5"
+      },
+      {
+       "q": "Plan A: £20 plus £1 a day. Plan B: £3 a day. Solve 20 + d < 3d to find when A is cheaper.",
+       "a": "d > 10"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A gym costs £15 to join plus £4 a visit. Jo has £55. Find the greatest number of visits.",
+       "a": "10"
+      },
+      {
+       "q": "Sam has 4 boxes of x pens and 1 more. Tom has 2 boxes and 9 more. Sam has more. Solve for x.",
+       "a": "4x + 1 > 2x + 9, so x > 4"
+      },
+      {
+       "q": "Taxi A: £6 plus £2 a mile. Taxi B: £3 a mile. For how many miles, m, is taxi A cheaper?",
+       "a": "6 + 2m < 3m, so m > 6"
+      },
+      {
+       "q": "A rectangle's length, (2x + 3) cm, is more than its width, (x + 8) cm. Solve for x.",
+       "a": "2x + 3 > x + 8, so x > 5"
+      },
+      {
+       "q": "Shop A: pens £2 each plus £5 delivery. Shop B: pens £3 each. For how many pens, n, is shop B cheaper?",
+       "a": "3n < 2n + 5, so n < 5"
+      }
+     ],
+     "red": [
+      {
+       "q": "Plan A: £12 plus £3 per GB. Plan B: £5 per GB. B is cheaper for up to how many whole GB?",
+       "a": "5"
+      },
+      {
+       "q": "Two angles are 4x + 10 and 2x + 50. The first is bigger. Solve for x.",
+       "a": "4x + 10 > 2x + 50, so x > 20"
+      },
+      {
+       "q": "Mo has £40 and saves £5 a week. Nia saves £9 a week from £0. After how many whole weeks does Nia have more?",
+       "a": "11"
+      },
+      {
+       "q": "A square has side (x + 3) cm. A rectangle is (x + 6) cm by 2 cm. The square's perimeter is longer. Solve for x.",
+       "a": "4x + 12 > 2x + 16, so x > 2"
+      },
+      {
+       "q": "Hire A: £40 plus £10 a day. B: £25 plus £15 a day. For how many days, d, is A cheaper?",
+       "a": "40 + 10d < 25 + 15d, so d > 3"
+      }
+     ]
+    }
+   },
+   "problem": {
+    "title": "The two taxis",
+    "context": "Taxi A charges £5 plus £3 a mile. Taxi B charges £11 plus £2 a mile.",
+    "question": "(a) Which inequality shows when taxi A is cheaper for m miles? (b) For which distances is taxi A cheaper? (c) Kai travels 10 miles. Which taxi is cheaper, and by how much?",
+    "think": [
+     "Write each fare with m.",
+     "Cheaper means less than. Take 2m off both sides.",
+     "Work out both fares for m = 10."
+    ],
+    "graph": {
+     "bmod": {
+      "rows": [
+       {
+        "label": "Taxi A",
+        "segs": [
+         {
+          "w": 5,
+          "t": "5",
+          "c": "accent4"
+         },
+         {
+          "w": 4,
+          "t": "m",
+          "c": "accent1"
+         },
+         {
+          "w": 4,
+          "t": "m",
+          "c": "accent1"
+         },
+         {
+          "w": 4,
+          "t": "m",
+          "c": "accent1"
+         }
+        ]
+       },
+       {
+        "label": "Taxi B",
+        "segs": [
+         {
+          "w": 11,
+          "t": "11",
+          "c": "accent4"
+         },
+         {
+          "w": 4,
+          "t": "m",
+          "c": "accent1"
+         },
+         {
+          "w": 4,
+          "t": "m",
+          "c": "accent1"
+         }
+        ]
+       }
+      ],
+      "top": "5 + 3m < 11 + 2m"
+     }
+    },
+    "answer": [
+     "(a) 5 + 3m < 11 + 2m.",
+     "(b) Take 2m off: 5 + m < 11, so m < 6. Taxi A is cheaper for less than 6 miles.",
+     "(c) Taxi A: 5 + 30 = £35. Taxi B: 11 + 20 = £31. Taxi B is cheaper, by £4."
+    ],
+    "notes": "At 6 miles both cost £23. Beyond that taxi B is cheaper."
+   },
+   "hinge": {
+    "q": "Plan A costs £8 plus £2 a month. Plan B costs £4 a month. Which inequality shows when plan B is cheaper?",
+    "opts": [
+     "4m < 8 + 2m",
+     "4m > 8 + 2m",
+     "8 + 2m < 4m",
+     "4m < 10m"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ plan B's cost is less than plan A's",
+     "That's when plan B costs more",
+     "That's when plan A is cheaper",
+     "8 + 2m isn't 10m"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Use the bar model to solve 2x + 1 > x + 6.",
+    "x > 5",
+    {
+     "ms": [
+      "Take x off both bars: x + 1 > 6",
+      "Take 1 off both bars",
+      "x > 5"
+     ],
+     "twin": {
+      "q": "Use the bar model to solve 3x + 2 > 2x + 7.",
+      "a": "x > 5",
+      "ms": [
+       "Take 2x off both bars: x + 2 > 7",
+       "Take 2 off both bars",
+       "x > 5"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "3x + 2",
+          "segs": [
+           {
+            "w": 6.5,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 6.5,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 6.5,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 2,
+            "t": "2",
+            "c": "accent4"
+           }
+          ]
+         },
+         {
+          "label": "2x + 7",
+          "segs": [
+           {
+            "w": 6.5,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 6.5,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 7,
+            "t": "7",
+            "c": "accent4"
+           }
+          ]
+         }
+        ],
+        "top": "3x + 2 > 2x + 7"
+       }
+      }
+     },
+     "graph": {
+      "bmod": {
+       "rows": [
+        {
+         "label": "2x + 1",
+         "segs": [
+          {
+           "w": 6.5,
+           "t": "x",
+           "c": "accent1"
+          },
+          {
+           "w": 6.5,
+           "t": "x",
+           "c": "accent1"
+          },
+          {
+           "w": 1,
+           "t": "1",
+           "c": "accent4"
+          }
+         ]
+        },
+        {
+         "label": "x + 6",
+         "segs": [
+          {
+           "w": 6.5,
+           "t": "x",
+           "c": "accent1"
+          },
+          {
+           "w": 6,
+           "t": "6",
+           "c": "accent4"
+          }
+         ]
+        }
+       ],
+       "top": "2x + 1 > x + 6"
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Solve 4x + 3 ≤ 3x + 8.",
+    "x ≤ 5",
+    {
+     "ms": [
+      "Take 3x off both sides: x + 3 ≤ 8",
+      "Take 3 off both sides",
+      "x ≤ 5"
+     ],
+     "twin": {
+      "q": "Solve 5x + 2 ≤ 4x + 9.",
+      "a": "x ≤ 7",
+      "ms": [
+       "x + 2 ≤ 9",
+       "Take 2 off",
+       "x ≤ 7"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Solve 3x + 2 < x + 12.",
+    "x < 5",
+    {
+     "ms": [
+      "Take x off: 2x + 2 < 12",
+      "2x < 10",
+      "x < 5"
+     ],
+     "twin": {
+      "q": "Solve 4x + 1 < 2x + 9.",
+      "a": "x < 4",
+      "ms": [
+       "2x + 1 < 9",
+       "2x < 8",
+       "x < 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Tickets cost £7 each. Zoe has at most £42. Write and solve an inequality for the number of tickets, t.",
+    "7t ≤ 42, so t ≤ 6",
+    {
+     "ms": [
+      "At most: ≤",
+      "7t ≤ 42",
+      "t ≤ 6"
+     ],
+     "twin": {
+      "q": "Cakes cost £3 each. Ian has less than £24. Write and solve an inequality for the number of cakes, c.",
+      "a": "3c < 24, so c < 8",
+      "ms": [
+       "Less than: <",
+       "3c < 24",
+       "c < 8"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Ada has 3 bags of x sweets and 2 more. Bo has 1 bag and 12 more. Ada has more. Solve 3x + 2 > x + 12.",
+    "x > 5",
+    {
+     "ms": [
+      "Take x off: 2x + 2 > 12",
+      "2x > 10",
+      "x > 5"
+     ],
+     "twin": {
+      "q": "Cy has 4 bags of x sweets and 1 more. Di has 2 bags and 11 more. Cy has more. Solve 4x + 1 > 2x + 11.",
+      "a": "x > 5",
+      "ms": [
+       "2x + 1 > 11",
+       "2x > 10",
+       "x > 5"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Solve x + 20 ≥ 5x + 4.",
+    "x ≤ 4",
+    {
+     "ms": [
+      "Take x off: 20 ≥ 4x + 4",
+      "16 ≥ 4x, so 4 ≥ x",
+      "x ≤ 4"
+     ],
+     "twin": {
+      "q": "Solve 2x + 18 ≥ 5x + 6.",
+      "a": "x ≤ 4",
+      "ms": [
+       "18 ≥ 3x + 6",
+       "12 ≥ 3x",
+       "x ≤ 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Solve 6x − 5 > 2x + 9.",
+    "x > 3.5",
+    {
+     "ms": [
+      "Take 2x off: 4x − 5 > 9",
+      "4x > 14",
+      "x > 3.5"
+     ],
+     "twin": {
+      "q": "Solve 5x − 2 > x + 8.",
+      "a": "x > 2.5",
+      "ms": [
+       "4x − 2 > 8",
+       "4x > 10",
+       "x > 2.5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Taxi A: £8 plus £2 a mile. Taxi B: £4 a mile. For how many miles, m, is taxi A cheaper?",
+    "8 + 2m < 4m, so m > 4",
+    {
+     "ms": [
+      "8 + 2m < 4m",
+      "Take 2m off: 8 < 2m",
+      "m > 4"
+     ],
+     "twin": {
+      "q": "Gym A: £24 plus £2 a visit. Gym B: £5 a visit. For how many visits, v, is gym A cheaper?",
+      "a": "24 + 2v < 5v, so v > 8",
+      "ms": [
+       "24 + 2v < 5v",
+       "24 < 3v",
+       "v > 8"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A rectangle is (3x + 1) cm long and (x + 9) cm wide. The length is more than the width. Solve for x.",
+    "3x + 1 > x + 9, so x > 4",
+    {
+     "ms": [
+      "3x + 1 > x + 9",
+      "2x + 1 > 9",
+      "2x > 8, x > 4"
+     ],
+     "twin": {
+      "q": "A rectangle is (4x − 2) cm long and (2x + 6) cm wide. The length is more than the width. Solve for x.",
+      "a": "4x − 2 > 2x + 6, so x > 4",
+      "ms": [
+       "2x − 2 > 6",
+       "2x > 8",
+       "x > 4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "x is an integer and 5x + 2 < 3x + 11. What is the largest value x can take?",
+    "4",
+    {
+     "ms": [
+      "2x + 2 < 11",
+      "2x < 9, x < 4.5",
+      "Largest integer: 4"
+     ],
+     "twin": {
+      "q": "x is an integer and 4x − 1 < x + 12. What is the largest value x can take?",
+      "a": "4",
+      "ms": [
+       "3x − 1 < 12",
+       "3x < 13, x < 4.33…",
+       "4"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Solve 3(x + 2) > x + 14.",
+    "x > 4",
+    {
+     "ms": [
+      "3x + 6 > x + 14",
+      "2x + 6 > 14",
+      "2x > 8, x > 4"
+     ],
+     "twin": {
+      "q": "Solve 4(x − 1) ≤ 2x + 6.",
+      "a": "x ≤ 5",
+      "ms": [
+       "4x − 4 ≤ 2x + 6",
+       "2x − 4 ≤ 6",
+       "2x ≤ 10, x ≤ 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Ivy has £30 and saves £6 a week. Jay has £0 and saves £10 a week. After how many whole weeks does Jay have more than Ivy?",
+    "8 weeks, because 10w > 30 + 6w gives w > 7.5",
+    {
+     "ms": [
+      "10w > 30 + 6w",
+      "4w > 30, w > 7.5",
+      "8 weeks"
+     ],
+     "twin": {
+      "q": "Kim has £27 and saves £4 a week. Lee has £0 and saves £7 a week. After how many whole weeks does Lee have more than Kim?",
+      "a": "10 weeks, because 7w > 27 + 4w gives w > 9",
+      "ms": [
+       "7w > 27 + 4w",
+       "3w > 27, w > 9",
+       "10 weeks"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Hire A costs £50 plus £20 a day. Hire B costs £30 plus £25 a day. For how many days is hire A cheaper? When do they cost the same?",
+    "d > 4. They cost the same, £130, at 4 days",
+    {
+     "ms": [
+      "50 + 20d < 30 + 25d",
+      "20 < 5d, d > 4",
+      "At d = 4 both cost £130"
+     ],
+     "twin": {
+      "q": "Hire A costs £40 plus £15 a day. Hire B costs £10 plus £20 a day. For how many days is hire A cheaper? When do they cost the same?",
+      "a": "d > 6. They cost the same, £130, at 6 days",
+      "ms": [
+       "40 + 15d < 10 + 20d",
+       "30 < 5d, d > 6",
+       "At d = 6 both cost £130"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Zac solves 2x + 9 > 5x + 3 and gets x > 2. Test a value to show he is wrong, then solve it correctly.",
+    "x = 3 gives 15 > 18, which is false. Take 2x off: 9 > 3x + 3, so 6 > 3x and x < 2",
+    {
+     "ms": [
+      "Test x = 3: 15 > 18 is false",
+      "Take 2x off: 9 > 3x + 3",
+      "6 > 3x, so x < 2"
+     ],
+     "twin": {
+      "q": "Ama solves 3x + 10 ≥ 5x + 4 and gets x ≥ 3. Show she is wrong, then solve it correctly.",
+      "a": "x = 4 gives 22 ≥ 24, which is false. Correct: x ≤ 3",
+      "ms": [
+       "Test x = 4: 22 ≥ 24 is false",
+       "10 ≥ 2x + 4",
+       "6 ≥ 2x, so x ≤ 3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A square has side (x + 2) cm. An equilateral triangle has side (x + 5) cm. The square's perimeter is greater. Solve for x.",
+    "4x + 8 > 3x + 15, so x > 7",
+    {
+     "ms": [
+      "Square: 4x + 8. Triangle: 3x + 15",
+      "4x + 8 > 3x + 15",
+      "x + 8 > 15, x > 7"
+     ],
+     "twin": {
+      "q": "A square has side (x + 1) cm. A regular pentagon has side x cm. The square's perimeter is greater. Solve for x.",
+      "a": "4x + 4 > 5x, so x < 4",
+      "ms": [
+       "4x + 4 > 5x",
+       "Take 4x off: 4 > x",
+       "x < 4"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Solve 4x + 3 > 2x + 13.",
+   "a": "x > 5"
+  },
+  {
+   "q": "Taxi A costs £6 plus £2 a mile. Taxi B costs £5 a mile. For how many miles, m, is taxi A cheaper?",
+   "a": "6 + 2m < 5m, so m > 2"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Solve 5x + 1 ≤ 3x + 9.",
+   "a": "x ≤ 4"
+  },
+  {
+   "q": "Gym A costs £20 plus £3 a visit. Gym B costs £5 a visit. For how many visits, v, is gym A cheaper?",
+   "a": "20 + 3v < 5v, so v > 10"
+  }
+ ],
+ "plenary": {
+  "q": "Why do we take the smaller number of x's off both sides?",
+  "follow": "Next lesson: getting new inequalities from bar models, and which changes keep them true.",
+  "graph": {
+   "tbl": {
+    "heads": [
+     "inequality",
+     "take off",
+     "what's left"
+    ],
+    "rows": [
+     [
+      "3x + 1 < x + 9",
+      "x",
+      "2x + 1 < 9"
+     ],
+     [
+      "x + 12 > 3x + 2",
+      "x",
+      "12 > 2x + 2"
+     ],
+     [
+      "10 + 2n < 4n",
+      "2n",
+      "10 < 2n"
+     ]
+    ],
+    "widths": [
+     7,
+     4,
+     6
+    ]
+   }
+  },
+  "notes": "Taking off the smaller x term leaves a positive number of x's, so we only ever divide by a positive number and the symbol never has to change."
+ }
+}

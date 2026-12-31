@@ -568,7 +568,10 @@ const BOOKS = (() => {
   }
 
   // ---- the book as a PDF: a student copy (their work, the teacher's marking, what they put right later) and, for staff, a teacher copy (adds times, tries, what was done and class figures) ----
-  const PDFCSS = `<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"><style>
+  // the PDF uses the page's own built-in fonts (copied from its @font-face rules), so nothing is fetched from Google (30 Dec 2026)
+  const pageFonts = (fams) => { let out = ""; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+    for (const r of rules) if (r.type === 5 && fams.includes(r.style.getPropertyValue("font-family").replace(/["']/g, "").trim())) out += r.cssText + "\n"; } return out ? `<style>${out}</style>` : ""; };
+  const PDFCSS = `<style>
 @page{size:A4;margin:14mm 14mm 16mm}body{font-family:"IBM Plex Sans",Arial,sans-serif;color:#0B1F24;font-size:10.5pt}.pb{page-break-before:always}.pk{page-break-inside:avoid}
 .wm{font:700 15pt Lexend,Arial,sans-serif;color:#0F3D45}.wm span{color:#B07A12}.rh{display:flex;justify-content:space-between;align-items:baseline;font-size:9pt;color:#4F6267;border-bottom:1px solid #DCE3E5;padding-bottom:4px;margin-bottom:10px}
 .cv h1{font:600 40pt/1.05 Lexend,Arial,sans-serif;margin:6px 0 4px;letter-spacing:-.5px}.cv .u{display:flex;align-items:center;gap:12px;margin:26px 0 22px;font:500 17pt Lexend,Arial,sans-serif;color:#0F3D45}.cv .u i{display:block;width:44px;height:5px;background:#F2B33D;border-radius:3px}
@@ -620,7 +623,7 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
       return `<div class="pb">${strip}${head()}<div class="lh"><div class="s">${E(unitName(b.unit, b.unitTitle))}, lesson ${E(lessonNo(x.c.lesson))}</div><h1>${E(x.c.title)}</h1><div class="s">Handed in ${E(day(x.c.at))}.${r.has ? ` ${r.f} of ${r.tried} right first time${fixed ? `, ${fixed} put right later` : ""}.` : ""}${teacher && x.c.cs && x.c.cs.rf !== null && x.c.cs.rf !== undefined ? ` Class: ${Math.round(x.c.cs.rf)}%.` : ""}</div></div>
         ${r.g.length ? `<div class="rib">${r.g.map((g) => `<div><div class="bar"><i style="width:${Math.round((100 * g.f) / g.q)}%"></i><em style="left:${Math.round((100 * g.f) / g.q)}%;width:${Math.round((100 * g.l) / g.q)}%"></em></div><b>${E(g.name)}</b><br>${g.f} of ${g.q} first time</div>`).join("")}</div>` : ""}${x.html}</div>`; }).join("");
     const next = `<div class="pb">${head()}${progressHTML(b, you)}</div>`;
-    return `${PDFCSS}<div>${cover}${lessons}${next}</div>`;
+    return `${pageFonts(["Lexend", "IBM Plex Sans"])}${PDFCSS}<div>${cover}${lessons}${next}</div>`;
   }
 
   // ---- one question from a book, as the book shows it (their working, the teacher's pen and words, what they did later), for the Feedback page ----
