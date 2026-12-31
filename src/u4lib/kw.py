@@ -98,4 +98,9 @@ KW = {
    ["المقطع الصادي", "y-অক্ষের ছেদবিন্দু", "y轴截距", "Ordonnée à l'origine", "Punkt przecięcia z osią y", "Ordenada na origem", "Intersecția cu axa Oy", "Ordenada en el origen", "y-kesişim noktası", "Точка перетину з віссю y", "y محور کا قطع"]),
  "linear equation": k("Linear equation", "An equation whose graph is a straight line.", "y = 2x + 1", "An equation whose graph is a straight line, such as y = 2x + 1.",
    ["معادلة خطية", "রৈখিক সমীকরণ", "一次方程（直线方程）", "Équation linéaire", "Równanie liniowe", "Equação linear", "Ecuație liniară", "Ecuación lineal", "Doğrusal denklem", "Лінійне рівняння", "خطی مساوات"]),
+ # U4-L11 Equation of a line (3) (translations from J's earlier L11)
+ "undefined": k("Undefined", "Has no answer. A vertical line's gradient is undefined: the run is 0, and you can't divide by 0.", "5 ÷ 0 has no answer", "Has no answer, like dividing by 0.",
+   ["غير معرّف", "অসংজ্ঞায়িত", "无定义", "Non défini", "Nieokreślony", "Indefinido", "Nedefinit", "Indefinido", "Tanımsız", "Невизначений", "غیر متعین"]),
+ "rate of change": k("Rate of change", "How much one amount changes for each 1 of another. In real life, it's the gradient.", "C = 2d + 3: £2 for each mile", "How much one amount changes for each 1 of another.",
+   ["معدل التغير", "পরিবর্তনের হার", "变化率", "Taux de variation", "Tempo zmian", "Taxa de variação", "Rata de variație", "Tasa de cambio", "Değişim oranı", "Швидкість зміни", "تبدیلی کی شرح"]),
 }
