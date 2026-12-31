@@ -243,7 +243,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 139 | y7-u17-l7 | Percentages greater than 100% | ☐ |
 | 140 | y7-u17-l8 | Percentage increase and decrease | ☐ |
 
-## Year 8 (116 of 128 built)
+## Year 8 (117 of 128 built)
 
 ### Year 8 Unit 1: Sequences
 
@@ -288,7 +288,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 
 | # | Lesson | Title | Status |
 |---|---|---|---|
-| 25 | u4-l1 | Coordinate grids | ☐ |
+| 25 | u4-l1 | Coordinate grids | ✅ |
 | 26 | u4-l2 | Coordinate grid geometry | ☐ |
 | 27 | u4-l3 | Coordinate grid inequalities | ☐ |
 | 28 | u4-l4 | Lattice points | ☐ |
