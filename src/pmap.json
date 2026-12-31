@@ -6408,5 +6408,54 @@
   "gold-4": [
    "0-red-2"
   ]
+ },
+ "u4-l5": {
+  "bronze-0": [
+   "0-green-0",
+   "0-green-1"
+  ],
+  "bronze-1": [
+   "0-green-2"
+  ],
+  "bronze-2": [
+   "1-green-0"
+  ],
+  "bronze-3": [
+   "0-green-3",
+   "0-green-4"
+  ],
+  "bronze-4": [
+   "1-green-1"
+  ],
+  "silver-0": [
+   "0-yellow-0"
+  ],
+  "silver-1": [
+   "0-red-1"
+  ],
+  "silver-2": [
+   "1-yellow-2"
+  ],
+  "silver-3": [
+   "1-red-3"
+  ],
+  "silver-4": [
+   "1-yellow-4"
+  ],
+  "gold-0": [
+   "1-red-0"
+  ],
+  "gold-1": [
+   "0-red-2"
+  ],
+  "gold-2": [
+   "0-yellow-3"
+  ],
+  "gold-3": [
+   "1-red-2"
+  ],
+  "gold-4": [
+   "1-red-3"
+  ]
  }
 }
