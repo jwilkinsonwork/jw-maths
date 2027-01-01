@@ -3,7 +3,7 @@
 import { Refused } from "./requests.js";
 import { CLASS_IS, FOR_CLASS, aboutClass, namesIn } from "./classes.js";
 import { HAS_LEFT } from "./access.js";
-import { classDates, dueDates, MISTAKEN, openedBy, showDue } from "./due.js";
+import { classDates, dueDates, COUNTS, openedBy, showDue } from "./due.js";
 import { classStatuses } from "./completion.js";
 import { lessonName } from "./lessonIds.js";
 import { IS_NEW } from "./notes.js";
@@ -37,16 +37,17 @@ export async function teacher(t) {
     `select ${CLASS_IS} from classes c join class_staff cs on cs.class_id = c.id and cs.staff_id = $1
       where exists (select 1 from class_students m where m.class_id = c.id)`, [ctx.personId])).rows.sort(byName);
   const ids = classes.map((c) => c.id), of = (rows) => { const by = Map.groupBy(rows, (r) => r.class_id); return (id) => by.get(id) || []; };
-  // each lesson the first time it counted as taught, the latest first; and each lesson set, the latest first
+  // each lesson the first time it counted as taught, the latest first; and each lesson set, the latest first. counts: false for what was
+  // said of a lesson before it was marked "Don't count it" (due.js)
   const taught = of((await db.query(
-    `select x.class_id, x.lesson, x.at, i.title, i.place, i.unit, i.unit_place, i.year_group, i.subject
-       from (select class_id, upper(lesson_id) as lesson, min(at) as at from taught y where class_id = any($1) and not ${MISTAKEN("y")} group by 1, 2) x left join lesson_info i on i.lesson_id = x.lesson
+    `select x.class_id, x.lesson, x.counts, x.at, i.title, i.place, i.unit, i.unit_place, i.year_group, i.subject
+       from (select y.class_id, upper(y.lesson_id) as lesson, ${COUNTS("y")} as counts, min(y.at) as at from taught y where y.class_id = any($1) group by 1, 2, 3) x left join lesson_info i on i.lesson_id = x.lesson
       order by x.at desc, i.unit_place desc nulls last, i.place desc nulls last, x.lesson`, [ids])).rows);
   const sets = of((await db.query(
     `select * from (select distinct on (s.class_id, upper(s.lesson_id)) s.class_id, upper(s.lesson_id) as lesson, s.set_at, s.id, s.lesson_title, i.title, i.place, i.unit_place, i.year_group
         from set_lessons s left join lesson_info i on i.lesson_id = upper(s.lesson_id) where s.class_id = any($1) order by s.class_id, upper(s.lesson_id), s.set_at desc, s.id) x order by set_at desc, id`, [ids])).rows);
   const dates = await classDates(db, ids, [...new Set(ids.flatMap((id) => [...sets(id), ...taught(id)].map((s) => s.lesson)))]);
-  const counted = new Map(ids.map((id) => [id, taught(id).filter((r) => dates.about(id, r.lesson).counted)])); // not the ones marked "Don't count it"
+  const counted = new Map(ids.map((id) => [id, taught(id).filter((r) => r.counts)]));
   const names = new Map();
   for (const c of classes) names.set(c.id, await namesIn(db, c.id));
   const support = await supportIn(db, { classes, names, taught, counted, dates, now });
@@ -101,7 +102,7 @@ const workOf = async (db, ids) => (await db.query(
     order by m.class_id, h.student_id, upper(h.lesson_id), h.draft, h.handed_in_at desc, h.created_at desc, h.id`, [ids])).rows;
 
 // Students to support in each class, in one unit. taught: each class's lessons when they first counted as taught. counted: the
-// same, without any marked "Don't count it". dates: from classDates. A lesson's deadline is the class's, or the student's own if
+// same, without what was said of a lesson before it was marked "Don't count it". dates: from classDates. A lesson's deadline is the class's, or the student's own if
 // they have a later one (due.js).
 // Work missing leaves out (J, 30 and 31 Dec 2026): a lesson done on paper or marked "Don't count it", for everyone; and for one
 // student, a lesson they're excused from, or that was taught before they joined the class. -> (class) => { unit, count }

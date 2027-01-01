@@ -194,7 +194,7 @@ test("two independent settings: level from the Students tab as stored, gap_level
 
 test("retire list (open decision): nothing retired by default; each feature's rows are counted", async () => {
   assert.deepEqual(Object.fromEntries(Object.entries(first.retire).map(([f, x]) => [f, x.rows])),
-    { "fix-my-mistakes": 3, "skip-requests": 1, "daily-auto-set": 2, "outstanding-work": 1, "book-questions": 1, "practise-a-lesson": 0 });
+    { "fix-my-mistakes": 3, "skip-requests": 1, "daily-auto-set": 2, "outstanding-work": 0, "book-questions": 1, "practise-a-lesson": 0 });
   assert.ok(Object.values(first.retire).every((x) => !x.retired));
   assert.equal(await count(db.admin, "select count(*) as n from question_feedback where school_id = $1", [C]), 6);
 });

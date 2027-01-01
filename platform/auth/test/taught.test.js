@@ -415,6 +415,23 @@ test("a status is \"on paper\" only if the tap that counts says so, not one befo
   await t.admin.query("delete from not_counted");
 });
 
+// J, 1 Jan 2027, fifth round: it can be noticed live again once a teacher has set it, and only opening it since the dismissal counts
+test("a dismissed lesson that a teacher has set is noticed again, but not from pages that were open before it was dismissed", async () => {
+  await t.admin.query("delete from lesson_checks");
+  const loads = (...who) => Promise.all(who.map((i) => pupils[i].api("/lesson/load", { lesson: L })));
+  await loads(1, 2, 3, 4); await opens(1, 2, 3, 4); assert.deepEqual(await notice(), yes());
+  at("2027-01-12T10:10:00Z"); assert.equal((await p.teacher.api("/taught/dont-count", { cls: c8, lesson: L, dismissed: true })).status, 200);
+  assert.deepEqual(await notice(), [], "dismissed");
+  at("2027-01-12T10:12:00Z"); await setDate("2027-01-20T08:00:00Z");
+  assert.deepEqual(await notice(), [], "the same four pages are still open");
+  assert.deepEqual((await p.teacher.api("/taught/lesson", { cls: c8, lesson: L })).json.taught, null);
+  await loads(1, 2, 3); await opens(1, 2, 3); assert.deepEqual(await notice(), [], "three of the six have opened it again");
+  at("2027-01-12T10:15:00Z"); await loads(4); await opens(4); assert.deepEqual(await notice(), yes());
+  assert.deepEqual((await p.teacher.api("/taught/lesson", { cls: c8, lesson: L })).json.taught, { at: "2027-01-12T10:15:00.000Z", how: "live" });
+  assert.deepEqual(await notice(), [], "only once");
+  await t.admin.query("delete from not_counted"); await t.admin.query("delete from lesson_checks");
+});
+
 test("the button: the class's teachers and the school admin only, for a real lesson", async () => {
   const no = async (who, body, status, error) => { const r = await tap(who, true, body); assert.deepEqual([r.status, r.json.error], [status, error], `${who} ${JSON.stringify(body)}`); };
   await no("leader", {}, 403, "not-your-class");

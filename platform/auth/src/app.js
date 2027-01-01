@@ -18,6 +18,7 @@ import * as testViews from "./testViews.js";
 import * as liveLessons from "./liveLessons.js";
 import * as taught from "./taught.js";
 import * as attendance from "./attendance.js";
+import * as dontCount from "./dontCount.js";
 import * as marking from "./marking.js";
 import * as boards from "./boards.js";
 import * as leaving from "./leaving.js";
@@ -85,6 +86,7 @@ export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
     "/taught/lesson": schoolRequest(school, attendance.lessonView),
     "/taught/absent": schoolRequest(school, attendance.mark, { post: true }),
     "/taught/button": schoolRequest(school, taught.button, { post: true }),
+    "/taught/dont-count": schoolRequest(school, dontCount.change, { post: true }),
     "/live/open": schoolRequest(school, liveLessons.open, { post: true, hold: true }),
     "/live/close": schoolRequest(school, liveLessons.close, { post: true }),
     "/live/cant-connect": schoolRequest(school, liveLessons.cantConnect, { post: true }),

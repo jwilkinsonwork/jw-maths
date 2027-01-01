@@ -57,7 +57,7 @@ IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platf
 - `--dry-run` does everything inside a transaction and rolls it back. It can't add a school.
 - `--brake-override "<reason>"` lets a deliberate run past the brake (e.g. retiring a feature). It needs a reason, which is recorded in `import_runs.brake_override` and in the run's `company_log` entry.
 - `--properties`, `--handin-log` and `--config` are optional. The report (text and JSON) goes to `--report-dir` (default `import-reports/`, not committed: it can hold staff usernames). Exit code 0 means saved (or a dry run that passed); 1 means stopped, nothing saved.
-- `--config` is a JSON file: `retire` (features whose rows go to archive: `fix-my-mistakes`, `skip-requests`, `daily-auto-set`, `outstanding-work`, `book-questions`, `practise-a-lesson`), `academicYear`, `yearStart`.
+- `--config` is a JSON file: `retire` (features whose rows go to archive: `fix-my-mistakes`, `skip-requests`, `daily-auto-set`, `outstanding-work`, `book-questions`, `practise-a-lesson`), `academicYear`, `yearStart`. `outstanding-work` has no rows of its own now: Excused and Not counted are always imported.
 
 **properties.json** (to be added to the Export by the lessons chat): one JSON object holding only these script properties for the school being exported, under their plain names (without the `S|<school>|` prefix): `ACCOUNTS`, `OWNER_USER`, `PERMS`, `CLASS_OWNERS`, `SETTINGS`, `CLASS_RULES`, `HOLIDAYS`, `LESSON_LINKS` (the lessons on students' pages, with all its pieces joined into one list; unit tests are made from it). A value may be the stored JSON text or the parsed value. `ACCOUNTS` entries must not have `s` or `h` (key hashes), and no property named like a key, secret, token or password may be in the file: the run stops before touching the database if either is there. Any other property is listed as rejected.
 
@@ -70,6 +70,8 @@ If the permissions page was never saved, leave `PERMS` out or make it null. For 
 4. Rows an earlier import made that this one didn't: removed only when their sheet row is gone, or now lands somewhere else (another table, archive, another student). If the sheet row is still there but rejected this time (e.g. it no longer matches a student), the row is kept and listed in the report. Students, classes and staff are never removed (listed instead), nor are errors. `import_sources` holds, for each row the import made, a hashed fingerprint of its sheet row (the tab and the cells that identify the row), which is how a run tells.
 5. The brake: if the removals would take more than 5% of a table's rows for the school and more than 20 rows, the run stops and nothing is saved, unless it was given `--brake-override` with a reason.
 6. Checks that every row it planned is in the database and that no row it made is left over (except those kept), then saves and records the run in `import_runs`.
+
+**Lessons marked "Don't count it"** (the Not counted tab) come over as dismissed (J, 1 Jan 2027). The report lists each one under its own heading: class, lesson, when it was pressed and by whom, its row, and whether the lesson was set for that class before or since. **J checks each one,** because some may have been pressed for a lesson that really was taught. The run stops if one isn't in the database just as it's listed. During the parallel run today's sheet is the record, so one undone on the new platform comes back with the next import, until its row is taken out of the sheet.
 
 Levels: `student_levels.level` comes from the Students tab "Level" as stored (blank = the class's level, left empty) and `student_levels.gap_level` from Gap targets as Target + 1 (no row = 2), both for maths. They are independent settings, so nothing is compared.
 
@@ -225,6 +227,9 @@ Migration `0028`: `note_replies.opened_before`. Only the import fills it in, so 
 
 ## Lessons done on paper (step 6b)
 Migration `0027`: `taught.paper` and `taught.online_from`, on the row a teacher's "Mark as taught" makes. Rules: `platform/auth/README.md`, "Taught and absent".
+
+## "Don't count it" and its Undo (step 6b)
+Migration `0029`: what a dismissal changed, kept so that Undo can put it back. `not_counted_kept` has one row for each student it changed something for: when they'd opened the lesson, when they were checked, and their row of `gap` for each topic that came off. `not_counted.do_now` is the lesson's Do Now from before, if a new one has been made since. They go with the dismissal, and a student's rows with the student. Rules: `platform/auth/README.md`, "Taught and absent".
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

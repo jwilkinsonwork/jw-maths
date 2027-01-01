@@ -8,12 +8,12 @@
 import { Refused } from "./requests.js";
 import { classToRead, classTaughtBy } from "./access.js";
 import { settingsFor } from "./settings.js";
-import { MISTAKEN, DISMISSED_AT, IS_DISMISSED } from "./due.js";
+import { COUNTS, DISMISSED_AT, DISMISSED_BY, NOT_TAUGHT_SINCE } from "./due.js";
 import { lastMidnight } from "./london.js";
 import { lessonId } from "./lessons.js";
 import { namesIn, aboutClass, CLASS_IS, FOR_CLASS, LESSON_CLASS } from "./classes.js";
 import { lessonName } from "./lessonIds.js";
-import { MODES, RETAUGHT, split, lessonsDone, moveOn, candidates, pick, undo, putOnShow } from "./doNowRules.js";
+import { MODES, RETAUGHT, split, lessonsDone, moveOn, candidates, pick, undo, usedAgain, putOnShow } from "./doNowRules.js";
 
 const ms = (d) => (d ? new Date(d).getTime() : 0), date = (v) => (v ? new Date(v) : null);
 const OWN = [null, null, null, null]; // the lesson's own four questions
@@ -55,17 +55,18 @@ async function historyOf(db, classId, lesson, { sets, cycle, now }) {
   const elsewhere = new Set((await db.query("select lesson_id from lesson_info where subject <> (select subject from classes where id = $1)", [classId])).rows.map((r) => r.lesson_id)); // another subject's lessons
   const inBank = new Set((await db.query("select distinct lesson_id from do_now_questions")).rows.map((r) => r.lesson_id));
   // when the class did each lesson: taught in a lesson (noticed, or their teacher said so), or when the second student started (the only one, if there's one).
-  // One marked "Don't count it" and then "Mark as taught": from that press, not from when it was opened by mistake or from the
-  // work left then (J, 1 Jan 2027). While it's dismissed, nothing from it goes in a Do Now: not as a recent lesson, nor a question
-  // that's due back, nor one with a misconception tag. Today's code does use it, which J agreed to change (1 Jan 2027, D4)
-  const dismissed = new Set((await db.query(`select distinct upper(y.lesson_id) as lesson from not_counted y where y.class_id = $1 and ${IS_DISMISSED("y.class_id", "upper(y.lesson_id)")}`, [classId])).rows.map((r) => r.lesson));
+  // One marked "Don't count it" that counts again: only from when it was noticed live again, marked as taught, or handed in by more than
+  // half the class, never from the work students left in it (J, 1 Jan 2027). Until then nothing from it goes in a Do Now: not as a recent
+  // lesson, nor a question that's due back, nor one with a misconception tag. Today's code does use it, which J agreed to change (1 Jan 2027, D4)
+  const dismissed = new Set((await db.query(`select distinct upper(y.lesson_id) as lesson from not_counted y where y.class_id = $1 and ${NOT_TAUGHT_SINCE("y.class_id", "upper(y.lesson_id)")}`, [classId])).rows.map((r) => r.lesson));
   const leftOut = (l) => elsewhere.has(l) || dismissed.has(l);
   const started = new Map();
   for (const r of (await db.query(
     `select lesson_id as lesson, min(at) as at from (
-       select $2::uuid as class_id, lesson as lesson_id, at from (select lesson, at, row_number() over (partition by lesson order by at) as n, count(*) over (partition by lesson) as students
+       select $2::uuid as class_id, lesson as lesson_id, at, false as said from (select lesson, at, row_number() over (partition by lesson order by at) as n, count(*) over (partition by lesson) as students
          from (select upper(h.lesson_id) as lesson, min(h.handed_in_at) as at from handins h where h.student_id = any($1) and ${FOR_CLASS("h", "$2")} group by h.student_id, 1) firsts) x where n = least(2, students)
-       union all select class_id, upper(lesson_id), at from taught where class_id = $2 and how in ('live', 'button')) y where not ${MISTAKEN("y")} group by 1`, [students, classId])).rows) if (inBank.has(r.lesson) && !leftOut(r.lesson)) started.set(r.lesson, ms(r.at));
+       union all select class_id, upper(lesson_id), at, true from taught z where class_id = $2 and (how in ('live', 'button') or ${DISMISSED_AT("z.class_id", "upper(z.lesson_id)")} is not null)) y
+      where ${COUNTS("y")} and (said or ${DISMISSED_AT("y.class_id", "upper(y.lesson_id)")} is null) group by 1`, [students, classId])).rows) if (inBank.has(r.lesson) && !leftOut(r.lesson)) started.set(r.lesson, ms(r.at));
   const tags = (await openTags(db, students, classId)).filter((x) => !leftOut(x.lesson));
 
   // the lessons that can matter: the last five, tagged ones, and ones with a question in the cycle
@@ -100,22 +101,16 @@ async function copyOf(db, { src, ver }) {
   return v && { q: v.q, a: v.a, parts: v.p, graph: v.g || null, line: v.line || null };
 }
 
-// A new Do Now for this class and lesson, in place of the one it had. The class must be locked.
-async function make(t, classId, lesson, mode, threshold) {
-  const { db } = t, now = t.now();
+// every Do Now the class has had, and where each question is in its cycle (doNowRules.js)
+async function soFar(db, classId) {
   const sets = (await db.query("select lesson_id, questions, made_at, checked_at from do_now_sets where class_id = $1 order by made_at, id", [classId])).rows
     .map((r) => ({ lesson: r.lesson_id, made: ms(r.made_at), questions: r.questions, checked: ms(r.checked_at) }));
   const cycle = new Map((await db.query("select * from do_now_cycle where class_id = $1 order by created_at, id", [classId])).rows.map((r) => [r.question, {
     status: r.status, shown: r.times_shown || 0, last: ms(r.last_shown), pct: r.last_pct_wrong === null ? null : Number(r.last_pct_wrong), next: ms(r.next_check), title: r.lesson_title, label: r.which_question,
   }]));
-  undo({ cycle }, sets.find((s) => s.lesson === lesson));
-  let questions = OWN;
-  if (mode !== "spaced") {
-    const h = await historyOf(db, classId, lesson, { sets, cycle, now }), cls = { sets, cycle, ...h };
-    moveOn(cls, lesson, h.answers, { now, threshold });
-    questions = putOnShow(cls, mode, pick(mode, candidates(cls, lesson, { now, threshold }), now), now);
-    for (const q of questions) if (q) Object.assign(q, await copyOf(db, q)); // its own copy: publishing doesn't change it (J, 25 Dec 2026)
-  }
+  return { sets, cycle };
+}
+async function saveCycle(db, classId, cycle, now) {
   for (const [question, x] of cycle) {
     if (!x.changed) continue;
     await db.query(
@@ -125,11 +120,41 @@ async function make(t, classId, lesson, mode, threshold) {
          last_shown = excluded.last_shown, last_pct_wrong = excluded.last_pct_wrong, next_check = excluded.next_check, updated_at = excluded.updated_at`,
       [classId, question, x.title, x.label, x.status, x.shown, date(x.last), x.pct, date(x.next), date(now)]);
   }
+}
+const useSet = async (db, classId, lesson, { mode, questions, made, checked = 0 }) => (await db.query(
+  `insert into do_now_sets (school_id, class_id, lesson_id, mode, questions, made_at, checked_at) values (app_school_id(), $1, $2, $3, $4, $5, $6)
+   on conflict (class_id, lesson_id) do update set mode = excluded.mode, questions = excluded.questions, made_at = excluded.made_at, checked_at = excluded.checked_at
+   returning lesson_id, mode, questions, made_at, checked_at`, [classId, lesson, mode, JSON.stringify(questions), date(made), date(checked)])).rows[0];
+const tellPages = ({ ctx, live, after, now }, classId, lesson, set) => after(() => live.doNow({ school: ctx.schoolId, cls: classId, lesson, made: ms(set.made_at), at: now() }));
+
+// A new Do Now for this class and lesson, in place of the one it had. The class must be locked.
+async function make(t, classId, lesson, mode, threshold) {
+  const { db } = t, now = t.now(), { sets, cycle } = await soFar(db, classId);
+  undo({ cycle }, sets.find((s) => s.lesson === lesson));
+  let questions = OWN;
+  if (mode !== "spaced") {
+    const h = await historyOf(db, classId, lesson, { sets, cycle, now }), cls = { sets, cycle, ...h };
+    moveOn(cls, lesson, h.answers, { now, threshold });
+    questions = putOnShow(cls, mode, pick(mode, candidates(cls, lesson, { now, threshold }), now), now);
+    for (const q of questions) if (q) Object.assign(q, await copyOf(db, q)); // its own copy: publishing doesn't change it (J, 25 Dec 2026)
+  }
+  await saveCycle(db, classId, cycle, now);
   for (const s of sets) if (s.changed) await db.query("update do_now_sets set questions = $3, checked_at = $4 where class_id = $1 and lesson_id = $2", [classId, s.lesson, JSON.stringify(s.questions), date(s.checked)]);
-  return (await db.query(
-    `insert into do_now_sets (school_id, class_id, lesson_id, mode, questions, made_at) values (app_school_id(), $1, $2, $3, $4, $5)
-     on conflict (class_id, lesson_id) do update set mode = excluded.mode, questions = excluded.questions, made_at = excluded.made_at, checked_at = null
-     returning lesson_id, mode, questions, made_at, checked_at`, [classId, lesson, mode, JSON.stringify(questions), date(now)])).rows[0];
+  return useSet(db, classId, lesson, { mode, questions, made: now });
+}
+// It's about to be replaced because it was made by mistake (D1): kept with the "Don't count it", for that button's Undo
+const keepOld = (db, classId, lesson) => db.query(
+  `update not_counted set do_now = (select jsonb_build_object('mode', s.mode, 'questions', s.questions, 'made', s.made_at, 'checked', s.checked_at) from do_now_sets s where s.class_id = $1 and s.lesson_id = $2)
+    where id = ${DISMISSED_BY("$1", "$2")}`, [classId, lesson]);
+// "Don't count it" has been taken back (dontCount.js): the lesson has the Do Now it had before. kept: as keepOld has it
+export async function putBack(t, classId, lesson, kept) {
+  const { db } = t, set = { ...kept, made: ms(kept.made), checked: ms(kept.checked) };
+  await lockClass(db, classId);
+  const { sets, cycle } = await soFar(db, classId);
+  undo({ cycle }, sets.find((s) => s.lesson === lesson));
+  usedAgain({ cycle }, set);
+  await saveCycle(db, classId, cycle, t.now());
+  tellPages(t, classId, lesson, await useSet(db, classId, lesson, set));
 }
 
 // ---------- requests ----------
@@ -167,7 +192,8 @@ export async function get(t) {
   if (!set && !cls.teaches) return { ...about, made: null, mode: null, def: mode, qs: null };
   if (!set) {
     await lockClass(db, cls.id);
-    set = await current(t, cls.id, lesson) ?? await make(t, cls.id, lesson, mode, threshold);
+    set = await current(t, cls.id, lesson);
+    if (!set) { await keepOld(db, cls.id, lesson); set = await make(t, cls.id, lesson, mode, threshold); }
   }
   return { ...about, ...(await show(db, set, mode)) };
 }
@@ -176,14 +202,15 @@ export async function get(t) {
 // usual } -> as get. Students who have the lesson open are told at once through the live database, and by their next save if
 // that can't be reached.
 export async function change(t) {
-  const { ctx, db, input, live, after, now } = t;
+  const { db, input } = t;
   const cls = await classTaughtBy(t, input.cls), lesson = await realLesson(db, input.lesson);
   const wanted = input.mode ?? null;
   if (wanted !== null && !MODES.includes(wanted)) throw new Refused(400, "mode");
   await lockClass(db, cls.id);
   const { mode, threshold } = await usual(db, cls.id);
   const set = await make(t, cls.id, lesson, wanted ?? mode, threshold);
-  after(() => live.doNow({ school: ctx.schoolId, cls: cls.id, lesson, made: ms(set.made_at), at: now() }));
+  await db.query("update not_counted set do_now = null where class_id = $1 and upper(lesson_id) = $2 and do_now is not null", [cls.id, lesson]); // their choice stands, whatever is undone
+  tellPages(t, cls.id, lesson, set);
   return { lesson, cls: aboutClass(cls), ...(await show(db, set, mode)) };
 }
 

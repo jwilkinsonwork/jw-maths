@@ -36,7 +36,7 @@ const LESSON_PARTS = [{ type: "donow", questions: ["dn0", "dn1", "dn2", "dn3"] }
 const day = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h, 0, 0)); // December 2026
 
 // rows in every table that is about a student
-async function studentRows(c, sc, st, cls, teacher, classNote) {
+async function studentRows(c, sc, st, cls, teacher, classNote, dismissed) {
   const s = { school_id: sc, student_id: st.id };
   await ins(c, "sign_ins", { ...s, class_id: cls.id, what: "Signed in", at: day(1) });
   await ins(c, "sign_ins", { ...s, class_id: cls.id, what: "Opened lesson", lesson_id: "MA-Y8-U1-L1", at: day(1, 10) });
@@ -53,6 +53,7 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "lesson_checks", { ...s, lesson_id: "MA-Y8-U1-L1", opened_at: day(1), checked_at: day(2), checked_why: "handed-in", save_no: 1 });
   await ins(c, "lesson_checks", { ...s, lesson_id: "MA-Y8-U1-L5", counted_at: day(7), checked_at: day(7), checked_why: "due", save_no: 0 }); // never opened, but there
   await ins(c, "absences", { ...s, class_id: cls.id, lesson_id: "MA-Y8-U1-L5", mark: "here", by_staff_id: teacher.id, at: day(4) });
+  await ins(c, "not_counted_kept", { ...s, not_counted_id: dismissed.id, opened_at: day(2) });
   await ins(c, "lesson_completion", { ...s, lesson_id: "MA-Y8-U1-L1", version: "test", save_no: 1, started: true, counts: J(LESSON_PARTS.map((p) => ({ type: p.type, colour: p.colour, lo: p.lo, of: p.questions.length, done: p.questions.length, right: 0, wrong: 0 }))) });
   await ins(c, "lesson_completed", { ...s, lesson_id: "MA-Y8-U1-L1", class_id: cls.id, completed_at: day(2), level: 1, rules: J({ doneGreen: 70 }) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "MA-Y8-U1-L1", unit: "MA-Y8-U1", unit_title: "Sequences", lesson_title: "Number grid sequences", draft: false, summary: "7 of 9 right first time", stats: J({ rf: 7, tot: 9 }), results: J({ rf: 7, tot: 9 }), book_path: `${sc}/books/${st.id}/ma-y8-u1-l1.html`, handed_in_at: day(2) });
@@ -124,7 +125,7 @@ async function seedSchool(c, S, co) {
   await ins(c, "do_now_cycle", { school_id: sc, class_id: c8.id, question: "MA-Y8-U1-L1|a0-green-1", lesson_title: "Number grid sequences", which_question: "L.O.1 green Q2", status: "Secured", times_shown: 2, last_shown: day(2), last_pct_wrong: 20, next_check: day(16), updated_at: day(2) });
   await ins(c, "taught", { school_id: sc, class_id: c8.id, lesson_id: "MA-Y8-U1-L1", at: day(1) });
   await ins(c, "taught", { school_id: sc, class_id: c8.id, lesson_id: "MA-Y8-U1-L5", at: day(4), how: "button", by_staff_id: teacher.id });
-  await ins(c, "not_counted", { school_id: sc, class_id: c8.id, lesson_id: "MA-Y8-U1-L4", by_staff_id: teacher.id, at: day(3) });
+  const dismissed = await ins(c, "not_counted", { school_id: sc, class_id: c8.id, lesson_id: "MA-Y8-U1-L4", by_staff_id: teacher.id, at: day(3) });
   const classNote = await ins(c, "notes", { school_id: sc, class_id: c8.id, text: "Homework is on the board.", needs_answer: false, sent_by_staff_id: teacher.id, sent_at: day(4) });
   await ins(c, "errors", { school_id: sc, staff_id: teacher.id, place: "staff", version: "test", message: "Staff page test error", at: day(4) });
   await ins(c, "archive", { school_id: sc, class_id: c8.id, source: "Hand-in log", row: J({ Lesson: "MA-Y8-U1-L1", Class: "8X2", Handed: 24 }) });
@@ -139,8 +140,8 @@ async function seedSchool(c, S, co) {
   await ins(c, "connection_checks", { school_id: sc, by_staff_id: admin.id, worked: true, at: day(1) });
 
   // the first two students have rows in every student table
-  await studentRows(c, sc, rich, rich.cls, teacher, classNote);
-  await studentRows(c, sc, second, second.cls, teacher, classNote);
+  await studentRows(c, sc, rich, rich.cls, teacher, classNote, dismissed);
+  await studentRows(c, sc, second, second.cls, teacher, classNote, dismissed);
 
   // company access and company log (made up), including entries about the first student
   const access = await ins(c, "company_access", { school_id: sc, company_user_id: co.id, reason: "Fixing the 8X2 class list", opened_at: day(12), expires_at: day(12, 10) });
