@@ -83,7 +83,12 @@ test("Mark as taught is offered for a lesson marked \"Don't count it\", makes it
   const says = p.getByRole("main").getByRole("status"), mark = p.getByRole("button", { name: "Mark as taught" }), box = p.getByRole("dialog");
   const press = async () => { await mark.click(); await box.getByRole("button", { name: "Mark as taught" }).click(); await box.waitFor({ state: "detached" }); await says.getByText("Online, due Monday").waitFor(); };
   await mark.waitFor(); assert.equal(await p.getByRole("button", { name: "Undo" }).count(), 0);
-  await press(); await p.getByRole("button", { name: "Undo" }).click(); await mark.waitFor();
+  // undone while Home is still getting the press: it mustn't be left showing that
+  let slow, seen; const caught = new Promise((ok) => { seen = ok; });
+  await p.route("**/api/home/teacher", async (r) => { if (slow) return r.continue(); const response = await r.fetch(); slow = () => r.fulfill({ response }); seen(); });
+  await press(); await caught; await p.getByRole("button", { name: "Undo" }).click(); await mark.waitFor();
+  await slow(); await p.getByRole("link", { name: "Home", exact: true }).click(); await card.getByText("Last taught: Unit 5, Lesson 5").waitFor({ timeout: 5000 });
+  await card.getByRole("link", { name: "Teach for 8A" }).click(); await mark.waitFor();
   assert.equal((await t.admin.query("select 1 from taught where class_id = $1 and how = 'button'", [cls])).rowCount, 0);
   await press(); await p.getByRole("link", { name: "Home", exact: true }).click(); await card.getByText("Unit 5, Lesson 7").waitFor();
   assert.match((await card.innerText()).replace(/\s+/g, " "), /Last taught: Unit 5, Lesson 6: /);

@@ -1072,6 +1072,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **A dismissed lesson's page offers "Mark as taught".** Before, it said "Taught" if the mistake had been noticed live, so there was nothing to press.
 - **Nobody is asked who was absent,** as when the press is the only sign a lesson was taught (step 5's rule).
 - **"Done on paper" works here too.** Marked "Don't count it" again after the press, the lesson is dismissed again.
+- **A fault from PR 14, found by testing Undo and fixed:** if Home was already getting its figures when something changed, it didn't ask for them again. So pressing "Mark as taught" and then Undo quickly could leave Home showing the lesson as taught for up to two minutes. It now asks again.
 
 **Placeholders, and what fills them**
 
