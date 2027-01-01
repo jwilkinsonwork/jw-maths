@@ -17,12 +17,13 @@ export const DEFAULT_CONFIG = {
   yearStart: "2026-09-01T00:00:00.000Z", // an academic year starts on 1 September
 };
 
-// The retire list's features and their rows (agreed with J, 21 Dec 2026). Excused and Taught are never retired.
+// The retire list's features and their rows (agreed with J, 21 Dec 2026). Excused and Taught are never retired, and nor is Not counted:
+// a lesson marked "Don't count it" comes over dismissed, and the report lists each one (J, 1 Jan 2027).
 export const RETIRE_FEATURES = {
   "fix-my-mistakes": "Question feedback rows of kind fix, fixans, fixmark",
   "skip-requests": "Question feedback rows of kind skip",
   "daily-auto-set": "Redo rows set by auto or auto:wrong",
-  "outstanding-work": "Not counted rows (Excused stays: \"what you must do\" uses it)",
+  "outstanding-work": "no rows of its own now: what it used is imported (Excused, and Not counted since 1 Jan 2027)",
   "book-questions": "Book questions rows",
   "practise-a-lesson": "no rows of its own",
 };
@@ -200,6 +201,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
       head.forEach((h, j) => { v[h] = cells[j] ?? ""; });
       rec.src = sourceOf(tab, v);
       if (v[head[0]] === "") return reject(rec, `"${head[0]}" is empty (Code.gs ignores these rows)`);
+      rec.called = v.Lesson; // what today's sheet calls it
       lessons.rename(rec, v); // after the row's fingerprint, which is of the sheet as it is
       out.push({ rec, v, cells: v });
     });
@@ -607,13 +609,21 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (!v.Lesson) { reject(rec, "no lesson"); continue; }
     put(rec, "taught", contentKey(rec.tab, v), { class_id: classId(cls), lesson_id: v.Lesson, at });
   }
+  // lessons marked "Don't count it" (unsetLesson in Code.gs, for a lesson that counted by itself). The report lists each one for J to
+  // check: some may have been pressed for a lesson that really was taught (J, 1 Jan 2027)
+  const dismissed = [];
   for (const { rec, v } of rowsOf("Not counted")) {
     const at = need(rec, v, "Time"); if (!at) continue; rec.at = at;
     const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
     if (!v.Lesson) { reject(rec, "no lesson"); continue; }
-    const b = by(v.By), key = contentKey(rec.tab, v);
-    putOrRetire(rec, "outstanding-work", "not_counted", key, { class_id: classId(cls), lesson_id: v.Lesson, by_staff_id: b.staff, by_label: b.label, at },
-      { class_id: classId(cls), cells: v });
+    const b = by(v.By), row = put(rec, "not_counted", contentKey(rec.tab, v), { class_id: classId(cls), lesson_id: v.Lesson, by_staff_id: b.staff, by_label: b.label, at });
+    dismissed.push({ row: rec.row, id: row.id, cls, lesson: v.Lesson, called: rec.called, at: new Date(at).toISOString(), by: b.staff ? cleanUser(v.By) : b.label });
+  }
+  // set for the class as well: before it was pressed, pressing it did nothing; since then, it's a set lesson that hasn't been taught yet
+  // until something says so (due.js in platform/auth)
+  for (const x of dismissed) {
+    const sets = [...(tables.set_lessons?.values() || [])].filter((y) => y.class_id === classId(x.cls) && y.lesson_id === x.lesson).map((y) => new Date(y.set_at).toISOString()).sort();
+    x.setBefore = sets.findLast((at) => at <= x.at) || null; x.setSince = sets.find((at) => at > x.at) || null;
   }
   for (const { rec, v } of rowsOf("Redo")) {
     const at = need(rec, v, "Set"); if (!at) continue; rec.at = at;
@@ -876,7 +886,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
   for (const r of recs) if (r.outcome !== "rejected" && r.at && r.at < yearStart) early[r.tab] = (early[r.tab] || 0) + 1;
 
   return {
-    config: cfg, tables, companyLog, recs, propRecs, tabCounts, propCounts, warnings, notes, levels, retireCounts,
+    config: cfg, tables, companyLog, recs, propRecs, tabCounts, propCounts, warnings, notes, levels, retireCounts, dismissed,
     archiveSources: [...archiveSources], propsGiven, handinLogGiven: !!handinLog, early, ownerUser, keepSources,
     rejected: allRecs.filter((r) => r.outcome === "rejected").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason })),
     archived: allRecs.filter((r) => r.outcome === "archived").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason || "no table of its own" })),

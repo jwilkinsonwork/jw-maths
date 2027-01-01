@@ -193,7 +193,7 @@ test("the count stays on the old unit until the new unit's first lesson is due",
 });
 
 // J, 31 Dec 2026, second round: a lesson on paper moves the count on as one with no deadline does
-const dontCount = (...lessons) => sql("insert into not_counted (school_id, class_id, lesson_id) select 'testa', $1, unnest($2::text[])", [made.classes["8A"], lessons]);
+const dontCount = (...lessons) => sql("insert into not_counted (school_id, class_id, lesson_id, at) select 'testa', $1, unnest($2::text[]), $3", [made.classes["8A"], lessons, day(1, 1)]);
 
 test("a unit taught entirely on paper: the count moves on to it with its second lesson, and nobody is missing any of it", async () => {
   const unit = [1, 2, 3, 4].map((n) => `MA-Y8-U6-L${n}`);
@@ -227,9 +227,13 @@ test("\"Next lesson\" follows the last lesson that counts: after a dismissed Uni
   await teach("MA-Y8-U9-L1", day(1)); assert.deepEqual(await follows(), ["MA-Y8-U9-L1", "MA-Y8-U9-L2"], "until it's dismissed");
   await dontCount("MA-Y8-U9-L1"); assert.deepEqual(await follows(), [LAST, NEXT]);
   await teach(NEXT, day(2)); assert.deepEqual(await follows(), [NEXT, "MA-Y8-U5-L7"], "and it moves on with the next lesson that counts");
-  // set by a teacher, it counts again (step 4's rule), from when it was taught
+  // J, 1 Jan 2027, fifth round: set by a teacher, it's like any set lesson that hasn't been taught yet. It counts from when it's taught
   await sql("insert into set_lessons (school_id, class_id, lesson_id, due, set_at) values ('testa', $1, 'MA-Y8-U9-L1', $2, $3)", [made.classes["8A"], day(9), day(2)]);
-  await untaught(NEXT); assert.deepEqual(await follows(), ["MA-Y8-U9-L1", "MA-Y8-U9-L2"]);
+  assert.deepEqual([await follows(), (await card("five", "8A")).set.id], [[NEXT, "MA-Y8-U5-L7"], "MA-Y8-U9-L1"], "the last work set, and not taught");
+  await untaught(NEXT); assert.deepEqual([await follows(), await supported()], [[LAST, NEXT], ["Unit 5", 4]]);
+  clock.now = Date.parse(day(9)) + 1; assert.deepEqual(await supported(), ["Unit 5", 6], "its date has passed, and it still doesn't move the card on, or list anyone"); clock.now = NOW;
+  await teach("MA-Y8-U9-L1", day(3)); assert.deepEqual([await follows(), (await card("five", "8A")).last.at], [["MA-Y8-U9-L1", "MA-Y8-U9-L2"], day(3)], "noticed again: from then, not from the mistake");
+  clock.now = Date.parse(day(9)) + 1; assert.deepEqual(await supported(), ["Unit 9", 28]); clock.now = NOW;
   await sql("delete from set_lessons where class_id = $1 and lesson_id = 'MA-Y8-U9-L1'", [made.classes["8A"]]); await untaught("MA-Y8-U9-L1"); await sql("delete from not_counted");
 });
 
@@ -313,13 +317,14 @@ test("a new unit that starts on paper and carries on online: only the online les
   await untaught("MA-Y8-U6-L1", "MA-Y8-U6-L2");
 });
 
-test("work missing: a lesson marked \"Don't count it\" is left out. One that a teacher then sets counts again", async () => {
+test("work missing: a lesson marked \"Don't count it\" is left out. One that a teacher then sets counts once it's taught again", async () => {
   await teach(NEXT, new Date(NOW).toISOString()); clock.now = MONDAY + 60 * 864e5; await teach("MA-Y8-U5-L7", new Date(clock.now).toISOString());
   assert.equal(await count(), 28, "nobody has handed in Lesson 6");
-  await sql("insert into not_counted (school_id, class_id, lesson_id) values ('testa', $1, $2)", [made.classes["8A"], NEXT]);
+  await sql("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [made.classes["8A"], NEXT, day(2)]);
   assert.equal(await count(), 6, "only the two who are late with Lesson 5, even though the next lesson has been taught");
   await sql("insert into set_lessons (school_id, class_id, lesson_id, due, set_at) values ('testa', $1, $2, $3, $3)", [made.classes["8A"], NEXT, day(3)]);
-  assert.equal(await count(), 28);
+  assert.equal(await count(), 6, "set, and not taught since");
+  await teach(NEXT, day(4)); assert.equal(await count(), 28);
   clock.now = NOW; await sql("delete from set_lessons where class_id = $1 and lesson_id = $2", [made.classes["8A"], NEXT]); await sql("delete from not_counted"); await untaught(NEXT, "MA-Y8-U5-L7");
 });
 

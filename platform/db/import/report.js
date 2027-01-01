@@ -1,3 +1,7 @@
+import { lessonName } from "../../auth/src/lessonIds.js";
+import { readNames } from "../scripts/names.js";
+
+const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 // The import report as plain text. Rows are named by tab and sheet row number, never by a student's name.
 export function reportText(r) {
   const out = [];
@@ -46,6 +50,14 @@ export function reportText(r) {
     line();
     line("Retire list (open decision): rows each feature holds");
     for (const [f, x] of Object.entries(r.retire)) line(`  ${f.padEnd(18)} ${String(x.rows).padStart(5)} row(s)${x.retired ? "  RETIRED: moved to archive" : ""}`);
+  }
+  // J checks each one: some may have been pressed for a lesson that really was taught (1 Jan 2027)
+  if (Object.keys(r.tabs || {}).length) {
+    const list = r.dismissed || [], about = list.length ? readNames().about : null, w = Math.max(...list.map((x) => x.cls.length), 0);
+    line();
+    line(`Lessons marked "Don't count it" (${list.length})${list.length ? ". Each comes over dismissed, so it doesn't count as taught. Check each one: was the lesson really not taught?" : ": none."}`);
+    for (const x of [...list].sort((a, b) => a.cls.localeCompare(b.cls, "en", { numeric: true }) || a.at.localeCompare(b.at)))
+      line(`  ${x.cls.padEnd(w)}  ${x.called} (${lessonName(about(x.lesson), null, "")})  pressed ${when.format(new Date(x.at))} by ${x.by || "nobody named"}${x.setBefore ? `; already set on ${when.format(new Date(x.setBefore))}, so it still counts` : x.setSince ? `; set since, on ${when.format(new Date(x.setSince))}, so it counts as set, and not taught yet` : ""}  (row ${x.row})`);
   }
   if (r.kept && r.kept.length) {
     line();

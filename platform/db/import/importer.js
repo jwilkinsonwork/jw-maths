@@ -63,7 +63,7 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
   const report = {
     school, mode: dryRun ? "dry run" : "import", startedAt: new Date().toISOString(), outcome: null, stop: null,
     export: null, properties: null, handinLog: null, config: null,
-    tabs: {}, propertiesEntries: null, tables: {}, rejected: [], archived: [], warnings: [], notes: [], levels: null, retire: null,
+    tabs: {}, propertiesEntries: null, tables: {}, rejected: [], archived: [], warnings: [], notes: [], levels: null, retire: null, dismissed: [],
     earlyRows: {}, notInExport: {}, kept: [], brake: [], brakeOverride: null, checks: [], companyLog: null, accessId: null,
   };
   const stop = (why) => { report.outcome = "stopped"; report.stop = why; return report; };
@@ -230,6 +230,13 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
       }
       report.tables[t] = { before: before[t].n, written: ids.length, new: (written[t] || {}).new || 0, changed: (written[t] || {}).changed || 0, removed: (written[t] || {}).removed || 0, after: after.n };
     }
+    // every "Don't count it" the report lists is there as it says: the same class, lesson, time and person (J, 1 Jan 2027)
+    const dismissals = new Map((await app.query(
+      `select n.id, c.name as cls, n.lesson_id as lesson, n.at, coalesce(f.username, n.by_label) as by from not_counted n join classes c on c.id = n.class_id left join staff f on f.id = n.by_staff_id where n.id = any($1::uuid[])`,
+      [p.dismissed.map((x) => x.id)])).rows.map((r) => [r.id, r]));
+    const wrong = p.dismissed.filter((x) => { const r = dismissals.get(x.id); return !r || r.cls !== x.cls || r.lesson !== x.lesson || r.at.toISOString() !== x.at || r.by !== x.by; });
+    report.checks.push({ check: "not_counted: every \"Don't count it\" is there as the report lists it", ok: !wrong.length, expected: p.dismissed.length, found: p.dismissed.length - wrong.length });
+    if (wrong.length) throw new StopError(`Check failed: the "Don't count it" from Not counted row ${wrong.map((x) => x.row).join(", ")} isn't in the database as the report lists it. Nothing saved.`);
     // in the database but not in this export: listed, never deleted
     const plannedStudents = new Set(rowsOf("students").map((r) => r.id));
     report.notInExport.students = (await app.query("select id from students order by id")).rows.map((r) => r.id).filter((id) => !plannedStudents.has(id));
@@ -306,6 +313,7 @@ function fillPlanReport(report, p) {
   report.warnings = p.warnings;
   report.notes.push(...p.notes);
   report.levels = p.levels;
+  report.dismissed = p.dismissed.map(({ id, ...x }) => x);
   report.retire = Object.fromEntries(Object.entries(p.retireCounts).map(([f, n]) => [f, { rows: n, retired: p.config.retire.includes(f) }]));
   report.earlyRows = p.early;
 }

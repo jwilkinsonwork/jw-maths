@@ -201,6 +201,24 @@ export function takeOffDismissed(g, lesson, { before, own, t, gapLevel }) {
   return JSON.stringify(g) !== was;
 }
 
+// "Don't count it" has been taken back: the topic is as it was before that changed it (J, 1 Jan 2027, fifth round). was: its row then.
+// If something has happened to it since, that's kept too: they carry on from wherever they've got to, with the reasons put back.
+export function putBackDismissed(g, was, { t, gapLevel, hasQuestions }) {
+  const row = structuredClone(was), has = (x) => Object.keys({ ...x.reasons, ...x.held }), had = has(row);
+  if (g.clearedAt !== row.clearedAt || g.removedAt !== row.removedAt) return; // they've finished with it since: it stays finished
+  if (g.s.n === row.s.n && has(g).every((why) => had.includes(why))) Object.assign(g, row); // nothing has
+  else {
+    g.held = { ...row.held, ...g.held };
+    if (row.listed) {
+      if (g.s.n === row.s.n) g.level = Math.min(g.level ?? row.level, row.level); // and they start from the lowest of its reasons, as ever
+      if (!g.listed) Object.assign(g, { listed: true, waiting: row.waiting });
+      Object.assign(g, { addedAt: row.addedAt, reasons: { ...row.reasons, ...g.reasons } });
+      Object.assign(g.s, { from: row.s.from, marks: { ...row.s.marks, ...g.s.marks } });
+    }
+  }
+  if (gapLevel && !g.listed) addHeld(g, { t, gapLevel, hasQuestions }); // it's been switched on for them since
+}
+
 // what's held for a topic. Once Mind the Gap is on, a unit test or a Do Now counts only if a question at or below their level was wrong
 export const heldFindings = (g, gapLevel) => Object.entries(g.held).filter(([why, r]) => !gapLevel || (why.startsWith("test:") ? r.level : r.asked ?? 0) <= gapLevel)
   .map(([why, { level, prov, up, asked, ...reason }]) => ({ why, level, prov, up: up || [], reason }));

@@ -16,7 +16,7 @@ import { classToRead, classTaughtBy } from "./access.js";
 import { lessonId } from "./lessons.js";
 import { classDates, dismissals, showDue, DISMISSED_AT } from "./due.js";
 import { peopleIn, aboutClass } from "./classes.js";
-import { gapRows, saveRow, lockStudent, settleChecks } from "./checks.js";
+import { gapRows, saveRow, lockStudent, settleChecks, keepAll } from "./checks.js";
 import { takeOffUnfinished } from "./gapRules.js";
 
 const date = (ms) => new Date(ms);
@@ -73,6 +73,7 @@ export async function countNeverOpened(db, people, lessons, now) {
   // what's there from before the lesson was dismissed gives way
   const gone = await dismissals(db, count.map((r) => r.id), [...new Set(count.map((r) => r.lesson))]), again = count.filter((r) => gone.has(`${r.id} ${r.lesson}`));
   if (again.length) {
+    await keepAll(db, again.map((r) => { const { id, at } = gone.get(`${r.id} ${r.lesson}`); return [id, r.id, r.lesson, date(at)]; }));
     await db.query(
       `update lesson_checks k set opened_at = null, counted_at = x.at, checked_at = null, checked_why = null, save_no = null
          from (select distinct on (student_id, lesson) * from unnest($1::text[], $2::text[], $3::timestamptz[], $4::timestamptz[]) as u (student_id, lesson, at, off) order by student_id, lesson, at) x
@@ -132,12 +133,13 @@ export async function classView(t) {
 
 // One lesson of a class: { cls, lesson, title, may, taught: { at, how } or null, paper: it was done on paper, undo: "Mark as taught" is
 // the only sign it was taught, so taking that back means it wasn't, due, students: [{ id, name, mark, openedAt, ask }] }.
-// One marked "Don't count it" isn't taught here, whatever noticed it: the teacher can still say it was (taught.js), and undo that.
+// One marked "Don't count it" isn't taught here, whatever had noticed it, until something says so again (due.js). dismissedAt: when
+// that was pressed, or null. While it's there, it can be undone (dontCount.js).
 // students: those who never opened it, or were checked without opening it, or have a mark. ask: a teacher needs to say.
 export async function lessonOf(t, cls, lesson) {
   const { db } = t;
-  const { people, rows, about } = await whoToAsk(db, cls, [lesson]), { due, taught: ways, paper, dismissed, again } = about(cls.id, lesson);
-  const taught = dismissed ? null : taughtBy(about(cls.id, lesson)) || ways.find((x) => x.how !== "handed") || ways[0];
+  const { people, rows, about } = await whoToAsk(db, cls, [lesson]), { due, taught: ways, paper, counted } = about(cls.id, lesson);
+  const taught = taughtBy(about(cls.id, lesson)) || ways.find((x) => x.how !== "handed") || ways[0];
   const { off } = (await db.query(`select ${DISMISSED_AT("$1", "$2")} as off`, [cls.id, lesson])).rows[0], since = (at) => (at && !(at < off) ? at : null);
   const marks = (await db.query("select student_id, mark, at from absences where class_id = $1 and lesson_id = $2", [cls.id, lesson])).rows.filter((m) => people.has(m.student_id) && since(m.at));
   const checks = new Map((await db.query("select student_id, opened_at, counted_at from lesson_checks where lesson_id = $1 and student_id = any($2)", [lesson, [...people.keys()]])).rows
@@ -145,7 +147,7 @@ export async function lessonOf(t, cls, lesson) {
   const never = new Map(rows.map((r) => [r.id, r])), mark = new Map(marks.map((m) => [m.student_id, m.mark]));
   return {
     cls: aboutClass(cls), lesson, title: (await titles(db, [lesson])).get(lesson) ?? null, may: cls.teaches,
-    taught: taught ? { at: date(taught.at), how: taught.how } : null, paper: paper && !dismissed, undo: again || (!!taught && ways.every((x) => x.how === "button")), due: showDue(due),
+    taught: taught ? { at: date(taught.at), how: taught.how } : null, paper, undo: !!taught && ways.every((x) => x.how === "button" || !x.alone), dismissedAt: counted ? null : off, due: showDue(due),
     students: [...people.values()].filter((p) => never.has(p.id) || mark.has(p.id) || checks.get(p.id)?.counted_at)
       .map((p) => ({ id: p.id, name: p.name, mark: mark.get(p.id) ?? null, openedAt: checks.get(p.id)?.opened_at ?? null, ask: !!never.get(p.id)?.ask })),
   };

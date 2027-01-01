@@ -129,6 +129,15 @@ export function pick(mode, { list, last, started }, now) {
 export function undo({ cycle }, set) {
   for (const q of set?.questions || []) if (q?.src && q.was && !q.ev) put(cycle, q.src, { status: q.was.st || null, shown: q.was.shown, last: q.was.last, next: q.was.next });
 }
+// The Do Now a class had before is used again, in place of the one that replaced it (undo that one first): its questions take their
+// turns in the cycle back, unless they've moved on in another Do Now since. set: { made, questions }
+export function usedAgain({ cycle }, set) {
+  for (const q of set.questions) {
+    if (!q?.src || !q.was || q.ev) continue;
+    const now = cycle.get(q.src);
+    if ((now?.shown || 0) === q.was.shown && (now?.last || 0) === q.was.last) put(cycle, q.src, { status: q.why === "check" ? "Checking" : "Showing", shown: q.was.shown + 1, last: set.made, next: 0 });
+  }
+}
 // picked: what pick() gave -> the Do Now's four questions, and their places in the cycle
 export function putOnShow({ cycle, bank }, mode, picked, now) {
   return picked.map((x, i) => {
