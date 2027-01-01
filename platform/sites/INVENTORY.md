@@ -147,10 +147,10 @@ Written on 31 Dec 2026, before "Hand in online" and "Done on paper" were added. 
 | **A teacher can still mark a student Here,** who's then checked at the deadline | Kept for "Hand in online". With no deadline there's nothing to check |
 | **A deadline set by hand, and pressed by that date:** it follows the taught rule, not the homework rule | Kept for "Hand in online" |
 | **The lesson's status** for each student: Complete, Incomplete, Not started, Excused | **Changed by J:** "on paper". **M3** |
-| **It counts for the Do Now** | Kept, for both |
+| **It counts for the Do Now** | Kept, for both. A lesson that was dismissed is dated from the press, and Undo puts that back (J, 1 Jan 2027) |
 | **It's the "last taught" lesson on Home,** so the next lesson moves on | Kept, for both |
 | **It helps decide which class a lesson belongs to,** for a student in two classes in one subject | Kept, for both |
-| **A lesson marked "Don't count it"** stays dismissed when it's pressed, and nothing at all is kept if the lesson was noticed live | **Changed by J** (1 Jan 2027): it counts again, from the press. Undo dismisses it again, which is **to confirm** |
+| **A lesson marked "Don't count it"** stays dismissed when it's pressed, and nothing at all is kept if the lesson was noticed live | **Changed by J** (1 Jan 2027): it counts again, from the press. Undo dismisses it again |
 
 **Proposed for retirement:** nothing.
 
@@ -287,7 +287,7 @@ Every part goes to the class page's Class analysis tab, unless it says otherwise
 | Objectives across the class: every student against every objective, sorted by need, top 3 needing work | Class analysis tab. The colours are open ("The results colours") |
 | Objectives by class, as a coloured table | Reporting (Q6) |
 | Exit tickets and confidence | Class analysis tab |
-| Remembering over time: the Do Now by how long ago it was taught | Class analysis tab |
+| Remembering over time: the Do Now by how long ago it was taught | Class analysis tab. Dates a lesson as the Do Now does: from "Mark as taught", if it had been dismissed (J, 1 Jan 2027) |
 | Practice: green, yellow and red; how much was tried; who reached red | Class analysis tab |
 | Independence and effort: answers revealed, help asked for, time, written working, extra practice | Class analysis tab |
 | Misconceptions from multiple choice and hinge questions | Class analysis tab |

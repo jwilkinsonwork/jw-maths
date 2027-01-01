@@ -7,6 +7,7 @@
 import { Refused } from "./requests.js";
 import { classToRead, classTaughtBy } from "./access.js";
 import { settingsFor } from "./settings.js";
+import { MISTAKEN } from "./due.js";
 import { lessonId } from "./lessons.js";
 import { namesIn, aboutClass, CLASS_IS, FOR_CLASS, LESSON_CLASS } from "./classes.js";
 import { lessonName } from "./lessonIds.js";
@@ -46,13 +47,15 @@ async function historyOf(db, classId, lesson, { sets, cycle, now }) {
   const students = (await namesIn(db, classId)).map((p) => p.id);
   const elsewhere = new Set((await db.query("select lesson_id from lesson_info where subject <> (select subject from classes where id = $1)", [classId])).rows.map((r) => r.lesson_id)); // another subject's lessons
   const inBank = new Set((await db.query("select distinct lesson_id from do_now_questions")).rows.map((r) => r.lesson_id));
-  // when the class did each lesson: taught in a lesson (noticed, or their teacher said so), or when the second student started (the only one, if there's one)
+  // when the class did each lesson: taught in a lesson (noticed, or their teacher said so), or when the second student started (the only one, if there's one).
+  // One marked "Don't count it" and then "Mark as taught": from that press, not from when it was opened by mistake or from the
+  // work left then (J, 1 Jan 2027)
   const started = new Map();
   for (const r of (await db.query(
-    `select lesson, min(at) as at from (
-       select lesson, at from (select lesson, at, row_number() over (partition by lesson order by at) as n, count(*) over (partition by lesson) as students
+    `select lesson_id as lesson, min(at) as at from (
+       select $2::uuid as class_id, lesson as lesson_id, at from (select lesson, at, row_number() over (partition by lesson order by at) as n, count(*) over (partition by lesson) as students
          from (select upper(h.lesson_id) as lesson, min(h.handed_in_at) as at from handins h where h.student_id = any($1) and ${FOR_CLASS("h", "$2")} group by h.student_id, 1) firsts) x where n = least(2, students)
-       union all select upper(lesson_id), at from taught where class_id = $2 and how in ('live', 'button')) y group by lesson`, [students, classId])).rows) if (inBank.has(r.lesson) && !elsewhere.has(r.lesson)) started.set(r.lesson, ms(r.at));
+       union all select class_id, upper(lesson_id), at from taught where class_id = $2 and how in ('live', 'button')) y where not ${MISTAKEN("y")} group by 1`, [students, classId])).rows) if (inBank.has(r.lesson) && !elsewhere.has(r.lesson)) started.set(r.lesson, ms(r.at));
   const tags = (await openTags(db, students, classId)).filter((x) => !elsewhere.has(x.lesson));
 
   // the lessons that can matter: the last five, tagged ones, and ones with a question in the cycle
