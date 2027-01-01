@@ -7,13 +7,13 @@
 // It then has an automatic due date, unless it was set or the class has no deadline (due.js). The teacher is asked about
 // students who never opened it, unless their own tap is the only thing that says it was taught (attendance.js). So each of
 // the three is recorded even when the teacher has already tapped.
-// A lesson marked "Don't count it" can be noticed again once it's been set or marked as taught, and only by opening it since then
-// counts (J, 1 Jan 2027; due.js says what counts).
+// A lesson marked "Don't count it" can be noticed again from the next school day, or as soon as it's been set or marked as taught.
+// Only opening it since it was dismissed counts (J, 1 Jan 2027; due.js says what counts).
 import { Refused } from "./requests.js";
 import { classTaughtBy, HAS_LEFT } from "./access.js";
 import { lessonId } from "./lessons.js";
 import { settingsFor } from "./settings.js";
-import { holidaysOf, lockTaught, COUNTS, DISMISSED_AT, IS_DISMISSED } from "./due.js";
+import { holidaysOf, lockTaught, COUNTS, DISMISSED_AT, DISMISSED_TODAY } from "./due.js";
 import { settleChecks } from "./checks.js";
 import { namesIn } from "./classes.js";
 import { lessonOf } from "./attendance.js";
@@ -57,18 +57,18 @@ async function noticeIn({ db, live, now }, school) {
 }
 
 // The lessons worth asking the live database about, in school hours: opened today by enough of a class, and not noticed yet.
-// -> [{ cls, lesson, again: it's been marked "Don't count it" and counts again, opened: [ids: since then, if so], students: [ids in the
+// -> [{ cls, lesson, again: it's been marked "Don't count it" before, opened: [ids: since then, if so], students: [ids in the
 //    class now], cant: [those whose page can't reach the live database], teachers: [ids] }]
 async function openLessons(q, at) {
   if (!inSchoolHours(at, (await settingsFor(q, []))(null).hours, await holidaysOf(q))) return [];
   const rows = (await q.query(
     `select v.class_id as cls, upper(v.lesson_id) as lesson, o.off is not null as again, array_agg(distinct v.student_id) as opened, coalesce(array_agg(distinct v.student_id) filter (where v.cant_connect_at is not null), '{}') as cant
        from lesson_visits v cross join lateral (select ${DISMISSED_AT("v.class_id", "upper(v.lesson_id)")} as off) o
-      where v.class_id is not null and v.left_at is null and v.seen_at >= $1 and not ${IS_DISMISSED("v.class_id", "upper(v.lesson_id)")}
+      where v.class_id is not null and v.left_at is null and v.seen_at >= $1 and not ${DISMISSED_TODAY("v.class_id", "upper(v.lesson_id)", "$2")}
         and not exists (select 1 from taught y where y.class_id = v.class_id and upper(y.lesson_id) = upper(v.lesson_id) and y.how = 'live' and ${COUNTS("y")})
         and (o.off is null or v.started_at >= o.off or exists (select 1 from lesson_checks k where k.student_id = v.student_id and k.lesson_id = upper(v.lesson_id) and k.opened_at >= o.off))
       group by 1, 2, 3`,
-    [date(lastMidnight(at))])).rows;
+    [date(lastMidnight(at)), date(at)])).rows;
   if (!rows.length) return [];
   const classes = [...new Set(rows.map((r) => r.cls))], by = (list, cls) => list.filter((x) => x.class_id === cls).map((x) => x.id);
   const students = (await q.query(`select st.id, m.class_id from students st join class_students m on m.student_id = st.id where m.class_id = any($1) and not ${HAS_LEFT}`, [classes])).rows;
@@ -82,7 +82,7 @@ async function noteLive(q, { cls, lesson }, at) {
   await lockTaught(q, cls, lesson);
   return (await q.query(
     `insert into taught (school_id, class_id, lesson_id, at, how) select app_school_id(), $1, $2, $3, 'live'
-      where not ${IS_DISMISSED("$1", "$2")} and not exists (select 1 from taught y where y.class_id = $1 and upper(y.lesson_id) = $2 and y.how = 'live' and ${COUNTS("y")})`, [cls, lesson, date(at)])).rowCount > 0;
+      where not ${DISMISSED_TODAY("$1", "$2", "$3")} and not exists (select 1 from taught y where y.class_id = $1 and upper(y.lesson_id) = $2 and y.how = 'live' and ${COUNTS("y")})`, [cls, lesson, date(at)])).rowCount > 0;
 }
 
 // ---------- "Mark as taught" ----------

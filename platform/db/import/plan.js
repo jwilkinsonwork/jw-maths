@@ -7,6 +7,7 @@ import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, FIRST_SCHOOL, FIRST_SCHOOL_PERMS,
 import { gapRow, noteTeacherMarks } from "./gap.js";
 import { newNames } from "./names.js";
 import { readNames } from "../scripts/names.js";
+import { dayOf } from "../../auth/src/london.js";
 
 const SUBJECT = "maths"; // everything on today's platform (J, 27 Dec 2026)
 // a year's key stage, for today's classes only: new ones are told theirs
@@ -620,10 +621,12 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     dismissed.push({ row: rec.row, id: row.id, cls, lesson: v.Lesson, called: rec.called, at: new Date(at).toISOString(), by: b.staff ? cleanUser(v.By) : b.label });
   }
   // set for the class as well: before it was pressed, pressing it did nothing; since then, it's a set lesson that hasn't been taught yet
-  // until something says so (due.js in platform/auth)
+  // until something says so (due.js in platform/auth). Noticed live since counts on a later day, or any time after it was set (J, 1 Jan 2027, sixth round)
   for (const x of dismissed) {
-    const sets = [...(tables.set_lessons?.values() || [])].filter((y) => y.class_id === classId(x.cls) && y.lesson_id === x.lesson).map((y) => new Date(y.set_at).toISOString()).sort();
+    const times = (table, when) => [...(tables[table]?.values() || [])].filter((y) => y.class_id === classId(x.cls) && y.lesson_id === x.lesson).map((y) => new Date(y[when]).toISOString()).sort();
+    const sets = times("set_lessons", "set_at"), day = (at) => dayOf(Date.parse(at));
     x.setBefore = sets.findLast((at) => at <= x.at) || null; x.setSince = sets.find((at) => at > x.at) || null;
+    x.noticedSince = times("taught", "at").find((at) => day(at) > day(x.at) || (x.setSince && at >= x.setSince)) || null;
   }
   for (const { rec, v } of rowsOf("Redo")) {
     const at = need(rec, v, "Set"); if (!at) continue; rec.at = at;

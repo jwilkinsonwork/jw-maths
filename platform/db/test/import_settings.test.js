@@ -110,34 +110,41 @@ test("\"Don't count it\": every one comes over as dismissed, whatever is retired
     [at("07T09:05"), "8A2", "U5-L1", "owner"], // 8A2 had it set on the 1st: pressing it did nothing
     [at("04T14:30"), "8A1", "U9-L1", "somebody who's left"],
     [at("08T10:00"), "8A1", "U5-L3", ""],
+    [at("10T10:00"), "8A2", "U5-L3", "teacherc"],
+    [at("08T11:00"), "8A2", "U5-L4", "teacherc"],
     ["", "8A1", "U5-L2", "teacherc"]); // no date: nothing to check it by
-  tabs["Set lessons"].push(["setn", at("09T09:00"), "8A1", "U5-L3", "Lesson three", "U5", "", "teacherc"]); // set after it was dismissed
-  tabs.Taught.push([at("02T09:00"), "8A1", "U5-L4"], [at("09T09:00"), "8A2", "U5-L1"]);
+  tabs["Set lessons"].push(["setn", at("09T09:00"), "8A1", "U5-L3", "Lesson three", "U5", "", "teacherc"], ["setn2", at("09T09:00"), "8A2", "U5-L4", "Lesson four", "U5", "", "teacherc"]); // set after they were dismissed
+  tabs.Taught.push([at("02T09:00"), "8A1", "U5-L4"], [at("09T09:00"), "8A2", "U5-L1"],
+    [at("04T14:45"), "8A1", "U9-L1"], [at("11T09:30"), "8A2", "U5-L3"], [at("09T09:10"), "8A2", "U5-L4"]); // noticed live since: that same day, the next day, and once it had been set
   const r = await run("n", config, { tabs });
   assert.equal(r.outcome, "saved", r.stop);
-  assert.deepEqual(r.dismissed.map((x) => [x.row, x.cls, x.called, x.lesson, x.at, x.by, x.setBefore, x.setSince]), [
-    [2, "8A1", "U5-L4", "MA-Y8-U5-L4", "2026-12-03T09:00:00.000Z", "teacherc", null, null],
-    [3, "8A2", "U5-L1", "MA-Y8-U5-L1", "2026-12-07T09:05:00.000Z", "owner", "2026-12-01T09:00:00.000Z", null],
-    [4, "8A1", "U9-L1", "MA-Y8-U9-L1", "2026-12-04T14:30:00.000Z", "somebody who's left", null, null],
-    [5, "8A1", "U5-L3", "MA-Y8-U5-L3", "2026-12-08T10:00:00.000Z", null, null, "2026-12-09T09:00:00.000Z"]]);
+  assert.deepEqual(r.dismissed.map((x) => [x.row, x.cls, x.called, x.lesson, x.at, x.by, x.setBefore, x.setSince, x.noticedSince]), [
+    [2, "8A1", "U5-L4", "MA-Y8-U5-L4", "2026-12-03T09:00:00.000Z", "teacherc", null, null, null],
+    [3, "8A2", "U5-L1", "MA-Y8-U5-L1", "2026-12-07T09:05:00.000Z", "owner", "2026-12-01T09:00:00.000Z", null, "2026-12-09T09:00:00.000Z"],
+    [4, "8A1", "U9-L1", "MA-Y8-U9-L1", "2026-12-04T14:30:00.000Z", "somebody who's left", null, null, null],
+    [5, "8A1", "U5-L3", "MA-Y8-U5-L3", "2026-12-08T10:00:00.000Z", null, null, "2026-12-09T09:00:00.000Z", null],
+    [6, "8A2", "U5-L3", "MA-Y8-U5-L3", "2026-12-10T10:00:00.000Z", "teacherc", null, null, "2026-12-11T09:30:00.000Z"],
+    [7, "8A2", "U5-L4", "MA-Y8-U5-L4", "2026-12-08T11:00:00.000Z", "teacherc", null, "2026-12-09T09:00:00.000Z", "2026-12-09T09:10:00.000Z"]]);
   const text = reportText(r);
   assert.ok(text.includes(`
-Lessons marked "Don't count it" (4). Each comes over dismissed, so it doesn't count as taught. Check each one: was the lesson really not taught?
+Lessons marked "Don't count it" (6). Each comes over dismissed, so it doesn't count as taught. Check each one: was the lesson really not taught, then or since?
   8A1  U5-L4 (Year 8, Unit 5, Lesson 4)  pressed Thu, 3 Dec 2026, 09:00 by teacherc  (row 2)
   8A1  U9-L1 (Year 8, Unit 9, Lesson 1)  pressed Fri, 4 Dec 2026, 14:30 by somebody who's left  (row 4)
   8A1  U5-L3 (Year 8, Unit 5, Lesson 3)  pressed Tue, 8 Dec 2026, 10:00 by nobody named; set since, on Wed, 9 Dec 2026, 09:00, so it counts as set, and not taught yet  (row 5)
   8A2  U5-L1 (Year 8, Unit 5, Lesson 1)  pressed Mon, 7 Dec 2026, 09:05 by owner; already set on Tue, 1 Dec 2026, 09:00, so it still counts  (row 3)
+  8A2  U5-L4 (Year 8, Unit 5, Lesson 4)  pressed Tue, 8 Dec 2026, 11:00 by teacherc; set since, on Wed, 9 Dec 2026, 09:00, and noticed live on Wed, 9 Dec 2026, 09:10, so it counts as taught from then  (row 7)
+  8A2  U5-L3 (Year 8, Unit 5, Lesson 3)  pressed Thu, 10 Dec 2026, 10:00 by teacherc; noticed live since, on Fri, 11 Dec 2026, 09:30, so it counts as taught from then  (row 6)
 `), text);
-  assert.match(text, /Not counted: [^\n]*Time[^\n]* {2}\(row 6\)/, "the one with no date is with the rejected rows");
-  assert.deepEqual(r.checks.find((c) => /Don't count it/.test(c.check)), { check: "not_counted: every \"Don't count it\" is there as the report lists it", ok: true, expected: 4, found: 4 });
-  // and the platform treats it as dismissed: what said 8A1 had been taught Lesson 4 is passed over. 8A2's still counts
+  assert.match(text, /Not counted: [^\n]*Time[^\n]* {2}\(row 8\)/, "the one with no date is with the rejected rows");
+  assert.deepEqual(r.checks.find((c) => /Don't count it/.test(c.check)), { check: "not_counted: every \"Don't count it\" is there as the report lists it", ok: true, expected: 6, found: 6 });
+  // and the platform treats it as dismissed: what said 8A1 had been taught these is passed over. 8A2's count, just as the report says
   const counts = (await db.admin.query(`select c.name || ' ' || y.lesson_id as x, ${COUNTS("y")} as counts from taught y join classes c on c.id = y.class_id where y.school_id = 'testn'`)).rows;
-  assert.deepEqual([...new Map(counts.map((x) => [x.x, x.counts]))].sort(), [["8A1 MA-Y8-U5-L1", true], ["8A1 MA-Y8-U5-L4", false], ["8A2 MA-Y8-U5-L1", true]]);
+  assert.deepEqual([...new Map(counts.map((x) => [x.x, x.counts]))].sort(), [["8A1 MA-Y8-U5-L1", true], ["8A1 MA-Y8-U5-L4", false], ["8A1 MA-Y8-U9-L1", false], ["8A2 MA-Y8-U5-L1", true], ["8A2 MA-Y8-U5-L3", true], ["8A2 MA-Y8-U5-L4", true]]);
 
   // the same again changes nothing; one taken out of the sheet goes; and with none there, the report says so
   const again = await run("n", config, { tabs }); assert.deepEqual([again.tables.not_counted.new, again.tables.not_counted.changed, again.tables.not_counted.removed, again.dismissed], [0, 0, 0, r.dismissed]);
-  tabs["Not counted"].splice(0, 5);
-  const none = await run("n", config, { tabs }); assert.deepEqual([none.outcome, none.tables.not_counted.removed, none.dismissed], ["saved", 4, []], none.stop);
+  tabs["Not counted"].splice(0, 7);
+  const none = await run("n", config, { tabs }); assert.deepEqual([none.outcome, none.tables.not_counted.removed, none.dismissed], ["saved", 6, []], none.stop);
   assert.match(reportText(none), /\nLessons marked "Don't count it" \(0\): none\.\n/);
 });
 

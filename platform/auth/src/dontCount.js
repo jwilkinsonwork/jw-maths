@@ -4,7 +4,7 @@
 import { Refused } from "./requests.js";
 import { classTaughtBy } from "./access.js";
 import { lessonId } from "./lessons.js";
-import { classDates, lockTaught, noteTaught, DISMISSED_AT } from "./due.js";
+import { classDates, lockTaught, noteTaught, DISMISSED_AT, OVERTAKEN } from "./due.js";
 import { lockStudent, settleChecks, putBack as putBackStudent } from "./checks.js";
 import { putBack as putBackDoNow } from "./doNow.js";
 import { namesIn } from "./classes.js";
@@ -43,10 +43,9 @@ async function lockAll(t, cls, lesson, ids) {
 }
 async function undo(t, cls, lesson) {
   const { db } = t, kept = await keptFor(db, cls, lesson);
-  // pressed twice with nothing in between (today's system let that happen): both go
-  const gone = (await db.query(
-    `delete from not_counted n where n.class_id = $1 and upper(n.lesson_id) = $2 and n.at > coalesce((select max(b.at) from taught b where b.class_id = $1 and upper(b.lesson_id) = $2 and b.how = 'button' and b.at < ${DISMISSED_AT("$1", "$2")}), '-infinity')
-      returning id, at, do_now`, [cls.id, lesson])).rows.sort((a, b) => b.at - a.at);
+  // pressed twice with nothing in between (today's system let that happen): both go. Not one that had been overtaken before the last
+  const last = (await db.query(`select ${DISMISSED_AT("$1::uuid", "$2::text")} as at`, [cls.id, lesson])).rows[0].at;
+  const gone = (await db.query(`delete from not_counted n where n.class_id = $1 and upper(n.lesson_id) = $2 and not ${OVERTAKEN("n", "$3")} returning id, at, do_now`, [cls.id, lesson, last])).rows.sort((a, b) => b.at - a.at);
   const ids = new Set(gone.map((n) => n.id));
   for (const k of kept) if (ids.has(k.not_counted_id)) await putBackStudent(t, lesson, k, k.at);
   for (const n of gone) if (n.do_now) await putBackDoNow(t, cls.id, lesson, n.do_now);

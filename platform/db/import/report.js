@@ -2,6 +2,13 @@ import { lessonName } from "../../auth/src/lessonIds.js";
 import { readNames } from "../scripts/names.js";
 
 const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+// what has happened to a lesson marked "Don't count it" apart from that, so J can tell whether it still counts
+function sinceThen({ setBefore, setSince, noticedSince }) {
+  const on = (at) => `on ${when.format(new Date(at))}`, set = setSince ? `set since, ${on(setSince)}` : "";
+  if (setBefore) return `; already set ${on(setBefore)}, so it still counts`;
+  if (noticedSince) return `; ${set ? `${set}, and noticed live` : "noticed live since,"} ${on(noticedSince)}, so it counts as taught from then`;
+  return set && `; ${set}, so it counts as set, and not taught yet`;
+}
 // The import report as plain text. Rows are named by tab and sheet row number, never by a student's name.
 export function reportText(r) {
   const out = [];
@@ -55,9 +62,9 @@ export function reportText(r) {
   if (Object.keys(r.tabs || {}).length) {
     const list = r.dismissed || [], about = list.length ? readNames().about : null, w = Math.max(...list.map((x) => x.cls.length), 0);
     line();
-    line(`Lessons marked "Don't count it" (${list.length})${list.length ? ". Each comes over dismissed, so it doesn't count as taught. Check each one: was the lesson really not taught?" : ": none."}`);
+    line(`Lessons marked "Don't count it" (${list.length})${list.length ? ". Each comes over dismissed, so it doesn't count as taught. Check each one: was the lesson really not taught, then or since?" : ": none."}`);
     for (const x of [...list].sort((a, b) => a.cls.localeCompare(b.cls, "en", { numeric: true }) || a.at.localeCompare(b.at)))
-      line(`  ${x.cls.padEnd(w)}  ${x.called} (${lessonName(about(x.lesson), null, "")})  pressed ${when.format(new Date(x.at))} by ${x.by || "nobody named"}${x.setBefore ? `; already set on ${when.format(new Date(x.setBefore))}, so it still counts` : x.setSince ? `; set since, on ${when.format(new Date(x.setSince))}, so it counts as set, and not taught yet` : ""}  (row ${x.row})`);
+      line(`  ${x.cls.padEnd(w)}  ${x.called} (${lessonName(about(x.lesson), null, "")})  pressed ${when.format(new Date(x.at))} by ${x.by || "nobody named"}${sinceThen(x)}  (row ${x.row})`);
   }
   if (r.kept && r.kept.length) {
     line();

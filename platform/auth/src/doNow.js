@@ -146,12 +146,19 @@ async function make(t, classId, lesson, mode, threshold) {
 const keepOld = (db, classId, lesson) => db.query(
   `update not_counted set do_now = (select jsonb_build_object('mode', s.mode, 'questions', s.questions, 'made', s.made_at, 'checked', s.checked_at) from do_now_sets s where s.class_id = $1 and s.lesson_id = $2)
     where id = ${DISMISSED_BY("$1", "$2")}`, [classId, lesson]);
-// "Don't count it" has been taken back (dontCount.js): the lesson has the Do Now it had before. kept: as keepOld has it
+// Has anyone in the class answered this one? Only from when it was made: a page that still had the one before may have been sending
+// answers to that. answered: when the server first saw each answer (checks.js)
+const isAnswered = async (db, classId, lesson, set) => (await db.query(
+  `select 1 from lesson_checks k cross join lateral jsonb_each_text(k.answered) a where k.lesson_id = $2 and a.key = any($3) and a.value::numeric >= $4 and ${LESSON_CLASS("k.student_id", "$2")} = $1 limit 1`,
+  [classId, lesson, OWN.map((_, i) => [`dn${i}`, set.questions[i]?.src].filter(Boolean).join(" ")), set.made])).rows.length > 0;
+// "Don't count it" has been taken back (dontCount.js): the lesson has the Do Now it had before, unless somebody has answered the one
+// it has now. Then that stays, with its answers (J, 1 Jan 2027, sixth round). kept: as keepOld has it
 export async function putBack(t, classId, lesson, kept) {
   const { db } = t, set = { ...kept, made: ms(kept.made), checked: ms(kept.checked) };
   await lockClass(db, classId);
-  const { sets, cycle } = await soFar(db, classId);
-  undo({ cycle }, sets.find((s) => s.lesson === lesson));
+  const { sets, cycle } = await soFar(db, classId), now = sets.find((s) => s.lesson === lesson);
+  if (now && await isAnswered(db, classId, lesson, now)) return;
+  undo({ cycle }, now);
   usedAgain({ cycle }, set);
   await saveCycle(db, classId, cycle, t.now());
   tellPages(t, classId, lesson, await useSet(db, classId, lesson, set));
