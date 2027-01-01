@@ -1054,6 +1054,26 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 **How it was built** (facts, not new decisions)
 - **A dismissed lesson is ignored wherever the card's unit is chosen.** It isn't "the next lesson" that moves the card on to a unit started on paper, and it's passed over when nothing is due yet. Only a class with nothing else at all shows its unit.
 
+**J's decision of 1 Jan 2027: a lesson marked "Don't count it" is left out of the rest of the class card**
+- **"Next lesson"** is worked out from the last lesson taught that wasn't dismissed. If the last one taught was dismissed, the card offers the lesson after the last counted one, not the one after the dismissed lesson.
+- **Work missing, for a lesson with no deadline:** a dismissed lesson isn't "the next lesson taught", so no student is listed early because of it.
+- *Reason:* the same as the 8A case. A lesson opened by mistake mustn't steer the card.
+
+**How it was built** (facts, not new decisions)
+- **"Last taught", under "Next lesson", passes over a dismissed lesson too.** It names the lesson that "Next lesson" follows, so the two always agree.
+- **A class whose only lessons were dismissed** reads "Nothing taught yet".
+
+**J's decisions of 1 Jan 2027, second round**
+- **Pressing "Mark as taught" makes a dismissed lesson count again.** The teacher saying plainly that it was taught overrides an earlier "Don't count it", just as the teacher's choice wins in M2. Setting the lesson still does this too. So when 8A reaches Unit 9 and Lesson 1 is marked as taught, "Next lesson" moves on to Lesson 2, "Last taught" shows Unit 9, Lesson 1, and work missing treats the lesson like any other taught lesson.
+- **Agreed as built:** "Last taught" passes over dismissed lessons, and a class whose only lessons were dismissed reads "Nothing taught yet".
+
+**How it was built** (facts, not new decisions; what J hasn't confirmed is under Open)
+- **The lesson counts from the press,** not from when it was opened by mistake. So its deadline is 8am the next Monday after the press, and nobody is late the moment it's pressed.
+- **A dismissed lesson's page offers "Mark as taught".** Before, it said "Taught" if the mistake had been noticed live, so there was nothing to press.
+- **Nobody is asked who was absent,** as when the press is the only sign a lesson was taught (step 5's rule).
+- **"Done on paper" works here too.** Marked "Don't count it" again after the press, the lesson is dismissed again.
+- **A fault from PR 14, found by testing Undo and fixed:** if Home was already getting its figures when something changed, it didn't ask for them again. So pressing "Mark as taught" and then Undo quickly could leave Home showing the lesson as taught for up to two minutes. It now asks again.
+
 **Placeholders, and what fills them**
 
 | On the page now | Filled by |
@@ -1139,9 +1159,8 @@ Open questions for J:
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **"Don't count it" elsewhere on the class card** (31 Dec 2026). Two smaller places still go by a dismissed lesson, as before. *Recommended:* leave it out of both.
-  - *"Next lesson".* If the last lesson taught is dismissed, the card offers the one after it (Unit 9, Lesson 2) until the class is taught something else.
-  - *Work missing, for a lesson with no deadline.* It counts as missing once "the next lesson" has been taught, and a dismissed one is enough. So students can be listed a lesson early.
+- **To confirm: "Undo", after "Mark as taught" made a dismissed lesson count again** (1 Jan 2027). It puts the lesson back the way it was before the press: dismissed. J asked for it to be built this way, and to confirm it.
+- **The Do Now, and a dismissed lesson that's later really taught** (1 Jan 2027). The Do Now goes by when the class first did a lesson, so it still dates this one from the mistake, as before. If the mistake was long ago, the lesson isn't among the class's five most recent, so the Do Now doesn't draw on it as a recent lesson. *Recommended:* date it from "Mark as taught" there too.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):

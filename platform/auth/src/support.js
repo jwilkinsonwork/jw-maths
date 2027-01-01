@@ -12,7 +12,8 @@ const num = (v) => (Number.isFinite(v) ? v : 0); // the page counts these: nothi
 
 // The moment a lesson not handed in starts to count as missing, or null if it doesn't yet (J, 30 Dec 2026): once it's been taught
 // and its deadline has passed. With no deadline, once the next lesson has been taught: the next one this class was taught,
-// whichever it was. taught: when each of the class's lessons first counted as taught, { lesson: ms }. due: its deadline in ms, or null
+// whichever it was, but not one marked "Don't count it" (J, 1 Jan 2027). taught: when each of the class's lessons first counted
+// as taught, without those, { lesson: ms }. due: its deadline in ms, or null
 export function countsFrom(lesson, taught, due) {
   const at = taught.get(lesson);
   if (at === undefined) return null;

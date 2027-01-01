@@ -220,6 +220,58 @@ test("a lesson marked \"Don't count it\" never moves the count on: a Unit 9 less
   await untaught("MA-Y8-U6-L1", "MA-Y8-U6-L2", "MA-Y8-U9-L1"); await sql("delete from not_counted"); await sql("delete from handins where lesson_id = 'MA-Y8-U9-L1'");
 });
 
+// J, 1 Jan 2027: nor does it steer the rest of the card
+test("\"Next lesson\" follows the last lesson that counts: after a dismissed Unit 9 lesson, 8A's is still in Unit 5", async () => {
+  const follows = async () => { const c = await card("five", "8A"); return [c.last.id, c.next.id]; };
+  assert.deepEqual(await follows(), [LAST, NEXT]);
+  await teach("MA-Y8-U9-L1", day(1)); assert.deepEqual(await follows(), ["MA-Y8-U9-L1", "MA-Y8-U9-L2"], "until it's dismissed");
+  await dontCount("MA-Y8-U9-L1"); assert.deepEqual(await follows(), [LAST, NEXT]);
+  await teach(NEXT, day(2)); assert.deepEqual(await follows(), [NEXT, "MA-Y8-U5-L7"], "and it moves on with the next lesson that counts");
+  // set by a teacher, it counts again (step 4's rule), from when it was taught
+  await sql("insert into set_lessons (school_id, class_id, lesson_id, due, set_at) values ('testa', $1, 'MA-Y8-U9-L1', $2, $3)", [made.classes["8A"], day(9), day(2)]);
+  await untaught(NEXT); assert.deepEqual(await follows(), ["MA-Y8-U9-L1", "MA-Y8-U9-L2"]);
+  await sql("delete from set_lessons where class_id = $1 and lesson_id = 'MA-Y8-U9-L1'", [made.classes["8A"]]); await untaught("MA-Y8-U9-L1"); await sql("delete from not_counted");
+});
+
+// J, 1 Jan 2027: "Mark as taught" overrides an earlier "Don't count it". Here the mistake was a week before Unit 5's Lesson 5
+test("when 8A really reaches Unit 9, \"Mark as taught\" makes the dismissed lesson count again, and Undo dismisses it again", async () => {
+  const LATER = "MA-Y8-U9-L1", cls = made.classes["8A"], follows = async () => { const c = await card("five", "8A"); return [c.last.id, c.next.id]; };
+  const press = async (taught) => { const r = await t.request("/api/taught/button", { token: who.five, body: { cls, lesson: LATER, taught } }); assert.equal(r.status, 200, JSON.stringify(r.json)); return r.json; };
+  await teach(LATER, day(-10)); await sql("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [cls, LATER, day(-10, 1)]);
+  assert.deepEqual([await follows(), await supported()], [[LAST, NEXT], ["Unit 5", 4]]);
+
+  assert.equal((await press(true)).due.at, day(7), "the Monday after the press");
+  assert.deepEqual(await follows(), [LATER, "MA-Y8-U9-L2"]);
+  assert.deepEqual(await supported(), ["Unit 5", 4], "like any lesson just taught, nobody is missing it, and the card waits for its deadline");
+  clock.now = MONDAY + 7 * 864e5 - 1; assert.deepEqual(await supported(), ["Unit 5", 4]);
+  clock.now = MONDAY + 7 * 864e5 + 1; assert.deepEqual(await supported(), ["Unit 9", 28], "its deadline has passed, and nobody has handed it in");
+
+  await press(false); clock.now = NOW; assert.deepEqual([await follows(), await supported()], [[LAST, NEXT], ["Unit 5", 4]], "undone");
+  // with no deadline, it's the next lesson taught for the one before it, and is missing once the one after it has been
+  await sql("insert into settings (school_id, scope, class_id, key, value) values ('testa', 'class', $1, 'due', '\"none\"')", [cls]); await setDue(null);
+  assert.deepEqual(await supported(), ["Unit 5", 4]);
+  assert.equal((await press(true)).due, null); assert.deepEqual(await supported(), ["Unit 5", 6], "Lesson 5's two are listed");
+  await teach("MA-Y8-U9-L2", day(3)); clock.now = Date.parse(day(4)); assert.deepEqual(await supported(), ["Unit 9", 28]); clock.now = NOW;
+  await sql("delete from settings where scope = 'class' and class_id = $1 and key = 'due'", [cls]); await setDue(day(7));
+  await sql("delete from not_counted"); await untaught(LATER, "MA-Y8-U9-L2");
+});
+
+test("\"Next lesson\": a class whose only lesson was dismissed hasn't been taught anything yet", async () => {
+  await sql("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, 'MA-Y7-U9-L1', $2, 'live')", [made.classes["7B"], day(1)]);
+  await sql("insert into not_counted (school_id, class_id, lesson_id) values ('testa', $1, 'MA-Y7-U9-L1')", [made.classes["7B"]]);
+  const c = await card("five", "7B"); assert.deepEqual([c.last, c.next], [null, null]);
+  await sql("delete from taught where class_id = $1", [made.classes["7B"]]); await sql("delete from not_counted");
+});
+
+test("work missing, with no deadline: a dismissed lesson isn't the next lesson taught, so it lists nobody early", async () => {
+  await setDue(null); // Unit 5's Lesson 5, which two students haven't handed in
+  await teach("MA-Y8-U9-L1", day(1)); await dontCount("MA-Y8-U9-L1");
+  assert.deepEqual(await supported(), ["Unit 5", 4], "the 4 listed for other reasons");
+  clock.now = MONDAY + 30 * 864e5; assert.deepEqual(await supported(), ["Unit 5", 4], "however long it's been"); clock.now = NOW;
+  await teach(NEXT, day(2)); assert.deepEqual(await supported(), ["Unit 5", 6], "the next Unit 5 lesson does count: now the two are listed");
+  await untaught("MA-Y8-U9-L1", NEXT); await sql("delete from not_counted"); await setDue(day(7));
+});
+
 test("a dismissed lesson isn't gone by when nothing is due yet, or nothing else has been taught, unless there's nothing else at all", async () => {
   const cls = made.classes["7B"], [one] = made.students["7B"], on = async () => (await card("five", "7B")).support.unit;
   const taughtTo = (lesson, at) => sql("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, 'live')", [cls, lesson, at]);

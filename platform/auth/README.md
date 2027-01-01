@@ -491,13 +491,14 @@ Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The s
 | Request | Who | Sends | Gets |
 |---|---|---|---|
 | `POST /api/taught/class` | the class's teachers, leaders, the school admin | `cls` | `asks`: the taught lessons the teacher still has to answer for, each with `lesson`, `title`, `taughtAt`, `due` and the `students` who never opened it (none for a lesson with only a "Mark as taught" tap); `may`: whether they can mark |
-| `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `paper` (it was done on paper), `undo` (the tap is the only sign it was taught), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
+| `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `paper` (it was done on paper), `undo` (the tap is the only sign it was taught, or made a dismissed lesson count again), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
 | `POST /api/taught/absent` | the class's teachers, the school admin | `cls`, `lesson`, `marks`: `{ <student id>: "absent" or "here" }` | as `/taught/lesson` |
 | `POST /api/taught/button` ("Mark as taught") | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back), `paper` (true for "Done on paper"; false, or left out, for "Hand in online") | as `/taught/lesson` |
 
 - **`noticeTaught` runs once a minute.** It asks the database which schools have students in lessons today, then looks at one school at a time. It reads who's there from the live database, never from what a page tells the server.
 - **`how`** is `live` (noticed), `button` or `handed`. A lesson can have more than one, and is due from the first. Where `button` is the only one, the teacher isn't asked about anybody. Only `live` and `button` count for the Do Now, as today's live lessons do.
 - **On paper** (J, 31 Dec 2026; migration `0027`) is the teacher's word, so it wins over the other signs. `classDates` in `src/due.js` gives the lesson no date for that class, so everything that reads a date follows: nobody is missing it, asked about or checked. Changed back to online, it has its date again, or 8am the next Monday if that passed in between.
+- **A lesson marked "Don't count it"** (`not_counted`) isn't taught, until "Mark as taught" is pressed for it (J, 1 Jan 2027). It then counts from the press, and whatever said it was taught before then is passed over (`MISTAKEN` in `src/due.js`). The `not_counted` row is kept, so taking the press back dismisses the lesson again. **Whichever comes last wins, so anything that writes either one must give it the server's time.** The Do Now doesn't look at `not_counted`, as before.
 - **A live screen** is `screen/<staff id>/<page>` in the live database. The rules let only the class's own teachers write it, and `public/live.js` does it for them. **So a teacher's page must join only to show a live screen,** or with `view: false` for the lesson's own buttons, which doesn't say one is open.
 - **Nobody is checked for a lesson they never opened, except** (`countNeverOpened`): marked Here for a taught lesson; or homework past its due date, if they aren't marked absent and were in the class when it was set. It's done when the work is next read, like every due-date check, so no job runs.
 - "Never opened" also means no saved work, no hand-in and no "Opened lesson", so imported work counts as opened.
@@ -747,7 +748,7 @@ Three requests, staff only. The page is in `platform/sites/`.
 
 | Request | Gives |
 |---|---|
-| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson, the next lesson, the last work set (its deadline, and how many have finished), whether it was done on paper, how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
+| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson and the next one (passing over any marked "Don't count it", unless "Mark as taught" was pressed since), the last work set (its deadline, and how many have finished), whether it was done on paper, how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
 | `/api/home/find` | The students, classes and lessons the search box looks through: a teacher's own classes, or the whole school for leaders and the school admin. Students who have left aren't in it. Read only |
 | `/api/notes/reply-opened` | Records that this member of staff has opened a reply (`{ reply }`, its id), so it isn't new to them any more. Only for staff who teach the class, and the school admin |
 

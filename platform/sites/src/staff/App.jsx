@@ -21,7 +21,7 @@ export function App() {
 
 function Inside({ out }) {
   const [at, setAt] = useState(address), [me, setMe] = useState(null), [home, setHome] = useState(null), [failed, setFailed] = useState(false), [now, setNow] = useState(Date.now);
-  const got = useRef(0), asking = useRef(false), heading = useRef(), first = useRef(true);
+  const got = useRef(0), asking = useRef(false), missed = useRef(false), heading = useRef(), first = useRef(true);
 
   const load = async () => {
     if (asking.current) return;
@@ -37,8 +37,11 @@ function Inside({ out }) {
       if (e.status === 403 && REFUSED[e.reason]) return out(REFUSED[e.reason]); // their account or school was switched off since
       setFailed(true);
     } finally { asking.current = false; setNow(Date.now()); }
+    if (missed.current) { missed.current = false; latest.current(); }
   };
   const latest = useRef(); latest.current = load;
+  // something Home shows has just changed. An answer already on its way may be from before that, so ask again after it
+  const changed = () => { missed.current = asking.current; load(); };
   // a reply is new until they open it. If that couldn't be kept, it's still new, and is tried again the next time they open it
   const openReply = async (id) => {
     try { await ask("/notes/reply-opened", { reply: id }); } catch { return; }
@@ -64,7 +67,7 @@ function Inside({ out }) {
     <div class="ds-shell ds-shell--page">
       <a class="ds-skip" href="#main" onClick={(e) => { e.preventDefault(); heading.current?.focus(); }}>Skip the menu</a>
       <Menu at={at} me={me} classes={home?.classes} />
-      <main id="main">{at === "" ? <Home me={me} home={home} failed={failed} again={load} openReply={openReply} now={now} heading={heading} /> : <NotBuilt at={at} classes={home?.classes} heading={heading} now={now} changed={load} />}</main>
+      <main id="main">{at === "" ? <Home me={me} home={home} failed={failed} again={load} openReply={openReply} now={now} heading={heading} /> : <NotBuilt at={at} classes={home?.classes} heading={heading} now={now} changed={changed} />}</main>
     </div>
   );
 }
