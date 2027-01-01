@@ -30,7 +30,8 @@ const isDay = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 // "Mark as taught" pressed after "Don't count it" makes the lesson count again, from that press (J, 1 Jan 2027). Whatever said it
 // was taught before the press was the mistake, so it's passed over: otherwise the deadline would be from then, and long gone.
 // The "Don't count it" is kept, so taking the press back is all that Undo has to do. Pressed before it, the press is dismissed too.
-// for a row of taught, by the name it has in the query: is it passed over?
+// For a row of taught, or any other date for a lesson (class_id, lesson_id, at), by its name in the query: is it passed over?
+// Anything that says when a class did a lesson has to ask this, as the Do Now does (doNow.js)
 export const MISTAKEN = (x) => `exists (select 1 from not_counted n join taught b on b.class_id = n.class_id and upper(b.lesson_id) = upper(n.lesson_id) and b.how = 'button' and b.at > n.at
   where n.class_id = ${x}.class_id and upper(n.lesson_id) = upper(${x}.lesson_id) and ${x}.at < b.at)`;
 

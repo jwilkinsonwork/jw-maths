@@ -256,6 +256,29 @@ test("when 8A really reaches Unit 9, \"Mark as taught\" makes the dismissed less
   await sql("delete from not_counted"); await untaught(LATER, "MA-Y8-U9-L2");
 });
 
+// J, 1 Jan 2027: everything dates that lesson from the press, the Do Now too. Most of the class left work in it when they opened
+// it by mistake, five weeks ago, and they've been taught five lessons since
+test("the Do Now dates that lesson from the press, whatever work was left by mistake: tomorrow it's yesterday's lesson. Undo leaves it out again", async () => {
+  const LATER = "MA-Y8-U9-L1", cls = made.classes["8A"], src = `${LATER}|a0-green-0`, at = (n) => { clock.now = Date.parse(day(n)); };
+  const ask = async (path, body) => { const r = await t.request(`/api${path}`, { token: who.five, body: { cls, ...body } }); assert.equal(r.status, 200, `${path}: ${JSON.stringify(r.json)}`); return r.json; };
+  const press = (taught, more) => ask("/taught/button", { lesson: LATER, taught, ...more }), lesson = async (mode) => (await ask("/do-now/change", { lesson: "MA-Y8-U9-L2", mode })).qs.map((q) => q && [q.src, q.tag.split(" · ")[0]]);
+  const both = async () => ({ mix: await lesson("mix"), mistakes: await lesson("mistakes") }), none = [null, null, null, null], out = { mix: none, mistakes: none };
+  await sql("insert into do_now_questions (lesson_id, question, lesson_title, label, versions) select unnest($1::text[]), 'a0-green-0', 'Made up', 'L.O.1 green Q1', $2", [[1, 2, 3, 4, 5, 6].map((n) => `MA-Y8-U5-L${n}`).concat(LATER), JSON.stringify([{ q: "1 + 1", a: "2", p: [{ t: "num", v: 2, label: "" }] }])]);
+  await teach(LATER, day(-35)); await sql("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [cls, LATER, day(-35, 1)]);
+  await sql("insert into handins (school_id, student_id, class_id, lesson_id, unit, draft, handed_in_at, stats) select 'testa', unnest($1::text[]), $2, $3, 'MA-Y8-U9', true, $4, $5", [made.students["8A"].slice(0, 20).map((s) => s.id), cls, LATER, day(-35), { qs: [{ k: "a0-green-0", r: 3 }] }]);
+
+  at(3); assert.deepEqual(await both(), out, "dismissed: an old lesson, so it's left out");
+  for (const paper of [false, true]) {
+    at(2); await press(true, { paper }); // today
+    at(3); assert.deepEqual(await both(), { mix: [[src, "LAST LESSON"], null, null, null], mistakes: [[src, "OUR MISTAKES"], null, null, null] }, "tomorrow");
+    await teach(NEXT, day(4)); at(8); assert.deepEqual(await lesson("mix"), [null, [src, "LAST WEEK"], null, null], "six days after the press, with a lesson since"); await untaught(NEXT);
+    at(3); await press(false); assert.deepEqual(await both(), out, "undone");
+  }
+  clock.now = NOW;
+  for (const table of ["do_now_questions", "do_now_sets", "do_now_cycle", "not_counted"]) await sql(`delete from ${table}`);
+  await sql("delete from handins where lesson_id = $1", [LATER]); await untaught(LATER);
+});
+
 test("\"Next lesson\": a class whose only lesson was dismissed hasn't been taught anything yet", async () => {
   await sql("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, 'MA-Y7-U9-L1', $2, 'live')", [made.classes["7B"], day(1)]);
   await sql("insert into not_counted (school_id, class_id, lesson_id) values ('testa', $1, 'MA-Y7-U9-L1')", [made.classes["7B"]]);

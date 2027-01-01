@@ -1074,6 +1074,17 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **"Done on paper" works here too.** Marked "Don't count it" again after the press, the lesson is dismissed again.
 - **A fault from PR 14, found by testing Undo and fixed:** if Home was already getting its figures when something changed, it didn't ask for them again. So pressing "Mark as taught" and then Undo quickly could leave Home showing the lesson as taught for up to two minutes. It now asks again.
 
+**J's decisions of 1 Jan 2027, third round**
+- **Undo is right as built.** After "Mark as taught" on a dismissed lesson, Undo puts it back to "Don't count it".
+- **The Do Now dates that lesson from the press,** not from the mistaken opening, so it's treated as a recent lesson from then. Everything else that dates a lesson is to match. Undo puts the Do Now's dating back too.
+  - For example, 8A opened Unit 9, Lesson 1 by mistake weeks ago and it was dismissed, then it's marked as taught today. Tomorrow's Do Now treats it as yesterday's lesson. After Undo, it's left out again.
+
+**How it was built** (facts, not new decisions)
+- **Work left from the mistake doesn't date it either.** The Do Now also goes by when the second student started a lesson, so that had to be passed over as well.
+- **Already dated from the press** (second round): the deadline, "Last taught", "Next lesson", "Students to support" and when the lesson page says it was taught. What still goes by the opening is under Open (D1 to D4).
+- **A Do Now that's already been made stays as it is,** after the press or after Undo (step 4, part 6). The next one made follows the new date.
+- **The platform doesn't notice the real lesson live,** because it noticed the mistake. So the teacher has to press "Mark as taught".
+
 **Placeholders, and what fills them**
 
 | On the page now | Filled by |
@@ -1159,8 +1170,11 @@ Open questions for J:
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **To confirm: "Undo", after "Mark as taught" made a dismissed lesson count again** (1 Jan 2027). It puts the lesson back the way it was before the press: dismissed. J asked for it to be built this way, and to confirm it.
-- **The Do Now, and a dismissed lesson that's later really taught** (1 Jan 2027). The Do Now goes by when the class first did a lesson, so it still dates this one from the mistake, as before. If the mistake was long ago, the lesson isn't among the class's five most recent, so the Do Now doesn't draw on it as a recent lesson. *Recommended:* date it from "Mark as taught" there too.
+- **A lesson opened by mistake and dismissed: what still goes by the mistaken opening** (1 Jan 2027). Found while making the dates consistent. Nothing here has changed, because each one decides what a class is asked or who is sent to Mind the Gap.
+  - *D1. The lesson's own Do Now.* It's made when the lesson is first opened, so the class gets the one made on the day of the mistake, with its "last lesson" question from then. A teacher can switch it, which makes a new one. *Recommended:* make it again the first time the lesson is opened on a day after it was dismissed.
+  - *D2. Students who opened it by mistake.* They count as having opened it. If one is then absent for the real lesson, they're sent to Mind the Gap at the new deadline for not finishing, and opening it late doesn't give them their own deadline. A classmate who never opened it isn't sent, and gets one. *Recommended:* count only an opening since it was dismissed.
+  - *D3. Mind the Gap, from the mistake's own deadline.* If that passed before the lesson was dismissed, the topics it put on students' lists for not finishing stay there. *Recommended:* take them off when it's dismissed, as when a student is marked absent.
+  - *D4. The Do Now, for a lesson that stays dismissed.* It's still dated from the mistake, as today. So one opened by mistake and dismissed this week is treated as a recent lesson until five others have been taught. *Recommended:* leave dismissed lessons out.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):

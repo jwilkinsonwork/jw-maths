@@ -1,7 +1,9 @@
 // Each class's Do Now, side by side with today's Code.gs: the same made-up class, lesson by lesson and term by term, in both.
-// Every Do Now, every question's place in the cycle and every misconception tag has to come out the same. The one difference
+// Every Do Now, every question's place in the cycle and every misconception tag has to come out the same. The first difference
 // J agreed (25 Dec 2026: only answers to the exact question count) has its own test here. In the histories, today's code is
 // handed each answer in the place its question has now, as if it knew which question was answered.
+// A second agreed difference is tested in home.test.js (1 Jan 2027: a lesson marked "Don't count it" and then "Mark as taught" is
+// dated from the press). Today has no "Mark as taught", so no lesson here is marked "Don't count it".
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setupDb, inSchool, A } from "../../db/test/helpers.js";
@@ -26,7 +28,7 @@ let taps = 0;
 async function bothClasses(rnd) {
   const pick = (list) => list[Math.floor(rnd() * list.length)], c = db.app;
   const { c8 } = db.data.a.classes, teacher = db.data.a.teacher;
-  for (const t of ["do_now_sets", "do_now_cycle", "tags", "taught", "lesson_checks"]) await c.query(`delete from ${t}`);
+  for (const t of ["do_now_sets", "do_now_cycle", "tags", "taught", "not_counted", "lesson_checks"]) await c.query(`delete from ${t}`);
   await c.query("delete from settings where scope = 'class' and key in ('dnMode', 'dnThr')");
   const names = (await c.query("select st.id from students st join enrolments e on e.student_id = st.id and e.until_at is null where e.class_id = $1 order by st.id", [c8.id])).rows.map((r) => r.id);
   const old = doNowToday(BANK, [...names]), clock = { now: Date.parse("2026-09-07T09:00:00Z") };
