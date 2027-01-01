@@ -1054,6 +1054,15 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 **How it was built** (facts, not new decisions)
 - **A dismissed lesson is ignored wherever the card's unit is chosen.** It isn't "the next lesson" that moves the card on to a unit started on paper, and it's passed over when nothing is due yet. Only a class with nothing else at all shows its unit.
 
+**J's decision of 1 Jan 2027: a lesson marked "Don't count it" is left out of the rest of the class card**
+- **"Next lesson"** is worked out from the last lesson taught that wasn't dismissed. If the last one taught was dismissed, the card offers the lesson after the last counted one, not the one after the dismissed lesson.
+- **Work missing, for a lesson with no deadline:** a dismissed lesson isn't "the next lesson taught", so no student is listed early because of it.
+- *Reason:* the same as the 8A case. A lesson opened by mistake mustn't steer the card.
+
+**How it was built** (facts, not new decisions)
+- **"Last taught", under "Next lesson", passes over a dismissed lesson too.** It names the lesson that "Next lesson" follows, so the two always agree.
+- **A class whose only lessons were dismissed** reads "Nothing taught yet".
+
 **Placeholders, and what fills them**
 
 | On the page now | Filled by |
@@ -1139,9 +1148,7 @@ Open questions for J:
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **"Don't count it" elsewhere on the class card** (31 Dec 2026). Two smaller places still go by a dismissed lesson, as before. *Recommended:* leave it out of both.
-  - *"Next lesson".* If the last lesson taught is dismissed, the card offers the one after it (Unit 9, Lesson 2) until the class is taught something else.
-  - *Work missing, for a lesson with no deadline.* It counts as missing once "the next lesson" has been taught, and a dismissed one is enough. So students can be listed a lesson early.
+- **A dismissed lesson that the class is then really taught** (1 Jan 2027). It stays dismissed: only setting it makes it count again (step 4's rule), and "Mark as taught" doesn't. Say 8A opens Unit 9, Lesson 1 by mistake, and it's marked "Don't count it". When they do reach Unit 9, "Next lesson" still offers Lesson 1 after it's taught, until Lesson 2 has been taught too. *Recommended:* pressing "Mark as taught" makes it count again.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):

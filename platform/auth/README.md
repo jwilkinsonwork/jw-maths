@@ -747,7 +747,7 @@ Three requests, staff only. The page is in `platform/sites/`.
 
 | Request | Gives |
 |---|---|
-| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson, the next lesson, the last work set (its deadline, and how many have finished), whether it was done on paper, how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
+| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson and the next one (passing over any marked "Don't count it"), the last work set (its deadline, and how many have finished), whether it was done on paper, how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
 | `/api/home/find` | The students, classes and lessons the search box looks through: a teacher's own classes, or the whole school for leaders and the school admin. Students who have left aren't in it. Read only |
 | `/api/notes/reply-opened` | Records that this member of staff has opened a reply (`{ reply }`, its id), so it isn't new to them any more. Only for staff who teach the class, and the school admin |
 

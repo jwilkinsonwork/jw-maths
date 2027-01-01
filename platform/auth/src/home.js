@@ -19,7 +19,8 @@ const shown = (id, row, year, title = null) => ({ id, name: lessonName(row && { 
 
 // Staff -> { classes: [{ ...what the class is, students: how many, last, next, set, overdue, support }], replies, newReplies }
 //   The classes are the ones this person teaches, whatever their role.
-//   last: the lesson that counted as taught most recently, however it was noticed (taught.js): { id, name, at }, or null
+//   last: the lesson that counted as taught most recently, however it was noticed (taught.js), passing over any marked "Don't
+//     count it" (J, 1 Jan 2027: one opened by mistake mustn't steer the card): { id, name, at }, or null
 //   next: the one after it in the same subject and year, skipping any that aren't published: { id, name }, or null
 //   set: the newest lesson a teacher set: { id, name, due: { at, kind } or null, paper: it was done on paper, finished, of }, or
 //     null. finished: complete or excused, as today. of: the students in the class with a level set
@@ -44,12 +45,13 @@ export async function teacher(t) {
     `select * from (select distinct on (s.class_id, upper(s.lesson_id)) s.class_id, upper(s.lesson_id) as lesson, s.set_at, s.id, s.lesson_title, i.title, i.place, i.unit_place, i.year_group
         from set_lessons s left join lesson_info i on i.lesson_id = upper(s.lesson_id) where s.class_id = any($1) order by s.class_id, upper(s.lesson_id), s.set_at desc, s.id) x order by set_at desc, id`, [ids])).rows);
   const dates = await classDates(db, ids, [...new Set(ids.flatMap((id) => [...sets(id), ...taught(id)].map((s) => s.lesson)))]);
+  const counted = new Map(ids.map((id) => [id, taught(id).filter((r) => dates.about(id, r.lesson).counted)])); // not the ones marked "Don't count it"
   const names = new Map();
   for (const c of classes) names.set(c.id, await namesIn(db, c.id));
-  const support = await supportIn(db, { classes, names, taught, dates, now });
+  const support = await supportIn(db, { classes, names, taught, counted, dates, now });
   const out = [];
   for (const c of classes) {
-    const [last] = taught(c.id), [set, ...older] = sets(c.id);
+    const [last] = counted.get(c.id), [set, ...older] = sets(c.id);
     const past = older.filter((s) => dates.of(c.id, s.lesson)?.at < now).slice(0, MOST - 1);
     const done = set ? await finished(t, c.id, [set, ...past].map((s) => s.lesson)) : null;
     out.push({
@@ -97,27 +99,28 @@ const workOf = async (db, ids) => (await db.query(
     where m.class_id = any($1) and ${FOR_CLASS("h", "m.class_id")}
     order by m.class_id, h.student_id, upper(h.lesson_id), h.draft, h.handed_in_at desc, h.created_at desc, h.id`, [ids])).rows;
 
-// Students to support in each class, in one unit. taught: each class's lessons when they first counted as taught. dates: from
-// classDates. A lesson's deadline is the class's, or the student's own if they have a later one (due.js).
+// Students to support in each class, in one unit. taught: each class's lessons when they first counted as taught. counted: the
+// same, without any marked "Don't count it". dates: from classDates. A lesson's deadline is the class's, or the student's own if
+// they have a later one (due.js).
 // Work missing leaves out (J, 30 and 31 Dec 2026): a lesson done on paper or marked "Don't count it", for everyone; and for one
 // student, a lesson they're excused from, or that was taught before they joined the class. -> (class) => { unit, count }
-async function supportIn(db, { classes, names, taught, dates, now }) {
+async function supportIn(db, { classes, names, taught, counted, dates, now }) {
   const ids = classes.map((c) => c.id), work = Map.groupBy(await workOf(db, ids), (r) => r.cls);
-  const when = (rows) => new Map(rows.map((r) => [r.lesson, r.at.getTime()])), first = new Map(classes.map((c) => [c.id, when(taught(c.id))]));
-  const isDue = (among, lesson, due) => { const from = countsFrom(lesson, among, due ?? null); return from !== null && from <= now; };
+  const first = new Map(ids.map((id) => [id, new Map(counted.get(id).map((r) => [r.lesson, r.at.getTime()]))]));
+  const isDue = (c, lesson, due) => { const from = countsFrom(lesson, first.get(c.id), due ?? null); return from !== null && from <= now; };
   // The furthest unit with a lesson that's due. So the count stays on the old unit until the new one's first lesson is due. A
   // lesson done on paper has no deadline (due.js), so like any other with none it's "due" once the next lesson has been taught,
   // though it's never missing. With nothing due yet, the furthest they've been taught anything in; and with nothing taught, that
   // they have work in. A lesson marked "Don't count it" never moves the count on: one opened by mistake would hide the students
-  // who need support. It isn't "the next lesson" here either, and is only gone by when there's nothing else (J, 31 Dec 2026)
+  // who need support. It's only gone by when there's nothing else (J, 31 Dec 2026)
   const furthest = (rows) => rows.reduce((a, r) => (!a || r.year_group > a.year_group || (r.year_group === a.year_group && r.unit_place > a.unit_place) ? r : a), null);
-  const counts = (c) => (r) => dates.about(c.id, r.lesson).counted, inAUnit = (r) => r.unit;
+  const inAUnit = (r) => r.unit;
   const unitOf = (c) => {
-    const real = taught(c.id).filter(counts(c)), among = when(real), known = real.filter(inAUnit);
-    return furthest(known.filter((r) => isDue(among, r.lesson, dates.of(c.id, r.lesson)?.at))) || furthest(known) || furthest((work.get(c.id) || []).filter(counts(c))) || furthest(taught(c.id).filter(inAUnit));
+    const known = counted.get(c.id).filter(inAUnit);
+    return furthest(known.filter((r) => isDue(c, r.lesson, dates.of(c.id, r.lesson)?.at))) || furthest(known) || furthest((work.get(c.id) || []).filter((r) => dates.about(c.id, r.lesson).counted)) || furthest(taught(c.id).filter(inAUnit));
   };
   const unit = new Map(classes.map((c) => [c.id, unitOf(c)]));
-  const inUnit = (c) => taught(c.id).filter((r) => inAUnit(r) && r.unit === unit.get(c.id)?.unit && counts(c)(r) && !dates.about(c.id, r.lesson).paper).map((r) => r.lesson);
+  const inUnit = (c) => counted.get(c.id).filter((r) => inAUnit(r) && r.unit === unit.get(c.id)?.unit && !dates.about(c.id, r.lesson).paper).map((r) => r.lesson);
   const lessons = [...new Set(classes.flatMap(inUnit))];
   const people = classes.flatMap((c) => names.get(c.id).map((s) => ({ id: s.id, class_id: c.id, class_name: c.name }))), who = [...new Set(people.map((p) => p.id))];
   const due = await dueDates(db, people, lessons, await openedBy(db, who, lessons));
@@ -127,7 +130,7 @@ async function supportIn(db, { classes, names, taught, dates, now }) {
     const u = unit.get(c.id);
     if (!u) return { unit: null, count: 0 };
     const here = new Set(names.get(c.id).map((s) => s.id)), theirs = inUnit(c); // here: not the ones who've left
-    const expected = (id) => theirs.filter((l) => joined.get(`${c.id} ${id}`) <= first.get(c.id).get(l) && !excused.has(`${id} ${l}`) && isDue(first.get(c.id), l, due(id, l).find((d) => d.cls.id === c.id)?.at));
+    const expected = (id) => theirs.filter((l) => joined.get(`${c.id} ${id}`) <= first.get(c.id).get(l) && !excused.has(`${id} ${l}`) && isDue(c, l, due(id, l).find((d) => d.cls.id === c.id)?.at));
     return {
       unit: `${u.year_group === c.year_group ? "" : `Year ${u.year_group}, `}Unit ${u.unit_place}`,
       count: Object.keys(toSupport([...here], (work.get(c.id) || []).filter((r) => here.has(r.student) && r.unit === u.unit), expected)).length,
