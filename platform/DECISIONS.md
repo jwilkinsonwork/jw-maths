@@ -166,7 +166,7 @@ Agreed in chat with J (plan approved, with answers to six questions).
 
 **The retire list is a setting** (`retire`, still open); by default nothing is retired and the rows each feature holds are counted
 - **Decided 21 Dec 2026 (J): launch lean.** All six are retired at launch: Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions. Their history goes to `archive` (nothing is deleted; the old Code.gs stays in git history as a reference). Features are added back later as teachers ask for them. **Revise ("My mistakes") is retired too** (J, 21 Dec 2026): Mind the Gap is the one place for weaknesses; the Revision tab's history goes to `archive`. The real import runs with all six in `retire`; the importer's default can stay empty until a later step changes it. Step 4 does not rebuild them.
-- Retire mapping (agreed): Fix my mistakes = Question feedback kinds fix, fixans, fixmark; skip requests = kind skip; daily auto-set = Redo rows set by auto / auto:wrong; Outstanding work = Not counted; book questions = the Book questions tab; Practise a lesson = no rows of its own. **Excused is always imported, even if Outstanding work is retired**, because "what you must do" uses it. Taught is always imported (Do Now uses it). A retired feature's rows go to `archive`.
+- Retire mapping (agreed): Fix my mistakes = Question feedback kinds fix, fixans, fixmark; skip requests = kind skip; daily auto-set = Redo rows set by auto / auto:wrong; Outstanding work = Not counted (**changed 1 Jan 2027:** Not counted is always imported, as dismissed; see step 6b, fifth round); book questions = the Book questions tab; Practise a lesson = no rows of its own. **Excused is always imported, even if Outstanding work is retired**, because "what you must do" uses it. Taught is always imported (Do Now uses it). A retired feature's rows go to `archive`.
 - Levels (21 Dec 2026): `level` from the Students tab "Level" as stored (blank = the class's level, left empty); `gap_level` from Gap targets as Target + 1, no row = 2 (Expected). They are independent, so there are no conflicts to list and no level setting (`levelRule` and `levelMap` are gone; a config that still has them stops the run).
 
 **Company-wide errors list**
@@ -1064,13 +1064,13 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **A class whose only lessons were dismissed** reads "Nothing taught yet".
 
 **J's decisions of 1 Jan 2027, second round**
-- **Pressing "Mark as taught" makes a dismissed lesson count again.** The teacher saying plainly that it was taught overrides an earlier "Don't count it", just as the teacher's choice wins in M2. Setting the lesson still does this too. So when 8A reaches Unit 9 and Lesson 1 is marked as taught, "Next lesson" moves on to Lesson 2, "Last taught" shows Unit 9, Lesson 1, and work missing treats the lesson like any other taught lesson.
+- **Pressing "Mark as taught" makes a dismissed lesson count again.** The teacher saying plainly that it was taught overrides an earlier "Don't count it", just as the teacher's choice wins in M2. Setting the lesson still does this too (changed in the fifth round: once it's set, it counts as taught only when something says it was). So when 8A reaches Unit 9 and Lesson 1 is marked as taught, "Next lesson" moves on to Lesson 2, "Last taught" shows Unit 9, Lesson 1, and work missing treats the lesson like any other taught lesson.
 - **Agreed as built:** "Last taught" passes over dismissed lessons, and a class whose only lessons were dismissed reads "Nothing taught yet".
 
 **How it was built** (facts, not new decisions; what J hasn't confirmed is under Open)
 - **The lesson counts from the press,** not from when it was opened by mistake. So its deadline is 8am the next Monday after the press, and nobody is late the moment it's pressed.
 - **A dismissed lesson's page offers "Mark as taught".** Before, it said "Taught" if the mistake had been noticed live, so there was nothing to press.
-- **Nobody is asked who was absent,** as when the press is the only sign a lesson was taught (step 5's rule).
+- **Nobody is asked who was absent,** as when the press is the only sign a lesson was taught (step 5's rule). Since the fifth round it can be noticed live as well, and then the teacher is asked, as for any lesson.
 - **"Done on paper" works here too.** Marked "Don't count it" again after the press, the lesson is dismissed again.
 - **A fault from PR 14, found by testing Undo and fixed:** if Home was already getting its figures when something changed, it didn't ask for them again. So pressing "Mark as taught" and then Undo quickly could leave Home showing the lesson as taught for up to two minutes. It now asks again.
 
@@ -1083,7 +1083,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **Work left from the mistake doesn't date it either.** The Do Now also goes by when the second student started a lesson, so that had to be passed over as well.
 - **Already dated from the press** (second round): the deadline, "Last taught", "Next lesson", "Students to support" and when the lesson page says it was taught. What still went by the opening was D1 to D4, decided in the fourth round.
 - **A Do Now that's already been made stays as it is,** after the press or after Undo (step 4, part 6). The next one made follows the new date.
-- **The platform doesn't notice the real lesson live,** because it noticed the mistake. So the teacher has to press "Mark as taught".
+- **The platform doesn't notice the real lesson live,** because it noticed the mistake. So the teacher has to press "Mark as taught". (Changed in the fifth round: once it's been set or marked as taught, it can be noticed live again.)
 
 **J's decisions of 1 Jan 2027, fourth round: a lesson opened by mistake and dismissed (D1 to D4)**
 - **D1. Its own Do Now.** When a dismissed lesson is next opened on a day after it was dismissed, it gets a new Do Now, made from that day. The one made on the day of the mistake isn't used again.
@@ -1106,8 +1106,26 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **D3 and Undo.** Undoing "Mark as taught" dismisses the lesson again, so the topics it added come off again, with the same exceptions.
 - **D4 covers every kind of question:** last lesson, last week, last month, Our mistakes, misconceptions and the 2-week checks.
 - **Tested beside today's code:** the made-up classes that are compared with today's `Code.gs` still have no dismissed lessons, because the two are now meant to differ there. Two tests cover the difference directly (D4, and the third round's date from the press). Each compares our class with today's, and with what today's would do had the mistake never happened.
-- **There's no "Don't count it" button on the new platform yet,** so nothing can be dismissed there until its place is decided (under Open).
+- **There's no "Don't count it" button on the new platform yet,** so nothing can be dismissed there until its place is decided (under Open). Its server side was built in the fifth round.
 - **A small fault from PR 14, found by the site tests and fixed:** putting away the "Mark as taught" box and pressing the button again straight after could leave it shut, so the button needed another press.
+
+**J's decisions of 1 Jan 2027, fifth round: setting a dismissed lesson, its Undo, and old dismissals**
+- **Lessons marked "Don't count it" before the switch-over are imported as dismissed,** not archived. This changes the 21 Dec mapping for those rows only. The import report lists every one it brings over, with its class, lesson, the date it was pressed and who pressed it, so J can check each. *Reason:* today's button takes a lesson the site noticed by itself out of the set-work list, so it does the same job as the new one. Some may have been pressed for a lesson that really was taught.
+- **A dismissed lesson that a teacher then sets is like any set lesson that hasn't been taught yet.** It counts as taught, and is dated from that moment, when it's noticed live again (only openings since the dismissal count, as D2), marked as taught, or handed in by more than half the class. Until then it doesn't count for "Last taught", "Next lesson", the Do Now or "Students to support". So a dismissed lesson can be noticed live again.
+- **Three details of D1 to D4 are agreed as built:** a topic is "started" once the student has answered a question on it; work handed in while a lesson is dismissed adds nothing to Mind the Gap unless the lesson counts again; nobody is told when a topic comes off.
+- **"Don't count it" has its own Undo.** It puts everything back as if the button had never been pressed, including who had opened the lesson, any Mind the Gap topics it took off (and their progress), and the Do Now. The server side is built now. The button and its screen wait for the open decision on where "Don't count it" goes.
+- **D1 follows the same rule as any lesson's Do Now.** J asked for this to be checked. It already did, so nothing changed: a class's Do Now is made the first time one of its students or its teacher opens the lesson, at any time of day and at home too, and it's the same for the whole class (step 4, part 6).
+
+**How it was built** (facts, not new decisions; what J hasn't confirmed is under Open)
+- **Import.** There were no other rows for Outstanding work in the 21 Dec mapping, so `outstanding-work` on the retire list now archives nothing. After writing, the import checks that each dismissal is in the database with the class, lesson, time and person the report lists, or nothing is saved. The report also says if the lesson was set for that class: before it was pressed, when pressing it did nothing, or since.
+- **Set and not taught yet.** In the made-up school, 8A's card goes on saying "Last taught: Unit 5, Lesson 5", and offers Unit 5, Lesson 6 next, until one of the three happens. Undoing "Mark as taught" puts the lesson back to set, and not taught yet.
+- **Handed in by more than half the class:** only hand-ins since the dismissal count. If there were enough before the lesson was set, it counts from when it was set.
+- **A dismissed lesson nobody has set or marked as taught isn't noticed live.** Otherwise a class still in the lesson opened by mistake would undo the dismissal within a minute.
+- **Undo is there until the lesson has been taught since.** If the teacher has pressed "Mark as taught", they undo that first. So each Undo only undoes its own button.
+- **Undo keeps what's been done since.** A student who has carried on with a topic stays where they've got to, and work handed in since counts. A deadline that passed while the lesson was dismissed counts too.
+- **Undo and the Do Now.** The old one comes back, and any new one made since goes, with the answers to it, as when a teacher switches the Do Now. If the teacher has switched it since, their choice stays. Other lessons' Do Nows that were made in the meantime stay as they are.
+- **Who can press it, and Undo it:** the class's teachers and the school admin, as with "Mark as taught". As today, it's only for a lesson that counted by itself, not for one a teacher set.
+- **A fault from PR 17, found by these tests and fixed.** While any lesson in the school was still dismissed, a different one that had been marked as taught again sent nobody to Mind the Gap at its deadline.
 
 **Placeholders, and what fills them**
 
@@ -1191,17 +1209,14 @@ Open questions for J:
 - **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. The lessons chat is storing the fonts inside those pages (J, 30 Dec 2026). *A fact, 31 Dec 2026:* commit `c701487` on `main` says it has done this and re-released every lesson. This stays open until J says it's done.
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
-- **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
+- **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. The server side of "Don't count it" and its Undo is ready (1 Jan 2027). See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **Lessons marked "Don't count it" before the switch-over** (1 Jan 2027). The agreed retire list sends those rows to the archive with the rest of Outstanding work (21 Dec 2026). So a lesson dismissed on today's site would count again here, with its topics, its Do Now questions and its place on the class card. *Recommended:* always import them, as Excused and Taught are.
-- **A dismissed lesson that a teacher then sets** (1 Jan 2027). It counts again, as agreed, but still from the day of the mistake. In the made-up school, 8A's card says "Last taught: Unit 9, Lesson 1" as soon as it's set, before the class has done it, and the next Do Now treats it as an old lesson. *Recommended:* setting it gives it its deadline, and it counts as taught only once it's marked as taught, or most of the class has handed it in.
-- **D1 to D4: how the details were built** (1 Jan 2027). J to confirm:
-  - *D2:* "Here" and "Absent", if a teacher gave them for the mistaken lesson, don't count for the real one.
-  - *D3:* a topic is "started" once the student has answered a question on it since it went on their list. Just looking at one isn't starting.
-  - *D3:* while a lesson is dismissed, work handed in for it adds nothing to Mind the Gap. That's judged if the lesson counts again.
-  - *D3:* nobody is told when a topic comes off.
-- **An Undo for "Don't count it"** (1 Jan 2027). Pressed by accident after a real lesson, it can be put right with "Mark as taught". But by D2 the students who were there then count as not having opened it, until they open it again. *Recommended:* give the button an Undo that puts everything back, when its screen is drawn.
+- **"Don't count it": how the fifth round's details were built** (1 Jan 2027). J to confirm:
+  - *"Here" and "Absent"* given for the mistaken lesson don't count for the real one (D2).
+  - *Hand-ins:* only those since the dismissal count towards "more than half the class".
+  - *Not set and not marked as taught:* it isn't noticed live, so the class still being in it doesn't bring it back.
+  - *Undo and the Do Now:* the new Do Now goes, with any answers to it, unless the teacher chose it.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):

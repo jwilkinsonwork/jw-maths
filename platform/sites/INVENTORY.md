@@ -74,7 +74,7 @@ A student who's excused from that lesson is left out for it.
 
 **Left out of work missing** (J, 31 Dec 2026):
 - a lesson done on paper, for the whole class;
-- a lesson marked "Don't count it", for the whole class. It counts again if a teacher then sets it (step 4's rule), or presses "Mark as taught" (J, 1 Jan 2027);
+- a lesson marked "Don't count it", for the whole class. It counts again once a teacher presses "Mark as taught". If a teacher sets it instead, it counts once it's been noticed live or handed in by more than half the class since (J, 1 Jan 2027);
 - a lesson taught before the student joined the class, for that student.
 
 **Which lessons:** one unit's. The count stays on the old unit until the new unit's first lesson is due (J, 31 Dec 2026). In full:
@@ -147,10 +147,10 @@ Written on 31 Dec 2026, before "Hand in online" and "Done on paper" were added. 
 | **A teacher can still mark a student Here,** who's then checked at the deadline | Kept for "Hand in online". With no deadline there's nothing to check |
 | **A deadline set by hand, and pressed by that date:** it follows the taught rule, not the homework rule | Kept for "Hand in online" |
 | **The lesson's status** for each student: Complete, Incomplete, Not started, Excused | **Changed by J:** "on paper". **M3** |
-| **It counts for the Do Now** | Kept, for both. A lesson that was dismissed is dated from the press, and Undo puts that back (J, 1 Jan 2027). While it's dismissed, it's left out (D4) |
+| **It counts for the Do Now** | Kept, for both. A lesson that was dismissed is dated from when it counts again, and Undo puts that back (J, 1 Jan 2027). While it's dismissed, it's left out (D4) |
 | **It's the "last taught" lesson on Home,** so the next lesson moves on | Kept, for both |
 | **It helps decide which class a lesson belongs to,** for a student in two classes in one subject | Kept, for both |
-| **A lesson marked "Don't count it"** stays dismissed when it's pressed, and nothing at all is kept if the lesson was noticed live | **Changed by J** (1 Jan 2027): it counts again, from the press. Undo dismisses it again. See "A lesson opened by mistake and dismissed", below |
+| **A lesson marked "Don't count it"** stays dismissed when it's pressed, and nothing at all is kept if the lesson was noticed live | **Changed by J** (1 Jan 2027): it counts again, from the press. Undo dismisses it again, or leaves it set and not taught yet. See "A lesson opened by mistake and dismissed", below |
 
 **Proposed for retirement:** nothing.
 
@@ -160,7 +160,7 @@ Written on 31 Dec 2026, before "Hand in online" and "Done on paper" were added. 
 - **M3. A student does the lesson online anyway.** Their work is saved and they can hand it in, as always. It shows as complete once it is. Until then it reads "on paper".
 
 ## A lesson opened by mistake and dismissed
-Today, "Don't count it" does one thing: the lesson leaves the class's counted lessons, so it has no deadline and nobody owes it (`unsetLesson` and `taughtSets` in `src/live/Code.gs`). It also works only on a lesson the site counted by itself. One a teacher set is "Unset" instead. Both are kept. The button's place on the new site is still open.
+Today, "Don't count it" does one thing: the lesson leaves the class's counted lessons, so it has no deadline and nobody owes it (`unsetLesson` and `taughtSets` in `src/live/Code.gs`). It also works only on a lesson the site counted by itself. One a teacher set is "Unset" instead. Both are kept. The server side of the button and of its Undo is built. Its place on the new site is still open, so there's no button yet.
 
 J added the rest on 1 Jan 2027. Where each one shows:
 
@@ -172,8 +172,11 @@ J added the rest on 1 Jan 2027. Where each one shows:
 | **D3. Mind the Gap** | The topics it added come off, unless the student has started them or another lesson added them too. Totals go down, and no message says why | Design: student page; class page, Mind the Gap tab |
 | **D4. Other Do Nows** | It's left out. Deliberately different from today, where it's still recapped | The lesson page; Class analysis |
 | **"Mark as taught" later** | It counts again, from the press. Undo dismisses it again | The live lesson, once built |
+| **Set by a teacher later** | It's like any set lesson that hasn't been taught yet. It counts as taught from when it's noticed live again, marked as taught, or handed in by more than half the class | Home; the lesson page; Design: class page, Set work tab |
+| **Its own Undo** (new: today's button has none) | Everything goes back as if it had never been pressed: who had opened it, the Mind the Gap topics and their progress, and the Do Now. What's been done since is kept. It's there until the lesson has been taught since | Wherever "Don't count it" goes (open) |
+| **Dismissed on today's site, before the switch-over** | It comes over as dismissed. The import report lists each one for J to check | The import report |
 
-**Checked by** `platform/auth/test/dismissed.test.js`, `home.test.js`, and `do_now_codegs.test.js` beside today's code.
+**Checked by** `platform/auth/test/dismissed.test.js`, `taught.test.js`, `home.test.js`, `do_now_codegs.test.js` beside today's code, and `platform/db/test/import_settings.test.js`.
 
 ---
 
@@ -303,7 +306,7 @@ Every part goes to the class page's Class analysis tab, unless it says otherwise
 | Objectives across the class: every student against every objective, sorted by need, top 3 needing work | Class analysis tab. The colours are open ("The results colours") |
 | Objectives by class, as a coloured table | Reporting (Q6) |
 | Exit tickets and confidence | Class analysis tab |
-| Remembering over time: the Do Now by how long ago it was taught | Class analysis tab. Dates a lesson as the Do Now does: from "Mark as taught", if it had been dismissed, and not at all while it still is (J, 1 Jan 2027) |
+| Remembering over time: the Do Now by how long ago it was taught | Class analysis tab. Dates a lesson as the Do Now does: from when it counts again, if it had been dismissed, and not at all until then (J, 1 Jan 2027) |
 | Practice: green, yellow and red; how much was tried; who reached red | Class analysis tab |
 | Independence and effort: answers revealed, help asked for, time, written working, extra practice | Class analysis tab |
 | Misconceptions from multiple choice and hinge questions | Class analysis tab |
