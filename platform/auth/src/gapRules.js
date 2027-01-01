@@ -4,7 +4,7 @@
 // A row: { listed, level, reached, reasons, held, waiting, addedAt, clearedAt, clearedLevel, removedAt, question, s }.
 //   level: working at 1 Emerging, 2 Expected or 3 Exceeding. reached: the highest with 5 in a row since it was added.
 //   reasons: { why: { lesson, at, stays } }. held: the same with their level, flagged while Mind the Gap was off.
-//   s: { prov, tries, run, typ, up, seen, n, ok, last, cleared, hist }
+//   s: { prov, tries, run, typ, up, seen, n, ok, last, cleared, hist, from }. n: questions answered, ever. from: what n was when it went on the list
 // Times are in milliseconds.
 import { COLOURS } from "./reading.js";
 import { percentNeeded } from "./completion.js";
@@ -125,11 +125,11 @@ export function bringUpToDate(g, { found, putRight = [], markedWrong = true, own
   return JSON.stringify(g) !== before;
 }
 // with every reason gone, it comes off by itself
-function offIfEmpty(g, t, gapLevel) {
+function offIfEmpty(g, t, gapLevel, why = "put right") {
   if (!g.listed || Object.keys(g.reasons).length || isCleared(g, gapLevel)) return;
   g.listed = g.waiting = false;
   g.question = null;
-  log(g, t, "out", "put right", g.level);
+  log(g, t, "out", why, g.level);
 }
 
 // ---------- a teacher's mark that's changed or rubbed out ----------
@@ -180,6 +180,27 @@ export function takeOffUnfinished(g, lesson, t, gapLevel) {
   return JSON.stringify(g) !== before;
 }
 
+// they've answered a question on it since it went on their list. An imported topic doesn't say when that was: any answer counts
+const started = (g) => g.s.n > (g.s.from ?? 0);
+// The lesson was marked "Don't count it": what it put on the list before then comes off, whatever the reason and the clearing
+// setting. A topic they've started stays exactly as it is, so no work disappears; one that something else put on too stays for
+// that (J, 1 Jan 2027, D3). own: the topic is one of the lesson's own. -> whether anything changed
+export function takeOffDismissed(g, lesson, { before, own, t, gapLevel }) {
+  const was = JSON.stringify(g), keep = (list) => Object.fromEntries(Object.entries(list).filter(([, r]) => r?.lesson !== lesson || r.at >= before));
+  g.held = keep(g.held);
+  const reasons = keep(g.reasons);
+  if (g.listed && !isCleared(g, gapLevel) && !started(g) && Object.keys(reasons).length < Object.keys(g.reasons).length) {
+    g.reasons = reasons;
+    if (own) delete g.s.marks; // so changing a mark later can't put it back for what has just come off
+    for (const { row } of Object.values(g.s.marks || {}).flatMap((x) => Object.values(x))) {
+      Object.assign(row, { reasons: keep(row.reasons), held: keep(row.held) });
+      if (!row.s.cleared && !Object.keys(row.reasons).length) row.listed = false;
+    }
+    offIfEmpty(g, t, gapLevel, "dismissed");
+  }
+  return JSON.stringify(g) !== was;
+}
+
 // what's held for a topic. Once Mind the Gap is on, a unit test or a Do Now counts only if a question at or below their level was wrong
 export const heldFindings = (g, gapLevel) => Object.entries(g.held).filter(([why, r]) => !gapLevel || (why.startsWith("test:") ? r.level : r.asked ?? 0) <= gapLevel)
   .map(([why, { level, prov, up, asked, ...reason }]) => ({ why, level, prov, up: up || [], reason }));
@@ -192,7 +213,7 @@ function putOnList(g, findings, { t, gapLevel, hasQuestions, answers = [] }) {
     listed: true, level: Math.min(start.level, gapLevel), reached: 0, reasons: Object.fromEntries(findings.map((f) => [f.why, f.reason])), held: {},
     waiting: !hasQuestions, addedAt: t, removedAt: null, question: null,
   });
-  Object.assign(g.s, { prov: start.prov ? 1 : 0, tries: 0, run: 0, typ: {}, up: findings.flatMap((f) => f.up).slice(-12), cleared: false });
+  Object.assign(g.s, { prov: start.prov ? 1 : 0, tries: 0, run: 0, typ: {}, up: findings.flatMap((f) => f.up).slice(-12), cleared: false, from: g.s.n });
   for (const a of answers) countType(g, a.level, a.type, a.right);
   log(g, t, "in", findings.map((f) => f.why).join(", "), g.level);
 }

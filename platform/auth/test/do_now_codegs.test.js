@@ -2,8 +2,9 @@
 // Every Do Now, every question's place in the cycle and every misconception tag has to come out the same. The first difference
 // J agreed (25 Dec 2026: only answers to the exact question count) has its own test here. In the histories, today's code is
 // handed each answer in the place its question has now, as if it knew which question was answered.
-// A second agreed difference is tested in home.test.js (1 Jan 2027: a lesson marked "Don't count it" and then "Mark as taught" is
-// dated from the press). Today has no "Mark as taught", so no lesson here is marked "Don't count it".
+// J agreed two more on 1 Jan 2027, about a lesson marked "Don't count it". Today's Do Now takes no notice of that. Here, it's left
+// out while it's dismissed, and dated from "Mark as taught" if that's pressed later. Each has its own test at the end: our class
+// beside today's, and beside what today's would do if the mistake had never happened. So the made-up classes have none in them.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setupDb, inSchool, A } from "../../db/test/helpers.js";
@@ -152,5 +153,50 @@ test("agreed difference: only answers to that exact question count, not whatever
     w.on(8);
     await w.ask("get", { lesson: "MA-Y8-U1-L4" });
     assert.equal((await w.cycle())[0].status, "Resting", "nobody answered it in a week: it rests and comes back");
+  });
+});
+
+// J's example: 8A are in Unit 1, and open Unit 3, Lesson 1 by mistake. Everybody gets its first question wrong before it's dismissed.
+// -> ask(lesson, mode): [ours, today's, today's for a class that never opened it], each the questions it brings back
+async function mistakeIn(seed) {
+  const ONE = "MA-Y8-U3-L1", w = await bothClasses(dice(seed)), c = db.app, cls = db.data.a.classes.c8.id, never = doNowToday(BANK, [...w.names]);
+  const wrong = [{ k: "a0-green-0", r: 3 }], on = (days) => { w.on(days); never.now = w.clock.now; };
+  const lesson = async (id, mistake = false) => {
+    await c.query("insert into taught (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [cls, id, new Date(w.clock.now)]); w.old.taught(id); if (!mistake) never.taught(id);
+    for (const name of w.names) { on(0.00001); await w.work(name, id, wrong, [], true); if (!mistake) never.rec(name, id, { qs: wrong, dn: [] }); }
+  };
+  const back = (r) => r.qs.map((q) => q && [q.src, q.tag.split(" · ")[0]]);
+  return {
+    ONE, on, lesson, never, w,
+    dismiss: () => c.query("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [cls, ONE, new Date(w.clock.now)]),
+    press: () => c.query("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, 'button')", [cls, ONE, new Date(w.clock.now)]),
+    ask: async (id, mode) => [back(await w.ask("change", { lesson: id, mode })), back(w.old.change(id, mode)), back(never.change(id, mode))],
+  };
+}
+const LAST = (lesson) => [[`${lesson}|a0-green-0`, "LAST LESSON"], null, null, null];
+
+test("agreed difference: a lesson marked \"Don't count it\" is left out, as if the class had never opened it. Today's code recaps it", async () => {
+  await inSchool(db.app, A, async () => {
+    const x = await mistakeIn(6);
+    await x.lesson("MA-Y8-U1-L1"); x.on(1);
+    await x.lesson(x.ONE, true); await x.dismiss(); x.on(1);
+    const [ours, today, never] = await x.ask("MA-Y8-U1-L2", "mix");
+    assert.deepEqual([ours, today], [LAST("MA-Y8-U1-L1"), LAST(x.ONE)], "the next day: ours recaps Unit 1, today's the mistake");
+    assert.deepEqual(ours, never);
+    const all = await x.ask("MA-Y8-U1-L2", "mistakes"), has = (qs) => qs.some((q) => q?.[0].startsWith(`${x.ONE}|`));
+    assert.deepEqual(all.map(has), [false, true, false]); assert.deepEqual(all[0], all[2]);
+  });
+});
+
+test("agreed difference: marked as taught after that, it's dated from then. Today's code still dates it from the mistake", async () => {
+  await inSchool(db.app, A, async () => {
+    const x = await mistakeIn(7);
+    await x.lesson(x.ONE, true); await x.dismiss(); x.on(28);
+    await x.lesson("MA-Y8-U1-L1"); x.on(1);
+    await x.press(); x.never.taught(x.ONE); for (const name of x.w.names) x.never.rec(name, x.ONE, { qs: [{ k: "a0-green-0", r: 3 }], dn: [] }); // today's, for a class that first did it now
+    x.on(1);
+    const [ours, today, never] = await x.ask("MA-Y8-U3-L2", "mix");
+    assert.deepEqual([ours[0], today[0]], [LAST(x.ONE)[0], LAST("MA-Y8-U1-L1")[0]], "the next day: it's yesterday's lesson here, and a month old in today's");
+    assert.deepEqual(ours, never);
   });
 });

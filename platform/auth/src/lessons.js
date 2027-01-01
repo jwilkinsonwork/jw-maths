@@ -113,7 +113,7 @@ export async function save(t) {
   const copy = copyOf(input);
   await lockStudent(t, ctx.personId);
   const r = await saveCopy(t, lesson, copy), live = await shownToBlocked(t, lesson);
-  return { ...r, leaving: await leavingHours(t), ...(r.saved ? { doNow: await madeAt(t.db, ctx.personId, lesson) } : {}), ...(live ? { live } : {}) };
+  return { ...r, leaving: await leavingHours(t), ...(r.saved ? { doNow: await madeAt(t, ctx.personId, lesson) } : {}), ...(live ? { live } : {}) };
 }
 
 // a problem here never stops a save, or undoes one
@@ -200,7 +200,7 @@ export async function load(t) {
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(t.input.lesson);
   const due = await opened(t, ctx.personId, lesson, await theirClass(t, t.input.cls, lesson)); // the page asks for the work when it opens
-  const doNow = await madeAt(db, ctx.personId, lesson), marking = await markingFor(db, ctx.personId, lesson), leaving = await leavingHours(t);
+  const doNow = await madeAt(t, ctx.personId, lesson), marking = await markingFor(db, ctx.personId, lesson), leaving = await leavingHours(t);
   for (let tries = 1; ; tries++) {
     const row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [ctx.personId, lesson])).rows[0];
     if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null), due, doNow, marking, leaving };

@@ -9,7 +9,7 @@ import { classToRead, classTaughtBy, studentToRead, HAS_LEFT } from "./access.js
 import { Refused } from "./requests.js";
 import { lessonId } from "./lessons.js";
 import { settleChecks } from "./checks.js";
-import { namesIn, aboutClass, FOR_CLASS } from "./classes.js";
+import { namesIn, aboutClass, FOR_CLASS, LESSON_CLASS } from "./classes.js";
 import { inLondon } from "./london.js";
 
 const DAY = 864e5;
@@ -34,6 +34,27 @@ const isDay = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 // Anything that says when a class did a lesson has to ask this, as the Do Now does (doNow.js)
 export const MISTAKEN = (x) => `exists (select 1 from not_counted n join taught b on b.class_id = n.class_id and upper(b.lesson_id) = upper(n.lesson_id) and b.how = 'button' and b.at > n.at
   where n.class_id = ${x}.class_id and upper(n.lesson_id) = upper(${x}.lesson_id) and ${x}.at < b.at)`;
+
+// When a class last marked a lesson "Don't count it", and whether it's still dismissed: "Mark as taught" hasn't been pressed since,
+// and no teacher has set it. A lesson that was set already counts whatever is pressed (step 4), so marking it does nothing.
+const ALREADY_SET = "exists (select 1 from set_lessons z where z.class_id = n.class_id and upper(z.lesson_id) = upper(n.lesson_id) and z.set_at <= n.at)";
+export const DISMISSED_AT = (cls, lesson) => `(select max(n.at) from not_counted n where n.class_id = ${cls} and upper(n.lesson_id) = ${lesson} and not ${ALREADY_SET})`;
+export const IS_DISMISSED = (cls, lesson) => `exists (select 1 from not_counted n where n.class_id = ${cls} and upper(n.lesson_id) = ${lesson}
+  and not exists (select 1 from taught b where b.class_id = n.class_id and upper(b.lesson_id) = upper(n.lesson_id) and b.how = 'button' and b.at > n.at)
+  and not exists (select 1 from set_lessons z where z.class_id = n.class_id and upper(z.lesson_id) = upper(n.lesson_id)))`;
+
+// The same for students: what happened in a lesson before it was dismissed was the mistake, so opening it then isn't being there, and
+// nothing that came of it lasts (J, 1 Jan 2027, D2 and D3). Only the lesson's own class counts, for a student in two in one subject.
+// lessons: null for all. -> Map("student lesson" -> { at: when it was last dismissed, still: it is now }), empty for nearly everyone
+export async function dismissals(db, students, lessons = null) {
+  const rows = (await db.query(
+    `select m.student_id, upper(n.lesson_id) as lesson, max(n.at) as at, ${IS_DISMISSED("n.class_id", "upper(n.lesson_id)")} as still
+       from not_counted n join class_students m on m.class_id = n.class_id
+      where m.student_id = any($1) and ($2::text[] is null or upper(n.lesson_id) = any($2)) and not ${ALREADY_SET}
+        and (not exists (select 1 from class_students o where o.student_id = m.student_id and o.class_id <> m.class_id) or n.class_id = ${LESSON_CLASS("m.student_id", "upper(n.lesson_id)")})
+      group by m.student_id, n.class_id, upper(n.lesson_id)`, [students, lessons])).rows;
+  return new Map(rows.map((r) => [`${r.student_id} ${r.lesson}`, { at: r.at.getTime(), still: r.still }]));
+}
 
 // The dates these classes' lessons are due, and when each was set and taught.
 // -> of(class id, lesson): { at, kind: "set" | "automatic" } or null (no date)
@@ -92,8 +113,12 @@ export async function dueDates(db, classes, lessons, opened) {
   }).sort((a, b) => a.at - b.at);
 }
 export const OPENED = "least(opened_at, counted_at)"; // either can be empty (attendance.js)
-export const openedBy = async (db, students, lessons) => (await db.query(
-  `select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and lesson_id = any($2)`, [students, lessons])).rows;
+// not by mistake, before the lesson was dismissed: that isn't opening it (dismissals, above)
+export async function openedBy(db, students, lessons) {
+  const gone = await dismissals(db, students, lessons);
+  return (await db.query(`select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and lesson_id = any($2)`, [students, lessons])).rows
+    .filter((r) => !(r.opened_at < gone.get(`${r.student_id} ${r.lesson_id}`)?.at));
+}
 // one student's. classes: as classesOf gives them
 export async function dueFor(db, classes, lesson) {
   const [{ id }] = classes;
