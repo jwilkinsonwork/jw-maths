@@ -597,7 +597,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - No reply to staff or parents shows who has rest breaks.
   - Lost replies, late saves, two computers, and a whole class at the same moment lose nothing and count nothing twice.
 - **Do Now for each class** (`do_now`, `do_now_codegs`, both `.test.js`).
-  - 40 made-up classes, each over a year or more, run in the real `Code.gs` and here: every Do Now, every question's place in the cycle, every misconception tag and the Reteach list match. The only difference allowed is the agreed one (only answers to that exact question count), which has its own test.
+  - 40 made-up classes, each over a year or more, run in the real `Code.gs` and here: every Do Now, every question's place in the cycle, every misconception tag and the Reteach list match. The only difference allowed is the agreed one (only answers to that exact question count), which has its own test. No lesson in them is marked "Don't count it", because today has no "Mark as taught" to follow it: `home.test.js` tests that (J, 1 Jan 2027).
   - Every example J agreed comes out as he said: Ava, Sam, Not set students, practice questions, the lesson's own four.
   - A whole class asking at the same moment makes one Do Now. Publishing doesn't change it, and a leader looking doesn't make it.
   - After a switch, a wrong answer to the new question counts, even if the student had cleared the topic since the old one.
