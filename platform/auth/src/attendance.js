@@ -9,10 +9,12 @@
 // only sign of that is their own "Mark as taught": it was done on paper or on shared devices, so not opening it says nothing.
 // They can still mark someone Here, who is then checked. A lesson marked as "Done on paper" has no deadline, so nobody is asked
 // about or checked, even if it was noticed as well.
+// Once a lesson has been marked "Don't count it", only opening it since then counts, and only what a teacher has said since then
+// about who was there (J, 1 Jan 2027, D2). A student who only opened it by mistake is one who never opened it.
 import { Refused } from "./requests.js";
 import { classToRead, classTaughtBy } from "./access.js";
 import { lessonId } from "./lessons.js";
-import { classDates, showDue } from "./due.js";
+import { classDates, dismissals, showDue, DISMISSED_AT } from "./due.js";
 import { peopleIn, aboutClass } from "./classes.js";
 import { gapRows, saveRow, lockStudent, settleChecks } from "./checks.js";
 import { takeOffUnfinished } from "./gapRules.js";
@@ -21,11 +23,12 @@ const date = (ms) => new Date(ms);
 
 // ---------- who never opened what ----------
 
-// Any sign that they've opened it: on this platform, or in what the import brought over
-const NEVER_OPENED = `not exists (select 1 from lesson_checks k where k.student_id = p.id and k.lesson_id = l.lesson and k.opened_at is not null)
-  and not exists (select 1 from lesson_progress s where s.student_id = p.id and upper(s.lesson_id) = l.lesson and s.save_no > 0)
-  and not exists (select 1 from handins h where h.student_id = p.id and upper(h.lesson_id) = l.lesson)
-  and not exists (select 1 from sign_ins i where i.student_id = p.id and upper(i.lesson_id) = l.lesson and i.what = 'Opened lesson')`;
+// Any sign that they've opened it: on this platform, or in what the import brought over. l.off: when the class last marked it
+// "Don't count it", or null. After that, work they have may be from the mistake, so only opening it is a sign
+const NEVER_OPENED = `not exists (select 1 from lesson_checks k where k.student_id = p.id and k.lesson_id = l.lesson and k.opened_at is not null and (l.off is null or k.opened_at >= l.off))
+  and not exists (select 1 from lesson_progress s where s.student_id = p.id and upper(s.lesson_id) = l.lesson and s.save_no > 0 and l.off is null)
+  and not exists (select 1 from handins h where h.student_id = p.id and upper(h.lesson_id) = l.lesson and l.off is null)
+  and not exists (select 1 from sign_ins i where i.student_id = p.id and upper(i.lesson_id) = l.lesson and i.what = 'Opened lesson' and (l.off is null or i.at >= l.off))`;
 
 // Of these students ([{ id, class_id }], one for each class they're in), who never opened which of that class's lessons, set or taught.
 // lessons: null for all of them. -> [{ id, class_id, lesson, joined, mark: "absent" | "here" | null, counted }]
@@ -34,11 +37,12 @@ async function neverOpened(db, people, lessons) {
   if (!those.length) return [];
   return (await db.query(
     `with p as (select * from unnest($1::text[], $2::uuid[]) as x (id, class_id)),
-          l as (select class_id, upper(lesson_id) as lesson from set_lessons where class_id = any($2) union select class_id, upper(lesson_id) from taught where class_id = any($2))
-     select p.id, p.class_id, l.lesson, e.joined, a.mark, c.counted_at is not null as counted
+          l as (select y.class_id, y.lesson, ${DISMISSED_AT("y.class_id", "y.lesson")} as off
+                  from (select class_id, upper(lesson_id) as lesson from set_lessons where class_id = any($2) union select class_id, upper(lesson_id) from taught where class_id = any($2)) y)
+     select p.id, p.class_id, l.lesson, e.joined, a.mark, c.counted_at is not null and (l.off is null or c.counted_at >= l.off) as counted
        from l join p on p.class_id = l.class_id
        join class_students e on e.student_id = p.id and e.class_id = p.class_id
-       left join absences a on a.student_id = p.id and a.class_id = p.class_id and a.lesson_id = l.lesson
+       left join absences a on a.student_id = p.id and a.class_id = p.class_id and a.lesson_id = l.lesson and (l.off is null or a.at >= l.off)
        left join lesson_checks c on c.student_id = p.id and c.lesson_id = l.lesson
       where ($3::text[] is null or l.lesson = any($3)) and ${NEVER_OPENED} order by l.lesson, p.id`,
     [those.map((p) => p.id), those.map((p) => p.class_id), lessons])).rows;
@@ -66,6 +70,15 @@ export async function countNeverOpened(db, people, lessons, now) {
     .filter((r) => r.about.due && r.about.due.at >= from.getTime() && r.about.due.at <= now && (taughtBy(r.about) ? r.mark === "here" : wasInClass(r, r.about)));
   if (!count.length) return;
   count.sort((a, b) => a.about.due.at - b.about.due.at); // in more than one class that has it: from the first date
+  // what's there from before the lesson was dismissed gives way
+  const gone = await dismissals(db, count.map((r) => r.id), [...new Set(count.map((r) => r.lesson))]), again = count.filter((r) => gone.has(`${r.id} ${r.lesson}`));
+  if (again.length) {
+    await db.query(
+      `update lesson_checks k set opened_at = null, counted_at = x.at, checked_at = null, checked_why = null, save_no = null
+         from (select distinct on (student_id, lesson) * from unnest($1::text[], $2::text[], $3::timestamptz[], $4::timestamptz[]) as u (student_id, lesson, at, off) order by student_id, lesson, at) x
+        where k.student_id = x.student_id and k.lesson_id = x.lesson and least(k.opened_at, k.counted_at) < x.off`,
+      [again.map((r) => r.id), again.map((r) => r.lesson), again.map((r) => date(r.about.due.at)), again.map((r) => date(gone.get(`${r.id} ${r.lesson}`).at))]);
+  }
   await db.query(
     `insert into lesson_checks (school_id, student_id, lesson_id, counted_at) select app_school_id(), * from unnest($1::text[], $2::text[], $3::timestamptz[])
      on conflict (student_id, lesson_id) do nothing`, [count.map((r) => r.id), count.map((r) => r.lesson), count.map((r) => date(r.about.due.at))]);
@@ -76,8 +89,8 @@ export async function countNeverOpened(db, people, lessons, now) {
 // have opened it since, they get their own due date from then, like anyone who opens a lesson late.
 async function undoCount(t, studentId, lesson) {
   const { db } = t, now = t.now();
-  const k = (await db.query("select opened_at from lesson_checks where student_id = $1 and lesson_id = $2 and counted_at is not null for update", [studentId, lesson])).rows[0];
-  if (!k) return;
+  const k = (await db.query("select opened_at, counted_at from lesson_checks where student_id = $1 and lesson_id = $2 and counted_at is not null for update", [studentId, lesson])).rows[0];
+  if (!k || k.counted_at < (await dismissals(db, [studentId], [lesson])).get(`${studentId} ${lesson}`)?.at) return; // from before it was dismissed: that's gone already (checks.js)
   if (k.opened_at) await db.query("update lesson_checks set counted_at = null, checked_at = null, checked_why = null, save_no = null where student_id = $1 and lesson_id = $2", [studentId, lesson]);
   else await db.query("delete from lesson_checks where student_id = $1 and lesson_id = $2", [studentId, lesson]);
   const gapLevel = (await db.query("select gap_level_for($1, $2) as level", [studentId, lesson])).rows[0].level;
@@ -125,8 +138,10 @@ export async function lessonOf(t, cls, lesson) {
   const { db } = t;
   const { people, rows, about } = await whoToAsk(db, cls, [lesson]), { due, taught: ways, paper, dismissed, again } = about(cls.id, lesson);
   const taught = dismissed ? null : taughtBy(about(cls.id, lesson)) || ways.find((x) => x.how !== "handed") || ways[0];
-  const marks = (await db.query("select student_id, mark from absences where class_id = $1 and lesson_id = $2", [cls.id, lesson])).rows.filter((m) => people.has(m.student_id));
-  const checks = new Map((await db.query("select student_id, opened_at, counted_at from lesson_checks where lesson_id = $1 and student_id = any($2)", [lesson, [...people.keys()]])).rows.map((r) => [r.student_id, r]));
+  const { off } = (await db.query(`select ${DISMISSED_AT("$1", "$2")} as off`, [cls.id, lesson])).rows[0], since = (at) => (at && !(at < off) ? at : null);
+  const marks = (await db.query("select student_id, mark, at from absences where class_id = $1 and lesson_id = $2", [cls.id, lesson])).rows.filter((m) => people.has(m.student_id) && since(m.at));
+  const checks = new Map((await db.query("select student_id, opened_at, counted_at from lesson_checks where lesson_id = $1 and student_id = any($2)", [lesson, [...people.keys()]])).rows
+    .map((r) => [r.student_id, { opened_at: since(r.opened_at), counted_at: since(r.counted_at) }]));
   const never = new Map(rows.map((r) => [r.id, r])), mark = new Map(marks.map((m) => [m.student_id, m.mark]));
   return {
     cls: aboutClass(cls), lesson, title: (await titles(db, [lesson])).get(lesson) ?? null, may: cls.teaches,
@@ -161,7 +176,7 @@ export async function mark(t) {
   for (const id of ids.filter((x) => may.has(x))) {
     await db.query(
       `insert into absences (school_id, student_id, class_id, lesson_id, mark, by_staff_id, at) values (app_school_id(), $1, $2, $3, $4, $5, $6)
-       on conflict (student_id, class_id, lesson_id) do update set mark = excluded.mark, by_staff_id = excluded.by_staff_id, at = excluded.at where absences.mark <> excluded.mark`,
+       on conflict (student_id, class_id, lesson_id) do update set mark = excluded.mark, by_staff_id = excluded.by_staff_id, at = excluded.at where absences.mark <> excluded.mark or absences.at < ${DISMISSED_AT("absences.class_id", "absences.lesson_id")}`,
       [id, cls.id, lesson, marks[id], ctx.personId, date(t.now())]);
     if (marks[id] === "absent") await undoCount(t, id, lesson);
   }

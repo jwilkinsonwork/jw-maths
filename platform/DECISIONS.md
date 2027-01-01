@@ -1081,9 +1081,33 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 
 **How it was built** (facts, not new decisions)
 - **Work left from the mistake doesn't date it either.** The Do Now also goes by when the second student started a lesson, so that had to be passed over as well.
-- **Already dated from the press** (second round): the deadline, "Last taught", "Next lesson", "Students to support" and when the lesson page says it was taught. What still goes by the opening is under Open (D1 to D4).
+- **Already dated from the press** (second round): the deadline, "Last taught", "Next lesson", "Students to support" and when the lesson page says it was taught. What still went by the opening was D1 to D4, decided in the fourth round.
 - **A Do Now that's already been made stays as it is,** after the press or after Undo (step 4, part 6). The next one made follows the new date.
 - **The platform doesn't notice the real lesson live,** because it noticed the mistake. So the teacher has to press "Mark as taught".
+
+**J's decisions of 1 Jan 2027, fourth round: a lesson opened by mistake and dismissed (D1 to D4)**
+- **D1. Its own Do Now.** When a dismissed lesson is next opened on a day after it was dismissed, it gets a new Do Now, made from that day. The one made on the day of the mistake isn't used again.
+- **D2. Who was there.** Only an opening since the lesson was dismissed counts as a student being there. A student who opened it by mistake and then misses the real lesson is treated like a classmate who never opened it, including their own later deadline. This applies wherever an opening counts as attending.
+- **D3. Mind the Gap.** When a lesson is dismissed, the topics it added come off, except a topic a student has already started. That one stays for that student, so no work disappears. A topic that another lesson also added stays. If the lesson is later marked as taught, the usual rules add topics again at its new deadline.
+- **D4. Other lessons' Do Nows.** A dismissed lesson is left out, so it isn't recapped as a recent lesson. **This is a deliberate difference from today's `Code.gs`,** which takes no notice of "Don't count it" here.
+
+**How it was built** (facts, not new decisions; what J hasn't confirmed is under Open)
+- **D1 happens once.** The first person to open the lesson on a later day makes the new Do Now for the whole class, even one student at home. A page that still shows the old one is told when it next opens or saves.
+- **D2. Each place that changed:**
+  1. who is sent to Mind the Gap at the deadline;
+  2. a student's own later deadline, on their lesson page, in the list of what's due and in Home's overdue line;
+  3. homework past its deadline that a student never opened;
+  4. the list of students who never opened a taught lesson, where the teacher marks "Here" or "Absent", with the time each opened it;
+  5. "Here" and "Absent" themselves: only those given since the dismissal;
+  6. extra practice in Mind the Gap, which never comes from a lesson the student hasn't opened (J, 26 Dec 2026).
+- **D2. What counts as opening it since:** opening the page, or saving or handing in once the lesson counts again or on a later day. A page left open from the mistake goes on saving for a while, and that doesn't count. Nor does anything a teacher does to the work.
+- **D3. "The topics it added"** is everything the lesson put there: not finished, wrong answers, and its Do Now's questions on earlier topics. They come off even if the class's topics stay until they're cleared. The strengths record isn't changed.
+- **D3. What people see.** The topic is no longer on the student's list, and the totals the student and the teacher see go down. No message says so. A student with a question open at that moment still has the answer marked, but it isn't recorded, and the next question is from another topic.
+- **D3 and Undo.** Undoing "Mark as taught" dismisses the lesson again, so the topics it added come off again, with the same exceptions.
+- **D4 covers every kind of question:** last lesson, last week, last month, Our mistakes, misconceptions and the 2-week checks.
+- **Tested beside today's code:** the made-up classes that are compared with today's `Code.gs` still have no dismissed lessons, because the two are now meant to differ there. Two tests cover the difference directly (D4, and the third round's date from the press). Each compares our class with today's, and with what today's would do had the mistake never happened.
+- **There's no "Don't count it" button on the new platform yet,** so nothing can be dismissed there until its place is decided (under Open).
+- **A small fault from PR 14, found by the site tests and fixed:** putting away the "Mark as taught" box and pressing the button again straight after could leave it shut, so the button needed another press.
 
 **Placeholders, and what fills them**
 
@@ -1170,11 +1194,14 @@ Open questions for J:
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **A lesson opened by mistake and dismissed: what still goes by the mistaken opening** (1 Jan 2027). Found while making the dates consistent. Nothing here has changed, because each one decides what a class is asked or who is sent to Mind the Gap.
-  - *D1. The lesson's own Do Now.* It's made when the lesson is first opened, so the class gets the one made on the day of the mistake, with its "last lesson" question from then. A teacher can switch it, which makes a new one. *Recommended:* make it again the first time the lesson is opened on a day after it was dismissed.
-  - *D2. Students who opened it by mistake.* They count as having opened it. If one is then absent for the real lesson, they're sent to Mind the Gap at the new deadline for not finishing, and opening it late doesn't give them their own deadline. A classmate who never opened it isn't sent, and gets one. *Recommended:* count only an opening since it was dismissed.
-  - *D3. Mind the Gap, from the mistake's own deadline.* If that passed before the lesson was dismissed, the topics it put on students' lists for not finishing stay there. *Recommended:* take them off when it's dismissed, as when a student is marked absent.
-  - *D4. The Do Now, for a lesson that stays dismissed.* It's still dated from the mistake, as today. So one opened by mistake and dismissed this week is treated as a recent lesson until five others have been taught. *Recommended:* leave dismissed lessons out.
+- **Lessons marked "Don't count it" before the switch-over** (1 Jan 2027). The agreed retire list sends those rows to the archive with the rest of Outstanding work (21 Dec 2026). So a lesson dismissed on today's site would count again here, with its topics, its Do Now questions and its place on the class card. *Recommended:* always import them, as Excused and Taught are.
+- **A dismissed lesson that a teacher then sets** (1 Jan 2027). It counts again, as agreed, but still from the day of the mistake. In the made-up school, 8A's card says "Last taught: Unit 9, Lesson 1" as soon as it's set, before the class has done it, and the next Do Now treats it as an old lesson. *Recommended:* setting it gives it its deadline, and it counts as taught only once it's marked as taught, or most of the class has handed it in.
+- **D1 to D4: how the details were built** (1 Jan 2027). J to confirm:
+  - *D2:* "Here" and "Absent", if a teacher gave them for the mistaken lesson, don't count for the real one.
+  - *D3:* a topic is "started" once the student has answered a question on it since it went on their list. Just looking at one isn't starting.
+  - *D3:* while a lesson is dismissed, work handed in for it adds nothing to Mind the Gap. That's judged if the lesson counts again.
+  - *D3:* nobody is told when a topic comes off.
+- **An Undo for "Don't count it"** (1 Jan 2027). Pressed by accident after a real lesson, it can be put right with "Mark as taught". But by D2 the students who were there then count as not having opened it, until they open it again. *Recommended:* give the button an Undo that puts everything back, when its screen is drawn.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):

@@ -185,6 +185,18 @@ test("Mark as taught: \"Hand in online\" unless they choose \"Done on paper\", a
   clean(p); await p.context().close();
 });
 
+test("Mark as taught: pressed again the moment the box is put away, it opens again", async () => {
+  const p = await site.page("/staff/", { at: NOW }); await signIn(p, "Robin Tallowmere");
+  const part = await taughtFor(p), box = p.getByRole("dialog", { name: "Mark as taught" }), button = part.getByRole("button", { name: "Mark as taught" }).first();
+  await button.click(); await box.waitFor();
+  // the browser tells the page that a box has closed a moment after it has: here, the press comes first
+  await button.evaluate((b) => { document.querySelector("dialog").close(); b.click(); });
+  await p.evaluate(() => new Promise((done) => setTimeout(done, 200)));
+  assert.equal(await box.count(), 1); assert.equal(await box.evaluate((d) => d.matches(":modal")), true);
+  await p.keyboard.press("Escape"); await box.waitFor({ state: "detached" }); assert.equal(await p.locator("dialog").count(), 0);
+  await p.context().close();
+});
+
 test("Mark as taught: readable, nothing spills, and focus shows, in every mode, on a computer and a phone", async () => {
   await Promise.all(Object.entries(MODES).flatMap(([mode, settings]) => [[1280, 900], [390, 844]].map(async ([width, height]) => {
     const p = await site.page("/staff/", { at: NOW, settings, width, height }), look = async (when) => { const { found } = await tooFaint(p); assert.deepEqual([found, await spills(p)], [[], []], `${mode}, ${width}, ${when}`); };

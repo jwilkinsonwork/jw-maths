@@ -6,6 +6,9 @@
 // work and before anyone reads a list or a record. So it always sees exactly what was saved when the date passed. A student
 // who never opened the lesson is checked then too, if they were there or it was homework (attendance.js).
 //
+// A lesson that's marked "Don't count it" puts nothing on a list. What it had put there comes off, and it's checked afresh if it
+// counts again later (setAside, below). The strengths record isn't touched: it goes by the work, whenever that was done.
+//
 // A unit test counts when it's handed in (part 5). A Do Now is part of its lesson's work, about earlier topics (part 6).
 //
 // A problem here never stops a save or a hand-in. It's reported to the company, and the lesson is checked again next time.
@@ -14,10 +17,11 @@ import { classesOf, lessonClass, levelsIn, LESSON_CLASS } from "./classes.js";
 import { contents } from "./lessons.js";
 import { readLesson, answeredIn, swappedIn } from "./reading.js";
 import { lessonEvidence, takenAway, marksIn, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
-import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, markChanged, settleRow, arrive } from "./gapRules.js";
+import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, markChanged, settleRow, arrive, takeOffDismissed } from "./gapRules.js";
 import { tickTags } from "./doNow.js";
 import { settingsFor } from "./settings.js";
-import { dueDates, dueFor, noteTaught, showDues, OPENED } from "./due.js";
+import { dueDates, dueFor, dismissals, noteTaught, showDues, OPENED } from "./due.js";
+import { lastMidnight } from "./london.js";
 import { countNeverOpened } from "./attendance.js";
 
 // Everything that changes one student's lists and records takes turns: this comes first, before any of their rows are locked.
@@ -86,10 +90,13 @@ async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = a
             (select jsonb_object_agg(m.question, m.verdict) from marks m where m.student_id = $1 and m.lesson_id = $4) as marks,
             (select array_agg(distinct n.place) from notepad_marking n where n.student_id = $1 and n.lesson_id = $4 and n.verdict_at is not null and n.verdict is null) as rubbed,
             exists (select 1 from excused x where x.student_id = $1 and x.lesson_id = $4) as excused,
+            exists (select 1 from handins h where h.student_id = $1 and h.lesson_id = $4 and h.handin_key is not null) as handed,
             completed_for($1, $4, ${LESSON_CLASS("$1", "$4")}) as completed
        from lesson_checks k left join lesson_versions v on v.lesson_id = $2 and v.version = coalesce($3, (select l.version from lessons l where l.id = $2))
       where k.student_id = $1 and k.lesson_id = $4 for update of k`, [studentId, lesson.toLowerCase(), copy ? copy.version ?? "" : null, lesson])).rows[0];
   if (!c?.parts || !c.topics) return; // this version isn't in the catalogue yet: tried again when it is
+  const gone = (await dismissals(db, [studentId], [lesson])).get(`${studentId} ${lesson}`), dismissed = !!gone?.still;
+  if (isMistake(gone, c.checked_at)) { await setAside(t, studentId, new Map([[lesson, gone]])); c.checked_at = null; }
   const state = copy ? parse(copy.state) : {}, r = readLesson(state, c.parts, c.topics, c.marks || {}, lesson, await practiceIn(db, swappedIn(state, lesson)));
   const answered = { ...c.answered }, now = answeredIn(r);
   // a Do Now question that isn't answered any more (it was switched, and the page cleared the answer) starts afresh if it comes back
@@ -98,11 +105,11 @@ async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = a
   const again = r.donow.filter((q) => q.src && q.went);
   await tickTags(db, studentId, again.filter((q) => q.went === 1).map((q) => ({ src: q.src, at: answered[q.key] })));
   const first = !c.checked_at;
-  if (!first || why) await judgeWork(t, studentId, lesson, r, { ...c, answered, marked }, at);
-  else if (marked) await judgeWork(t, studentId, lesson, justThat(r, marked.question), { ...c, answered, marked, only: true }, at);
+  if (!first || why || (dismissed && c.handed)) await judgeWork(t, studentId, lesson, r, { ...c, answered, marked, dismissed }, at);
+  else if (marked) await judgeWork(t, studentId, lesson, justThat(r, marked.question), { ...c, answered, marked, only: true, dismissed }, at);
   await db.query(
     "update lesson_checks set answered = $3, save_no = case when $5 then $4 else save_no end, checked_at = coalesce(checked_at, $6), checked_why = coalesce(checked_why, $7), do_now = coalesce($8, do_now) where student_id = $1 and lesson_id = $2",
-    [studentId, lesson, JSON.stringify(answered), copy?.save_no ?? 0, !first || !!why, first && why ? date(at) : null, first ? why : null,
+    [studentId, lesson, JSON.stringify(answered), copy?.save_no ?? 0, !first || !!why, first && why && !dismissed ? date(at) : null, first && !dismissed ? why : null, // dismissed: it's still to be checked, if it counts again
       copy && JSON.stringify(Object.fromEntries(again.map((q) => [q.src, q.went])))]);
 }
 // The work with only this exit ticket question to judge. Ticket B's others stay for putting a wrong A right (gapRules.js)
@@ -115,7 +122,7 @@ async function practiceIn(db, srcs) {
     "select upper(l.id) as lesson, v.content -> 'topics' -> 'practice' as practice from lessons l join lesson_versions v on v.lesson_id = l.id and v.version = l.version where l.id = any($1)", [lessons])).rows.map((r) => [r.lesson, r.practice || {}]));
 }
 
-async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at, rubbed, marked = null, only = false }, at) {
+async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at, rubbed, marked = null, only = false, dismissed = false }, at) {
   const { db } = t;
   const p = await lessonClass(db, studentId, lesson), person = { level: p.level, gapLevel: p.gap_level, settings: p.settings }; // what applies in the lesson's subject and class
   const about = only ? new Set([...r.exitA, ...r.exitB].filter((q) => !q.aside).map((q) => q.lo)) : null; // the L.O.s to look at, or all
@@ -140,6 +147,7 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
     }
     const doNow = doNowFinding(g, lesson, r.donow.filter((q) => q.topic === topic && q.went > 1 && counts(topic, q.key)), person.gapLevel);
     if (doNow) says.push({ found: [doNow], own: false });
+    if (dismissed) for (const a of says) a.found = a.found.filter((f) => g.reasons[f.why] || g.held[f.why]); // nothing new. What they'd started can still be put right
     const update = () => says.reduce((changed, a) => bringUpToDate(g, a, x) || changed, false);
     const changed = marked && isOwn ? markChanged(g, r, marked, x, update) : update();
     if (changed) await saveRow(db, studentId, topic, g, at);
@@ -186,16 +194,24 @@ const titlesOf = async (db, topics) => new Map((await db.query(
 export async function opened(t, studentId, lesson, cls = null) {
   return quietly(t, studentId, lesson, null, async () => {
     const classes = await classesOf(t.db, [studentId]);
-    await noteOpened(t, classes, lesson, t.now());
+    await noteOpened(t, classes, lesson, { at: t.now(), loaded: true });
     if (cls) await t.db.query("update lesson_checks set class_id = $3 where student_id = $1 and lesson_id = $2 and class_id is distinct from $3", [studentId, lesson, cls]);
     return showDues(await dueFor(t.db, classes, lesson));
   });
 }
-// classes: the student's, as classesOf gives them
-async function noteOpened({ db }, classes, lesson, at) {
-  const [{ id }] = classes, had = (await db.query("select opened_at from lesson_checks where student_id = $1 and lesson_id = $2", [id, lesson])).rows[0];
-  if (had?.opened_at) return;
-  if (!had) await countNeverOpened(db, classes, [lesson], at); // it was due before they opened it: opening it now doesn't move that
+// classes: the student's, as classesOf gives them. loaded: the page has just asked for the work. If not, it's being saved or handed in
+async function noteOpened({ ctx, db, now }, classes, lesson, { at, loaded = false }) {
+  const [{ id }] = classes, had = (await db.query(`select opened_at, ${OPENED} as since from lesson_checks where student_id = $1 and lesson_id = $2`, [id, lesson])).rows[0];
+  const gone = had && (await dismissals(db, [id], [lesson])).get(`${id} ${lesson}`), mistake = !!gone && ms(had.since) < gone.at;
+  if (had?.opened_at && !mistake) return;
+  if (mistake) {
+    // Opened before the lesson was marked "Don't count it" (D2). A page still open from then goes on saving for a while, which
+    // isn't opening it again. A student's own save is, once the lesson counts again or on a later day; a teacher's marking never is
+    if (!loaded && !(ctx.kind === "student" && (!gone.still || lastMidnight(now()) > gone.at))) return;
+    at = now();
+  }
+  if (!had || mistake) await countNeverOpened(db, classes, [lesson], at); // it was due before they opened it: opening it now doesn't move that
+  if (mistake) await db.query(`update lesson_checks set opened_at = $3, counted_at = null, checked_at = null, checked_why = null, save_no = null where student_id = $1 and lesson_id = $2 and ${OPENED} < $4`, [id, lesson, date(at), date(gone.at)]);
   await db.query(
     `insert into lesson_checks (school_id, student_id, lesson_id, opened_at) values (app_school_id(), $1, $2, $3)
      on conflict (student_id, lesson_id) do update set opened_at = excluded.opened_at where lesson_checks.opened_at is null`, [id, lesson, date(at)]);
@@ -203,9 +219,12 @@ async function noteOpened({ db }, classes, lesson, at) {
 
 // Has the due date passed with the work not checked? In more than one class with a date for it: the first of them.
 // classes: these students', as classesOf gives them. -> [{ studentId, lesson, at: when it was due }]
-async function overdue(db, classes, lessons, now) {
+async function overdue(db, classes, lessons, now, known = null) {
+  const ids = [...new Set(classes.map((c) => c.id))], gone = known || await dismissals(db, ids, lessons); // known: it's been asked for already
   const from = (await db.query("select due_checks_from from schools")).rows[0]?.due_checks_from;
-  const rows = (await db.query(`select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and checked_at is null and ($2::text[] is null or lesson_id = any($2))`, [[...new Set(classes.map((c) => c.id))], lessons])).rows;
+  const rows = (await db.query(
+    `select student_id, lesson_id, ${OPENED} as opened_at, checked_at from lesson_checks where student_id = any($1) and (checked_at is null or student_id || ' ' || lesson_id = any($3)) and ($2::text[] is null or lesson_id = any($2))`, [ids, lessons, [...gone.keys()]])).rows
+    .filter((r) => { const g = gone.get(`${r.student_id} ${r.lesson_id}`); return !g || (!g.still && ms(r.opened_at) >= g.at && (!r.checked_at || isMistake(g, r.checked_at))); });
   if (!from || !rows.length) return [];
   const due = await dueDates(db, classes, [...new Set(rows.map((r) => r.lesson_id))], rows);
   return rows.map((r) => ({ studentId: r.student_id, lesson: r.lesson_id, at: due(r.student_id, r.lesson_id)[0]?.at })).filter((r) => r.at >= from.getTime() && r.at <= now).sort((a, b) => a.at - b.at);
@@ -216,7 +235,7 @@ async function overdue(db, classes, lessons, now) {
 export async function beforeChange(t, studentId, lesson, cur) {
   await quietly(t, studentId, lesson, cur.version, async () => {
     const classes = await classesOf(t.db, [studentId]);
-    await noteOpened(t, classes, lesson, cur.save_no ? Math.min(ms(cur.saved_at), t.now()) : t.now());
+    await noteOpened(t, classes, lesson, { at: cur.save_no ? Math.min(ms(cur.saved_at), t.now()) : t.now() });
     const [late] = await overdue(t.db, classes, [lesson], t.now());
     if (late) await checkLesson(t, studentId, lesson, await copyOf(t, cur), { at: late.at, why: "due", answeredAt: cur.save_no ? ms(cur.saved_at) : undefined });
   });
@@ -234,7 +253,7 @@ export const afterMark = (t, studentId, lesson, question, was) => check(t, stude
 // after a hand-in: it may also be the one that makes it more than half the class
 export async function afterHandIn(t, studentId, lesson) {
   await quietly(t, studentId, lesson, null, async () => {
-    await noteOpened(t, await classesOf(t.db, [studentId]), lesson, t.now());
+    await noteOpened(t, await classesOf(t.db, [studentId]), lesson, { at: t.now() });
     const cur = (await t.db.query("select p.*, k.checked_at, k.save_no as checked_no from lesson_progress p join lesson_checks k on k.student_id = p.student_id and k.lesson_id = p.lesson_id where p.student_id = $1 and p.lesson_id = $2", [studentId, lesson])).rows[0];
     if (!cur.checked_at || cur.checked_no !== cur.save_no) await checkLesson(t, studentId, lesson, await copyOf(t, cur), { at: t.now(), why: "handed-in" });
   });
@@ -249,14 +268,14 @@ export async function settleChecks(t, studentIds) {
   if (!ids.length) return;
   const classes = await classesOf(db, ids);
   await countNeverOpened(db, classes, null, now);
-  const late = await overdue(db, classes, null, now);
+  const aside = await toSetAside(db, ids), late = await overdue(db, classes, null, now, aside.gone);
   // saved or handed in, but not checked: a problem at the time, a lesson version that wasn't in the catalogue yet, or a
   // mark or an excuse since (whatever saves one empties lesson_checks.save_no to ask for another check)
   const again = (await db.query(
-    `select k.student_id, k.lesson_id, case when k.checked_at is null then h.at end as handed_in
+    `select k.student_id, k.lesson_id, k.checked_at, ${OPENED} as opened_at, h.last, case when k.checked_at is null then h.at end as handed_in
        from lesson_checks k join lesson_progress p on p.student_id = k.student_id and p.lesson_id = k.lesson_id
-       left join lateral (select min(h.handed_in_at) as at from handins h where h.student_id = k.student_id and h.lesson_id = k.lesson_id and h.handin_key is not null) h on true
-      where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no is distinct from k.save_no end`, [ids])).rows;
+       left join lateral (select min(h.handed_in_at) as at, max(h.handed_in_at) as last from handins h where h.student_id = k.student_id and h.lesson_id = k.lesson_id and h.handin_key is not null) h on true
+      where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no is distinct from k.save_no end`, [ids])).rows.filter((r) => notDismissed(r, aside.gone));
   const tests = (await db.query("select id, student_id from unit_tests where student_id = any($1) and outcome = 'finished' and arrived_at is not null and recorded_at is null order by ended_at, id", [ids])).rows;
   const moved = (await db.query(
     `select distinct g.student_id from gap g cross join lateral (select gap_level_for(g.student_id, g.objective) as gap_level offset 0) st where g.student_id = any($1) and g.in_list and st.gap_level > 0
@@ -265,14 +284,54 @@ export async function settleChecks(t, studentIds) {
           or (not g.waiting and g.reached < st.gap_level and g.level > st.gap_level))`, [ids])).rows.map((r) => r.student_id);
   for (const id of ids) {
     const mine = late.filter((l) => l.studentId === id), redo = again.filter((l) => l.student_id === id), handedIn = tests.filter((x) => x.student_id === id);
-    if (!mine.length && !redo.length && !handedIn.length && !moved.includes(id)) continue;
+    if (!mine.length && !redo.length && !handedIn.length && !moved.includes(id) && !aside.students.has(id)) continue;
     await lockStudent(t, id);
+    if (aside.students.has(id)) await quietly(t, id, "", null, () => setAside(t, id, lessonsOf(aside.gone, id)));
     for (const { lesson, at } of mine) await check(t, id, lesson, { at, why: "due" });
     for (const { lesson_id: lesson, handed_in: at } of redo) await check(t, id, lesson, at ? { at: at.getTime(), why: "handed-in" } : { at: now, why: null });
     for (const x of handedIn) await recordTest(t, id, x.id);
     if (mine.length || redo.length || moved.includes(id)) await quietly(t, id, "", null, () => settleRows(t, id, now));
   }
 }
+
+// ---------- a lesson marked "Don't count it" (J, 1 Jan 2027, D2 and D3) ----------
+// gone: from due.js's dismissals, { at, still }
+
+// was this check made before the lesson was dismissed? While it still is, every check goes: "Mark as taught" has been undone
+const isMistake = (gone, checkedAt) => !!gone && !!checkedAt && (gone.still || ms(checkedAt) < gone.at);
+const lessonsOf = (gone, id) => new Map([...gone].filter(([k]) => k.startsWith(`${id} `)).map(([k, g]) => [k.slice(id.length + 1), g]));
+// Work to check again (settleChecks): not in a lesson that's dismissed, nor if it was only handed in by mistake
+function notDismissed(r, gone) {
+  const g = gone.get(`${r.student_id} ${r.lesson_id}`);
+  if (!g) return true;
+  if (g.still || ms(r.opened_at) < g.at || isMistake(g, r.checked_at)) return false;
+  if (!r.checked_at) r.handed_in = r.last;
+  return !!r.checked_at || ms(r.last) >= g.at;
+}
+// -> { gone, students: who has a check to forget, or a topic to take off. Not a topic they've started, which stays }
+async function toSetAside(db, ids) {
+  const gone = await dismissals(db, ids);
+  if (!gone.size) return { gone, students: new Set() };
+  const all = [...gone].map(([k, g]) => [...k.split(" "), date(g.at), g.still]), columns = [0, 1, 2, 3].map((i) => all.map((x) => x[i]));
+  const rows = (await db.query(
+    `with d as (select * from unnest($1::text[], $2::text[], $3::timestamptz[], $4::boolean[]) as x (student_id, lesson, at, still))
+     select d.student_id from d join lesson_checks k on k.student_id = d.student_id and k.lesson_id = d.lesson where k.checked_at is not null and (d.still or k.checked_at < d.at)
+      union select d.student_id from d join gap g on g.student_id = d.student_id
+        cross join lateral (select value, false as held from jsonb_each(g.reasons) union all select value, true from jsonb_each(coalesce(g.held, '{}'))) r
+       where r.value ->> 'lesson' = d.lesson and (d.still or coalesce((r.value ->> 'at')::numeric, 0) < extract(epoch from d.at) * 1000)
+         and (r.held or (g.in_list and not coalesce((g.state ->> 'cleared')::boolean, false) and coalesce((g.state ->> 'n')::int, 0) <= coalesce((g.state ->> 'from')::int, 0)))`, columns)).rows;
+  return { gone, students: new Set(rows.map((r) => r.student_id)) };
+}
+// The student must be locked. lessons: Map(lesson -> { at, still })
+async function setAside(t, studentId, lessons) {
+  const { db } = t, now = t.now(), rows = await gapRows(db, studentId), levels = await gapLevels(db, studentId), changed = new Set();
+  for (const [lesson, { at, still }] of lessons) {
+    await db.query("update lesson_checks set checked_at = null, checked_why = null, save_no = null where student_id = $1 and lesson_id = $2 and checked_at is not null and ($3 or checked_at < $4)", [studentId, lesson, still, date(at)]);
+    for (const [topic, g] of rows) if (takeOffDismissed(g, lesson, { before: still ? Infinity : at, own: topic.startsWith(`${lesson}#`), t: now, gapLevel: levels.get(topic) })) changed.add(topic);
+  }
+  for (const topic of changed) await saveRow(db, studentId, topic, rows.get(topic), now);
+}
+
 // checked by somebody else while this waited for its turn: checking the same saved work again changes nothing
 const check = (t, studentId, lesson, how) => quietly(t, studentId, lesson, null, async () => {
   const cur = (await t.db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [studentId, lesson])).rows[0];

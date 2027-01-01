@@ -3,11 +3,13 @@
 // to the strengths record and Mind the Gap is in checks.js.
 //
 // A Do Now is made the first time the class's teacher, the school admin or one of its students asks for it. After that it's
-// the same for everyone, whatever is published since, until a teacher switches it.
+// the same for everyone, whatever is published since, until a teacher switches it. The exception: one made by mistake, for a lesson
+// that was then marked "Don't count it", isn't used again once that day is over (J, 1 Jan 2027, D1).
 import { Refused } from "./requests.js";
 import { classToRead, classTaughtBy } from "./access.js";
 import { settingsFor } from "./settings.js";
-import { MISTAKEN } from "./due.js";
+import { MISTAKEN, DISMISSED_AT, IS_DISMISSED } from "./due.js";
+import { lastMidnight } from "./london.js";
 import { lessonId } from "./lessons.js";
 import { namesIn, aboutClass, CLASS_IS, FOR_CLASS, LESSON_CLASS } from "./classes.js";
 import { lessonName } from "./lessonIds.js";
@@ -19,6 +21,11 @@ const OWN = [null, null, null, null]; // the lesson's own four questions
 // one at a time for a class: thirty students opening a lesson together make one Do Now between them
 const lockClass = (db, classId) => db.query("select pg_advisory_xact_lock(hashtextextended($1, 18))", [`do now ${classId}`]);
 const setOf = async (db, classId, lesson) => (await db.query("select lesson_id, mode, questions, made_at, checked_at from do_now_sets where class_id = $1 and lesson_id = $2", [classId, lesson])).rows[0];
+// The one to use now: not one made by mistake, on the day its lesson was marked "Don't count it" or before, once that day is over (D1)
+async function current({ db, now }, classId, lesson) {
+  const set = await setOf(db, classId, lesson), off = set && ms((await db.query(`select ${DISMISSED_AT("$1", "$2")} as at`, [classId, lesson])).rows[0].at);
+  return off && lastMidnight(now()) > off && lastMidnight(ms(set.made_at)) <= off ? undefined : set;
+}
 const usual = async (db, classId) => { const s = (await settingsFor(db, [classId]))(classId); return { mode: s.dnMode, threshold: s.dnThr }; };
 
 // ---------- misconception tags (their table is provisional until step 9: only these two touch it) ----------
@@ -49,14 +56,17 @@ async function historyOf(db, classId, lesson, { sets, cycle, now }) {
   const inBank = new Set((await db.query("select distinct lesson_id from do_now_questions")).rows.map((r) => r.lesson_id));
   // when the class did each lesson: taught in a lesson (noticed, or their teacher said so), or when the second student started (the only one, if there's one).
   // One marked "Don't count it" and then "Mark as taught": from that press, not from when it was opened by mistake or from the
-  // work left then (J, 1 Jan 2027)
+  // work left then (J, 1 Jan 2027). While it's dismissed, nothing from it goes in a Do Now: not as a recent lesson, nor a question
+  // that's due back, nor one with a misconception tag. Today's code does use it, which J agreed to change (1 Jan 2027, D4)
+  const dismissed = new Set((await db.query(`select distinct upper(y.lesson_id) as lesson from not_counted y where y.class_id = $1 and ${IS_DISMISSED("y.class_id", "upper(y.lesson_id)")}`, [classId])).rows.map((r) => r.lesson));
+  const leftOut = (l) => elsewhere.has(l) || dismissed.has(l);
   const started = new Map();
   for (const r of (await db.query(
     `select lesson_id as lesson, min(at) as at from (
        select $2::uuid as class_id, lesson as lesson_id, at from (select lesson, at, row_number() over (partition by lesson order by at) as n, count(*) over (partition by lesson) as students
          from (select upper(h.lesson_id) as lesson, min(h.handed_in_at) as at from handins h where h.student_id = any($1) and ${FOR_CLASS("h", "$2")} group by h.student_id, 1) firsts) x where n = least(2, students)
-       union all select class_id, upper(lesson_id), at from taught where class_id = $2 and how in ('live', 'button')) y where not ${MISTAKEN("y")} group by 1`, [students, classId])).rows) if (inBank.has(r.lesson) && !elsewhere.has(r.lesson)) started.set(r.lesson, ms(r.at));
-  const tags = (await openTags(db, students, classId)).filter((x) => !elsewhere.has(x.lesson));
+       union all select class_id, upper(lesson_id), at from taught where class_id = $2 and how in ('live', 'button')) y where not ${MISTAKEN("y")} group by 1`, [students, classId])).rows) if (inBank.has(r.lesson) && !leftOut(r.lesson)) started.set(r.lesson, ms(r.at));
+  const tags = (await openTags(db, students, classId)).filter((x) => !leftOut(x.lesson));
 
   // the lessons that can matter: the last five, tagged ones, and ones with a question in the cycle
   const lessons = [...new Set([...lessonsDone(started, lesson, now).slice(0, 5), ...tags.map((x) => x.lesson), ...[...cycle.keys()].map((q) => split(q)[0])])];
@@ -81,7 +91,7 @@ async function historyOf(db, classId, lesson, { sets, cycle, now }) {
             case when i.place is not null then jsonb_build_object('unitPlace', i.unit_place, 'place', i.place, 'year', i.year_group) end as place
        from do_now_questions q join classes c on c.id = $2 left join lesson_info i on i.id = lower(q.lesson_id) where q.lesson_id = any($1)`, [lessons, classId])).rows
     .map((r) => [`${r.lesson_id}|${r.question}`, { ...r, name: lessonName(r.place, r.class_year, plainTitle(r.title)) }]));
-  return { started, results, tags, answers, bank: (src) => words.get(src) };
+  return { started, results, tags, answers, bank: (src) => (dismissed.has(split(src)[0]) ? undefined : words.get(src)) };
 }
 
 // a question's words, answer, checks and diagram
@@ -143,7 +153,8 @@ async function realLesson(db, v) {
 
 // { lesson, cls (staff only) } -> { lesson, cls: { id, name } or null, made, mode, def, qs }: the class's Do Now for this lesson.
 // A student gets their class's; with no class, the lesson's own four. Whoever looks first makes it, except a leader who
-// doesn't teach the class: they get made: null, qs: null ("Not made yet") until somebody has.
+// doesn't teach the class: they get made: null, qs: null ("Not made yet") until somebody has. The same goes for one that was made by
+// mistake (D1): the first to look on a later day than the lesson was dismissed gets a new one, made then.
 export async function get(t) {
   const { ctx, db, input } = t;
   if (ctx.kind === "parent") throw new Refused(403, "not-allowed");
@@ -152,11 +163,11 @@ export async function get(t) {
     : (await db.query(`select ${CLASS_IS}, true as teaches from classes c where c.id = ${LESSON_CLASS("$1", "$2")}`, [ctx.personId, lesson])).rows[0];
   if (!cls) return { lesson, cls: null, made: null, mode: "spaced", def: null, qs: OWN };
   const { mode, threshold } = await usual(db, cls.id), about = { lesson, cls: aboutClass(cls) };
-  let set = await setOf(db, cls.id, lesson);
+  let set = await current(t, cls.id, lesson);
   if (!set && !cls.teaches) return { ...about, made: null, mode: null, def: mode, qs: null };
   if (!set) {
     await lockClass(db, cls.id);
-    set = await setOf(db, cls.id, lesson) ?? await make(t, cls.id, lesson, mode, threshold);
+    set = await current(t, cls.id, lesson) ?? await make(t, cls.id, lesson, mode, threshold);
   }
   return { ...about, ...(await show(db, set, mode)) };
 }
@@ -176,11 +187,11 @@ export async function change(t) {
   return { lesson, cls: aboutClass(cls), ...(await show(db, set, mode)) };
 }
 
-// for a page that has the lesson open: when their class's Do Now was made (null: it hasn't been). Different from the one it's
-// showing: ask for it again.
-export async function madeAt(db, studentId, lesson) {
-  const r = (await db.query(`select made_at from do_now_sets where class_id = ${LESSON_CLASS("$1", "$2")} and lesson_id = $2`, [studentId, lesson])).rows[0];
-  return r ? ms(r.made_at) : null;
+// for a page that has the lesson open: when their class's Do Now was made (null: it hasn't been, or the one it had isn't used any
+// more). Different from the one it's showing: ask for it again.
+export async function madeAt(t, studentId, lesson) {
+  const cls = (await t.db.query(`select ${LESSON_CLASS("$1", "$2")} as id`, [studentId, lesson])).rows[0].id, set = cls && await current(t, cls, lesson);
+  return set ? ms(set.made_at) : null;
 }
 
 // Staff: { cls } -> the class's usual Do Now, how many questions are in the cycle, and the ones to reteach (still wrong after

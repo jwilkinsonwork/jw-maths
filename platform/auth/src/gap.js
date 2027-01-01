@@ -7,6 +7,7 @@ import { namesIn, aboutClass, subjectsOf, pickSubject, levelsIn } from "./classe
 import { isCleared, step, pick, removeFromList, addHeld, heldFindings, newRow } from "./gapRules.js";
 import { everyPartAnswered, isRight, rightAnswer } from "./gapMarking.js";
 import { topicId } from "./strengths.js";
+import { dismissals, openedBy } from "./due.js";
 
 const levelOf = async (db, studentId, subject) => (await levelsIn(db, studentId, subject)).gap_level;
 const subjectOf = async (db, studentId, topic) => (await db.query("select subject_for($1, $2) as id", [studentId, topic])).rows[0].id;
@@ -76,7 +77,8 @@ const anyOf = (l) => l[Math.floor(Math.random() * l.length)];
 // Students: { topic } for one topic, or nothing (or { subject }) for a mixture of every topic on one subject's list -> the next question:
 //   { topic, lesson, title, question (its id), level, text, svg, parts: [{ t, l, o }], run, recorded }. The answers aren't sent.
 // They get the same question for a topic until they've answered it. With nothing on the list: questions from lessons they've
-// worked on, at their Mind the Gap level, that aren't recorded (question: null if there are none).
+// worked on, at their Mind the Gap level, that aren't recorded (question: null if there are none). Not from one they've only opened
+// by mistake, before it was marked "Don't count it".
 export async function next(t) {
   const { db, input } = t;
   const asked = input.topic === undefined || input.topic === null ? null : topicId(input.topic);
@@ -85,8 +87,9 @@ export async function next(t) {
   const on = [...rows].filter(([, g]) => g.listed && !g.waiting).map(([topic]) => topic);
   if (asked && !on.includes(asked)) throw new Refused(404, "not-on-list");
   if (!on.length) {
+    const gone = [...(await dismissals(db, [id])).keys()].map((k) => k.slice(id.length + 1)), since = (await openedBy(db, [id], gone)).map((r) => r.lesson_id);
     const from = (await db.query(
-      `select q.id from gap_topics q join units u on u.id = q.unit where u.subject = $2 and lower(q.lesson_id) in (select lower(lesson_id) from lesson_checks where student_id = $1 and opened_at is not null union select lower(lesson_id) from handins where student_id = $1)`, [id, subject])).rows;
+      `select q.id from gap_topics q join units u on u.id = q.unit where u.subject = $2 and lower(q.lesson_id) in (select lower(lesson_id) from lesson_checks where student_id = $1 and opened_at is not null union select lower(lesson_id) from handins where student_id = $1) and upper(q.lesson_id) <> all($3)`, [id, subject, gone.filter((l) => !since.includes(l))])).rows;
     if (!from.length) return { question: null };
     const topic = anyOf(from).id, q = await questionAt(db, topic, gapLevel, null);
     return question(topic, (await topicsWithQuestions(db, [topic])).get(topic), q, { run: null, recorded: false });

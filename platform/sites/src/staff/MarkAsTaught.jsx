@@ -11,7 +11,7 @@ const CHOICES = [[false, "Hand in online", "Students hand it in online by the de
 
 /** lesson: { id, name }. changed: called once the server has kept a change */
 export function MarkAsTaught({ cls, lesson, now, changed }) {
-  const [is, setIs] = useState(null), [problem, setProblem] = useState(false), [choosing, setChoosing] = useState(false), button = useRef();
+  const [is, setIs] = useState(null), [problem, setProblem] = useState(false), [choosing, setChoosing] = useState(0), button = useRef(); // choosing: which time the box has been opened, 0 while it's shut
   const of = { cls: cls.id, lesson: lesson.id };
   const load = async () => { setProblem(false); try { setIs(await ask("/taught/lesson", of)); } catch { setProblem(true); } };
   useEffect(() => { load(); }, []);
@@ -23,11 +23,12 @@ export function MarkAsTaught({ cls, lesson, now, changed }) {
     <div class="ds-stack">
       <div class="ds-row">
         <div role="status">{is.taught && <span class="ds-row"><span class="ds-chip ds-chip--done"><Icon name="check" small />Taught</span>{is.paper ? "On paper" : onlineWords(is.due?.at ?? null, now)}</span>}</div>
-        {is.may && <button type="button" class={is.taught ? "ds-btn ds-btn--small" : "ds-btn ds-btn--primary"} ref={button} onClick={() => setChoosing(true)}>{is.taught ? "Change" : "Mark as taught"}</button>}
+        {is.may && <button type="button" class={is.taught ? "ds-btn ds-btn--small" : "ds-btn ds-btn--primary"} ref={button} onClick={() => setChoosing((n) => n + 1)}>{is.taught ? "Change" : "Mark as taught"}</button>}
         {is.may && is.undo && <button type="button" class="ds-btn ds-btn--small ds-btn--quiet" onClick={undo}>Undo</button>}
       </div>
       {problem && <Problem words="That didn't save." again={undo} />}
-      {choosing && <Choose lesson={lesson} is={is} say={say} close={() => setChoosing(false)} />}
+      {/* the browser says a box has closed a moment later: by then it may have been opened again, and that one stays */}
+      {choosing > 0 && <Choose key={choosing} lesson={lesson} is={is} say={say} close={() => setChoosing((n) => (n === choosing ? 0 : n))} />}
     </div>
   );
 }
