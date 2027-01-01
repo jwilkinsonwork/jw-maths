@@ -75,6 +75,22 @@ test("Mark as taught is kept on the server, and Home follows. A lesson set and t
   assert.deepEqual(p.problems.filter((x) => !/ERR_FAILED/.test(x)), []); await p.context().close();
 });
 
+// J, 1 Jan 2027: 8A's next lesson was once opened by mistake, and dismissed. The page mustn't say it's been taught already
+test("Mark as taught is offered for a lesson marked \"Don't count it\", makes it count again, and can be undone", async () => {
+  const p = await site.page("/staff/", { at: clock.now }), cls = "00000000-0000-4000-8000-0000000006b0", L6 = "MA-Y8-U5-L6", ago = (days) => new Date(clock.now - days * 864e5), card = p.getByRole("article").nth(1);
+  await t.admin.query("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, 'live')", [cls, L6, ago(20)]); await t.admin.query("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [cls, L6, ago(19)]);
+  await signIn(p, "Robin Tallowmere"); await card.getByText("Unit 5, Lesson 6").waitFor(); await card.getByRole("link", { name: "Teach for 8A" }).click();
+  const says = p.getByRole("main").getByRole("status"), mark = p.getByRole("button", { name: "Mark as taught" }), box = p.getByRole("dialog");
+  const press = async () => { await mark.click(); await box.getByRole("button", { name: "Mark as taught" }).click(); await box.waitFor({ state: "detached" }); await says.getByText("Online, due Monday").waitFor(); };
+  await mark.waitFor(); assert.equal(await p.getByRole("button", { name: "Undo" }).count(), 0);
+  await press(); await p.getByRole("button", { name: "Undo" }).click(); await mark.waitFor();
+  assert.equal((await t.admin.query("select 1 from taught where class_id = $1 and how = 'button'", [cls])).rowCount, 0);
+  await press(); await p.getByRole("link", { name: "Home", exact: true }).click(); await card.getByText("Unit 5, Lesson 7").waitFor();
+  assert.match((await card.innerText()).replace(/\s+/g, " "), /Last taught: Unit 5, Lesson 6: /);
+  await t.admin.query("delete from taught where class_id = $1 and upper(lesson_id) = $2", [cls, L6]); await t.admin.query("delete from not_counted where class_id = $1 and lesson_id = $2", [cls, L6]);
+  clean(p); await p.context().close();
+});
+
 test("an account that isn't the school's is refused, and says why", async () => {
   const p = await site.page();
   await p.getByRole("button", { name: "Robin's own Gmail account" }).click();

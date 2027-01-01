@@ -3,7 +3,7 @@
 import { Refused } from "./requests.js";
 import { CLASS_IS, FOR_CLASS, aboutClass, namesIn } from "./classes.js";
 import { HAS_LEFT } from "./access.js";
-import { classDates, dueDates, openedBy, showDue } from "./due.js";
+import { classDates, dueDates, MISTAKEN, openedBy, showDue } from "./due.js";
 import { classStatuses } from "./completion.js";
 import { lessonName } from "./lessonIds.js";
 import { IS_NEW } from "./notes.js";
@@ -20,7 +20,8 @@ const shown = (id, row, year, title = null) => ({ id, name: lessonName(row && { 
 // Staff -> { classes: [{ ...what the class is, students: how many, last, next, set, overdue, support }], replies, newReplies }
 //   The classes are the ones this person teaches, whatever their role.
 //   last: the lesson that counted as taught most recently, however it was noticed (taught.js), passing over any marked "Don't
-//     count it" (J, 1 Jan 2027: one opened by mistake mustn't steer the card): { id, name, at }, or null
+//     count it" (J, 1 Jan 2027: one opened by mistake mustn't steer the card), until "Mark as taught" is pressed for it:
+//     { id, name, at }, or null
 //   next: the one after it in the same subject and year, skipping any that aren't published: { id, name }, or null
 //   set: the newest lesson a teacher set: { id, name, due: { at, kind } or null, paper: it was done on paper, finished, of }, or
 //     null. finished: complete or excused, as today. of: the students in the class with a level set
@@ -39,7 +40,7 @@ export async function teacher(t) {
   // each lesson the first time it counted as taught, the latest first; and each lesson set, the latest first
   const taught = of((await db.query(
     `select x.class_id, x.lesson, x.at, i.title, i.place, i.unit, i.unit_place, i.year_group, i.subject
-       from (select class_id, upper(lesson_id) as lesson, min(at) as at from taught where class_id = any($1) group by 1, 2) x left join lesson_info i on i.lesson_id = x.lesson
+       from (select class_id, upper(lesson_id) as lesson, min(at) as at from taught y where class_id = any($1) and not ${MISTAKEN("y")} group by 1, 2) x left join lesson_info i on i.lesson_id = x.lesson
       order by x.at desc, i.unit_place desc nulls last, i.place desc nulls last, x.lesson`, [ids])).rows);
   const sets = of((await db.query(
     `select * from (select distinct on (s.class_id, upper(s.lesson_id)) s.class_id, upper(s.lesson_id) as lesson, s.set_at, s.id, s.lesson_title, i.title, i.place, i.unit_place, i.year_group

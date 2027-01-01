@@ -11,6 +11,7 @@ import { classToRead, studentToRead, HAS_LEFT } from "./access.js";
 import { Refused } from "./requests.js";
 import { contents, lessonId } from "./lessons.js";
 import { lessonClass, lessonClasses, peopleIn, aboutClass } from "./classes.js";
+import { MISTAKEN } from "./due.js";
 
 const ALL = 100;
 const NO = null; // not needed
@@ -139,7 +140,7 @@ function statusOf({ completed, excused, paper, level, started, counts, saved = t
 }
 
 // in a query: this class did this lesson on paper (taught.js)
-const ON_PAPER = (cls, lesson) => `exists (select 1 from taught y where y.class_id = ${cls} and upper(y.lesson_id) = ${lesson} and y.paper)`;
+const ON_PAPER = (cls, lesson) => `exists (select 1 from taught y where y.class_id = ${cls} and upper(y.lesson_id) = ${lesson} and y.paper and not ${MISTAKEN("y")})`;
 
 const usedBy = (level, settings) => JSON.stringify({ ...Object.fromEntries(COMPLETION.map((k) => [k, settings[k]])), level });
 

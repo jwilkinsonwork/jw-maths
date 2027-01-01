@@ -85,6 +85,8 @@ async function noteLive(q, { cls, lesson }, at) {
 // it's been taught, from now, and that it was done on paper, or is handed in online. Said again, it changes that choice, and
 // never when it was taught. taught: false takes it all back, but never what was noticed or handed in: the lesson is then
 // handed in online. -> as attendance.js's lessonView. At any time of day.
+// Said of a lesson marked "Don't count it", it counts again, from now (J, 1 Jan 2027; MISTAKEN in due.js): so that's kept even if
+// the lesson was noticed already. Taking it back leaves the lesson as it was before: dismissed.
 export async function button(t) {
   const { ctx, db, input } = t;
   const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson), { taught, paper = false } = input;
@@ -93,12 +95,14 @@ export async function button(t) {
   if (!(await db.query("select 1 from lessons where id = lower($1) and version is not null", [lesson])).rows.length) throw new Refused(404, "no-lesson");
   if (!taught || paper) await settleChecks(t, (await namesIn(db, cls.id)).map((p) => p.id)); // anything its date made due already was checked then, and stays checked
   await lockTaught(db, cls.id, lesson);
-  const signs = (await db.query("select id, how, paper, online_from from taught where class_id = $1 and upper(lesson_id) = $2", [cls.id, lesson])).rows;
-  const tap = signs.find((x) => x.how === "button"), seen = signs.some((x) => x.how !== "button"), now = date(t.now());
+  const signs = (await db.query("select id, at, how, paper, online_from from taught where class_id = $1 and upper(lesson_id) = $2 order by at desc", [cls.id, lesson])).rows;
+  const off = (await db.query("select max(at) as at from not_counted where class_id = $1 and upper(lesson_id) = $2", [cls.id, lesson])).rows[0].at;
+  const tap = signs.find((x) => x.how === "button"), seen = !off && signs.some((x) => x.how !== "button"), now = date(t.now());
   const choose = () => db.query("update taught set paper = $2, online_from = $3, by_staff_id = $4 where id = $1", [tap.id, paper && taught, paper && taught ? null : now, ctx.personId]);
-  if (tap && taught) { if (tap.paper !== paper) await choose(); }
-  // noticed already, so a tap adds nothing, unless it was on paper: only the teacher can say that
-  else if (taught && (paper || !signs.some((x) => x.how === "live"))) {
+  const dismissed = off && !(tap?.at > off);
+  if (tap && taught && !dismissed) { if (tap.paper !== paper) await choose(); }
+  // noticed already, so a tap adds nothing, unless it was on paper or dismissed: only the teacher can say that
+  else if (taught && (paper || dismissed || !signs.some((x) => x.how === "live"))) {
     await db.query("insert into taught (school_id, class_id, lesson_id, at, how, paper, by_staff_id) values (app_school_id(), $1, $2, $3, 'button', $4, $5)", [cls.id, lesson, now, paper, ctx.personId]);
   } else if (tap && seen && tap.paper) await choose(); // still taught, and handed in online from now
   else if (tap && !(seen && tap.online_from)) await db.query("delete from taught where id = $1", [tap.id]);

@@ -27,18 +27,28 @@ export function nextMonday(at, holidays = []) {
 
 const isDay = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 
+// "Mark as taught" pressed after "Don't count it" makes the lesson count again, from that press (J, 1 Jan 2027). Whatever said it
+// was taught before the press was the mistake, so it's passed over: otherwise the deadline would be from then, and long gone.
+// The "Don't count it" is kept, so taking the press back is all that Undo has to do. Pressed before it, the press is dismissed too.
+// for a row of taught, by the name it has in the query: is it passed over?
+export const MISTAKEN = (x) => `exists (select 1 from not_counted n join taught b on b.class_id = n.class_id and upper(b.lesson_id) = upper(n.lesson_id) and b.how = 'button' and b.at > n.at
+  where n.class_id = ${x}.class_id and upper(n.lesson_id) = upper(${x}.lesson_id) and ${x}.at < b.at)`;
+
 // The dates these classes' lessons are due, and when each was set and taught.
 // -> of(class id, lesson): { at, kind: "set" | "automatic" } or null (no date)
 //    about(class id, lesson): { due: the same, setAt (or null), taught: [{ at, how: "live" | "button" | "handed" }], the first of each,
-//      paper: it was done on paper, counted: false if it was only taught, and is marked "Don't count it" }
+//      paper: it was done on paper, dismissed: it's marked "Don't count it", and "Mark as taught" hasn't been pressed since,
+//      again: it has been, so it counts again, counted: false if it's dismissed, and no teacher has set it }
 export async function classDates(db, classIds, lessons) {
   const ids = [...new Set(classIds.filter(Boolean))];
-  const none = { due: null, setAt: null, taught: [], paper: false, counted: true };
+  const none = { due: null, setAt: null, taught: [], paper: false, dismissed: false, again: false, counted: true };
   if (!ids.length || !lessons.length) return { of: () => null, about: () => none, holidays: [] };
   const rows = (await db.query(
-    `select 'set' as kind, x.class_id, upper(x.lesson_id) as lesson, x.due as at, x.set_at as made, false as skip, false as paper, null::timestamptz as online_from from set_lessons x where x.class_id = any($1) and upper(x.lesson_id) = any($2)
-      union all select y.how, y.class_id, y.lesson, y.at, null, exists (select 1 from not_counted n where n.class_id = y.class_id and upper(n.lesson_id) = y.lesson), y.paper, y.online_from
-        from (select x.how, x.class_id, upper(x.lesson_id) as lesson, min(x.at) as at, bool_or(x.paper) as paper, max(x.online_from) as online_from from taught x where x.class_id = any($1) and upper(x.lesson_id) = any($2) group by 1, 2, 3) y
+    `select 'set' as kind, x.class_id, upper(x.lesson_id) as lesson, x.due as at, x.set_at as made, null::timestamptz as dismissed_at, null::timestamptz as pressed_at, false as paper, null::timestamptz as online_from from set_lessons x where x.class_id = any($1) and upper(x.lesson_id) = any($2)
+      union all select y.how, y.class_id, y.lesson, y.at, null, (select max(n.at) from not_counted n where n.class_id = y.class_id and upper(n.lesson_id) = y.lesson),
+          (select max(b.at) from taught b where b.class_id = y.class_id and upper(b.lesson_id) = y.lesson and b.how = 'button'), y.paper, y.online_from
+        from (select x.how, x.class_id, upper(x.lesson_id) as lesson, min(x.at) as at, bool_or(x.paper) as paper, max(x.online_from) as online_from
+                from taught x where x.class_id = any($1) and upper(x.lesson_id) = any($2) and not ${MISTAKEN("x")} group by 1, 2, 3) y
       order by made desc nulls last, at`, [ids, lessons])).rows;
   const holidays = await holidaysOf(db), settings = await settingsFor(db, ids);
   const made = new Map();
@@ -49,11 +59,12 @@ export async function classDates(db, classIds, lessons) {
       if (!had) Object.assign(x, { due: r.at && { at: r.at.getTime(), kind: "set" }, setAt: r.made.getTime() }); // the newest one
       continue;
     }
+    if (r.dismissed_at) { x.again = r.pressed_at > r.dismissed_at; x.dismissed = !x.again; }
     // a taught lesson has a date of its own only where nobody has set it: from the first time it counted as taught
-    if (!x.setAt && !x.due && !r.skip && settings(r.class_id).due !== "none") x.due = { at: nextMonday(r.at.getTime(), holidays), kind: "automatic" };
+    if (!x.setAt && !x.due && !x.dismissed && settings(r.class_id).due !== "none") x.due = { at: nextMonday(r.at.getTime(), holidays), kind: "automatic" };
     x.taught.push({ at: r.at.getTime(), how: r.kind });
     if (r.paper) x.paper = true;
-    if (r.skip && x.setAt === null) x.counted = false;
+    if (x.dismissed && x.setAt === null) x.counted = false;
     if (r.online_from) x.onlineFrom = r.online_from.getTime();
   }
   for (const x of made.values()) {

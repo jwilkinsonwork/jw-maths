@@ -366,6 +366,55 @@ test("on paper for one class says nothing about another", async () => {
   assert.deepEqual([await dueNow(), (await p.otherTeacher.api("/due/class", { cls: c7, lessons: [L] })).json.due[L].at], [null, "2027-01-18T08:00:00.000Z"]);
 });
 
+// J, 1 Jan 2027: the teacher saying it was taught overrides an earlier "Don't count it". The whole class opened the lesson by
+// mistake on Tuesday 12 January, it was dismissed that afternoon, and it's really taught on Wednesday 3 February
+const sign = (how, when, paper = false) => t.admin.query("insert into taught (school_id, class_id, lesson_id, at, how, paper) values ('testa', $1, $2, $3, $4, $5)", [c8, L, when, how, paper]);
+const dontCount = (when) => t.admin.query("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [c8, L, when]);
+const MISTAKE = "2027-01-12T10:00:00.000Z", DISMISSED = "2027-01-12T15:00:00.000Z", REALLY = "2027-02-03T10:00:00.000Z", MONDAY_AFTER = "2027-02-08T08:00:00.000Z";
+const view = async () => { const { taught: said, paper, undo, due } = (await p.teacher.api("/taught/lesson", { cls: c8, lesson: L })).json; return { at: said?.at ?? null, paper, undo, due: due?.at ?? null }; };
+const NOT = { at: null, paper: false, undo: false, due: null };
+
+test("after \"Don't count it\", the button makes the lesson count again, from the tap. Undo puts it back as it was: dismissed", async () => {
+  for (const [how, paper] of [["live"], ["handed"], ["button"], ["button", true]]) {
+    await t.admin.query("delete from taught"); await t.admin.query("delete from not_counted");
+    await sign(how, MISTAKE, paper); await dontCount(DISMISSED); at(REALLY);
+    const before = await taught(), says = `${how}${paper ? ", on paper" : ""}`;
+    assert.deepEqual(await view(), NOT, `${says}: dismissed, so the teacher can still say it was taught`);
+    const r = (await tap("teacher")).json;
+    assert.deepEqual([r.taught, r.paper, r.undo, r.due], [{ at: REALLY, how: "button" }, false, true, { at: MONDAY_AFTER, kind: "automatic" }], `${says}: the next Monday from the tap, not from the mistake`);
+    assert.deepEqual((await p.teacher.api("/taught/class", { cls: c8 })).json.asks, [], "the tap is all that says so, and nobody is asked about then");
+    at("2027-02-04T10:00:00Z"); await tap("admin");
+    assert.deepEqual([(await view()).at, (await taught()).length], [REALLY, 2], `${says}: a second tap changes nothing`);
+    // the choice can be changed, and is undone with the rest
+    assert.deepEqual([(await tap("teacher", true, { paper: true })).json.due, await view()], [null, { at: REALLY, paper: true, undo: true, due: null }]);
+    assert.equal((await tap("teacher")).json.due.at, MONDAY_AFTER);
+    const back = (await tap("teacher", false)).json;
+    assert.deepEqual([back.taught, back.undo, back.due, await view(), await taught()], [null, false, null, NOT, before], says);
+    // dismissed again after a tap, it's dismissed, until the next one
+    await tap("teacher"); await dontCount("2027-02-04T12:00:00Z"); assert.deepEqual(await view(), NOT, `${says}: dismissed again`);
+    at("2027-02-09T10:00:00Z"); await tap("teacher"); assert.equal((await view()).due, "2027-02-15T08:00:00.000Z");
+    await tap("teacher", false); assert.deepEqual(await view(), NOT);
+  }
+  await t.admin.query("delete from not_counted");
+});
+
+test("a dismissed lesson that a teacher has set: the button still says when it was taught, and its date stays the one they set", async () => {
+  await sign("live", MISTAKE); await dontCount(DISMISSED); at("2027-02-01T10:00:00Z");
+  await setDate("2027-02-10T08:00:00Z");
+  assert.deepEqual(await view(), { ...NOT, due: "2027-02-10T08:00:00.000Z" });
+  at(REALLY); await tap("teacher"); assert.deepEqual(await view(), { at: REALLY, paper: false, undo: true, due: "2027-02-10T08:00:00.000Z" });
+  await tap("teacher", false); assert.deepEqual(await view(), { ...NOT, due: "2027-02-10T08:00:00.000Z" });
+  await t.admin.query("delete from not_counted");
+});
+
+test("a status is \"on paper\" only if the tap that counts says so, not one before it was dismissed", async () => {
+  const onPaper = async () => (await p.teacher.api("/completion/class", { cls: c8, lessons: [L] })).json.counts[L]["on-paper"] > 0;
+  await sign("button", MISTAKE, true); assert.equal(await onPaper(), true);
+  await dontCount(DISMISSED); at(REALLY); await tap("teacher"); assert.equal(await onPaper(), false);
+  await tap("teacher", true, { paper: true }); assert.equal(await onPaper(), true);
+  await t.admin.query("delete from not_counted");
+});
+
 test("the button: the class's teachers and the school admin only, for a real lesson", async () => {
   const no = async (who, body, status, error) => { const r = await tap(who, true, body); assert.deepEqual([r.status, r.json.error], [status, error], `${who} ${JSON.stringify(body)}`); };
   await no("leader", {}, 403, "not-your-class");

@@ -74,7 +74,7 @@ A student who's excused from that lesson is left out for it.
 
 **Left out of work missing** (J, 31 Dec 2026):
 - a lesson done on paper, for the whole class;
-- a lesson marked "Don't count it", for the whole class. If a teacher then sets it, it counts again (step 4's rule);
+- a lesson marked "Don't count it", for the whole class. It counts again if a teacher then sets it (step 4's rule), or presses "Mark as taught" (J, 1 Jan 2027);
 - a lesson taught before the student joined the class, for that student.
 
 **Which lessons:** one unit's. The count stays on the old unit until the new unit's first lesson is due (J, 31 Dec 2026). In full:
@@ -94,7 +94,7 @@ A student who's excused from that lesson is left out for it.
 
 **What was wrong with today's "work missing"** (`compute()` in `src/analysis.js`, lines 68 to 74): a lesson counted as taught once any one student had opened it. So one student working ahead listed the whole class, a lesson that had only just started listed everyone, and excused students were still listed. Its book questions part went when book questions were retired (21 Dec 2026).
 
-**Checked by** `platform/auth/test/support.test.js` and `home.test.js`: a student working ahead, a lesson just started, no deadline, an excused student, a new unit, a unit taught entirely on paper, "Don't count it", a later unit's lesson opened by mistake and dismissed (also for work with no deadline, and for "Next lesson"), a late joiner and a paper lesson. The two parts that stay are checked against today's code on the same made-up work.
+**Checked by** `platform/auth/test/support.test.js` and `home.test.js`: a student working ahead, a lesson just started, no deadline, an excused student, a new unit, a unit taught entirely on paper, "Don't count it", a later unit's lesson opened by mistake and dismissed (also for work with no deadline, and for "Next lesson"), that lesson marked as taught later on, a late joiner and a paper lesson. The two parts that stay are checked against today's code on the same made-up work.
 
 ## Older overdue work: how it's counted
 One line on the class card (Q4). It counts lessons that:
@@ -118,6 +118,7 @@ J's rule: the one after the last lesson marked as taught. What J hasn't said, an
 - **"Marked as taught"** is any lesson that counts as taught: noticed live, "Mark as taught" pressed, or handed in by more than half the class (step 5, part 2).
 - **"Last"** is the one that counted as taught most recently, not the one furthest through the unit.
 - **A lesson marked "Don't count it" is passed over** (J, 1 Jan 2027), both here and in "Last taught" under it. So after a lesson opened by mistake and dismissed, the card offers the lesson after the last counted one.
+- **Once "Mark as taught" is pressed for it, it counts again** (J, 1 Jan 2027), from the press. So when 8A reaches Unit 9 and marks Lesson 1 as taught, "Last taught" shows it, and the card offers Lesson 2.
 - **After the last lesson of a unit,** the first lesson of the next unit, in the same subject and year.
 - **Lessons that aren't published yet are skipped.** If there's nothing after it, the card says so.
 - **Nothing taught yet,** or only lessons that were dismissed: the card says so, and doesn't guess.
@@ -149,6 +150,7 @@ Written on 31 Dec 2026, before "Hand in online" and "Done on paper" were added. 
 | **It counts for the Do Now** | Kept, for both |
 | **It's the "last taught" lesson on Home,** so the next lesson moves on | Kept, for both |
 | **It helps decide which class a lesson belongs to,** for a student in two classes in one subject | Kept, for both |
+| **A lesson marked "Don't count it"** stays dismissed when it's pressed, and nothing at all is kept if the lesson was noticed live | **Changed by J** (1 Jan 2027): it counts again, from the press. Undo dismisses it again, which is **to confirm** |
 
 **Proposed for retirement:** nothing.
 
