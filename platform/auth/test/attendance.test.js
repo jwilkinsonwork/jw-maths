@@ -261,7 +261,7 @@ test("more than half the class handed in: homework with a date is homework; with
 
 const tap = (lesson = L, on = true) => s.ok("teacher", "/taught/button", { cls: s.c8, lesson, taught: on });
 
-test("Mark as taught, for a lesson on paper: nobody is asked about and nobody who never opened it is sent, but Here has them checked", async () => {
+test("Mark as taught, for a lesson on shared devices: nobody is asked about and nobody who never opened it is sent, but Here has them checked", async () => {
   await tap();
   assert.deepEqual((await s.ok("teacher", "/taught/lesson", { cls: s.c8, lesson: L })).due, { at: MONDAY, kind: "automatic" });
   await s.open(SAM, L); // Sam looks at it at home and answers nothing
@@ -276,6 +276,21 @@ test("Mark as taught, for a lesson on paper: nobody is asked about and nobody wh
   assert.deepEqual(await s.list(BEN), {});
   s.at(NEXT_WED);
   assert.deepEqual(await due(CAL), { at: NEXT_MONDAY, kind: "own" }, "opened late, like any lesson");
+});
+
+test("Done on paper: nobody is asked about, and nobody is checked for not finishing, even if it was noticed too and some opened it", async () => {
+  await openAll([SAM, ...others]);
+  await s.taughtLive(s.c8, L);
+  await s.ok("teacher", "/taught/button", { cls: s.c8, lesson: L, taught: true, paper: true });
+  await mark({ [AVA]: "here" });
+  s.at(NEXT_WED);
+  assert.deepEqual([await asked(), await due(SAM), await due(CAL)], [[], null, null], "no deadline for a student who opens it late, either");
+  for (const i of [AVA, BEN, SAM, ...others]) assert.deepEqual(await s.list(i), {}, `student ${i}`);
+  // work that was checked before the teacher said so stays checked, as when a deadline is changed
+  await tap();
+  s.at("2027-01-25T08:00:01Z");
+  await s.ok("teacher", "/taught/button", { cls: s.c8, lesson: L, taught: true, paper: true });
+  assert.deepEqual([await s.list(SAM), await s.list(BEN)], [all(), {}]);
 });
 
 test("Mark as taught and noticed as well, in either order: it doesn't only count because of the tap, so the teacher is asked", async () => {

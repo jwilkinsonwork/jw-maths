@@ -35,6 +35,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/taught.js`: when a lesson counts as taught; `src/attendance.js`: who was absent, and students who never opened a lesson (step 5, part 2; below).
 - `src/boards.js`: saving, opening and deleting shared boards (step 5, part 4d; below).
 - `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
+- `src/home.js`: what the staff site's Home shows, and what its search looks through; `src/support.js`: "Students to support"; `src/notes.js`: which replies are new, and opening one (step 6b; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/liveBoards.js`: shared boards on a page, and `public/board.js`: their tools, layers and words (part 4c; below). `public/savedBoards.js`: boards that are kept, and drawing them; `public/showWork.js`: students' work on the board; `public/classAnswers.js`: the We do answers and multiple-choice votes (part 4d; below). `public/leaving.js`: noticing that a student has left.
@@ -70,12 +71,13 @@ Decisions: `platform/DECISIONS.md`, "Lesson IDs". Built 27 Dec 2026. On the new 
   With no `lesson-id`, the page isn't on the list yet: it can be looked at, but nothing can be saved.
 - **Use the new ID wherever the page compares lessons,** such as `state.dnSet.lesson` in the Do Now.
 - **Show "Unit 5, Lesson 1" alongside the lesson's title** wherever the page shows `L.id` today: about 19 places in `lesson.html`, including the browser tab, the first slide, the hand-in sheet and the printouts. Never show the full ID. A lesson that isn't from the class's own year shows its year as well: "Year 7, Unit 6, Lesson 1".
-- **Never work anything out from an ID.** Today `UNIT` in `lesson.html` reads the unit from the start of it, so every new ID would give "Unit". `pid` and `unitRank` in `home.js` drop the year and subject, so they'd take `SCI-Y7-U6-L1` for Year 8 maths's `U6-L1`.
+- **Never work anything out from an ID.** Today `UNIT` in `lesson.html` reads the unit from the start of it, so every new ID would give "Unit". `pid` in `home.js` drops the subject, so it would take `SCI-Y7-U6-L1` for maths's `Y7-U6-L1`. (Since 31 Dec 2026 it keeps Year 7 and Year 9 apart from Year 8.)
 - **Link to lessons by the new address,** `/lessons/ma-y8-u5-l1`, and to a unit's questions by `/lessons/ma-y8-u5-test` and `/lessons/ma-y8-u5-gap`.
 - **Before publishing a new lesson for the new platform,** ask for its line in `lesson_ids.json` (and, for a new unit, `units.json`). Until it has one, it can't be loaded, and the question loaders stop with a message naming it.
 - **Correct 8 Do Now questions that name the wrong year's lesson,** one in each Unit 5 lesson (the Year 7 names, under "The strengths record", below). It doesn't hold up the import: no student's record holds them.
 - **Don't change** file names, `L.id` in the lesson files, question IDs, or the topic names in `gapMap` and the banks. The platform's loaders change those as they read them.
-- **Until the switch-over, don't publish a Year 7 lesson or another subject on today's site under a unit and lesson number that Year 8 maths already uses.** For the reason above, its home page would mix the two up.
+- **Until the switch-over, don't publish another subject on today's site under a year, unit and lesson number that maths already uses.** For the reason above, its home page would mix the two up. Year 7 and Year 9 maths are fine, as `y7-u1-l1`.
+- **Year 7 Do Now questions tagged "KS2 Year 6 …" come from no lesson,** so they must have no topic: leave their place in `gapMap.dn` empty (`null`).
 
 ## Saving and loading a lesson (step 4, part 1)
 Every request carries the sign-in header (`Authorization: Bearer <token>`). No name, code or school is sent.
@@ -143,7 +145,7 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 | `POST /api/completion/settings/change` | the school admin; for a class, also its teachers with `set:completion` | `values` (`{ key: value }`, null to clear), `cls` | the same as `/completion/settings` |
 
 - `need` (from loading and saving): `{ status, level, parts, passMark, completedAt }`, or null for a student with no level set. `parts` lists only what their level needs, as `{ type, colour, need, done, of }` with both L.O.s together; it's empty once complete. **Lesson pages show this and hold no rules of their own.**
-- `status`: `not-started`, `incomplete`, `complete`, `excused`, `not-set` (staff only), or `unknown`. `unknown` means the work can't be judged: its lesson version isn't in the catalogue yet, or it was imported from today's platform without the saved work.
+- `status`: `not-started`, `incomplete`, `complete`, `excused`, `on-paper` (the class did it on paper, and this student hasn't completed it online), `not-set` (staff only), or `unknown`. `unknown` means the work can't be judged: its lesson version isn't in the catalogue yet, or it was imported from today's platform without the saved work.
 - Settings: `doneGreen`, `doneYellow`, `doneRed` (the set numbers, 10 to 100), `doneExpectedRed` (true or false), `donePassMark` (0 to 100; 0 is off). `doneDoNow` and `level` are shown but can't be changed here.
 - Every save counts the work section by section into `lesson_completion`, and judges it by the settings of each class the student does that lesson in. Each class's answer is kept (`lesson_completed`). A problem with the counting never stops a save: the company gets one error a day, and the lesson is counted again when its status is next read.
 - **Code that changes a student's or class's level, or one of these settings, must call `settle`** for the students it affects. It judges their unfinished lessons by the new rules. Reading statuses also does it.
@@ -170,7 +172,7 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 | `POST /api/strengths/class` | as `/gap/class` | `cls` | each student's topics, and how many are at each status |
 | `POST /api/strengths/judge` | staff who teach them, the school admin | `student`, `topic`, `value` (`secure`, `needs` or null), `note` | the student's record |
 | `POST /api/due/student` | student, parent; staff who may read their book | `lessons`, `student` (staff only) | each lesson's `{ at, kind }`: `set`, `automatic`, `own` (they opened it late), or null. If more than one of their classes has a date for it, that's the first of them, and `classes` has each one's |
-| `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates |
+| `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates. A lesson done on paper has none, and can't be given one (409 `on-paper`) |
 
 - **Parents** see their child's list and statuses exactly as the child does, and can't change anything.
 - `why` is a list of `{ why, lesson, at }`. The screen puts it into words, such as "wrong exit ticket, Unit 5, Lesson 3". `why` is one of: `exit-wrong`, `exit-missing`, `wrong-green`, `wrong-yellow`, `wrong-red`, `unfinished-green`, `unfinished-yellow`, `unfinished-red`, `donow:<lesson>` or `test:<id>`.
@@ -489,12 +491,13 @@ Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The s
 | Request | Who | Sends | Gets |
 |---|---|---|---|
 | `POST /api/taught/class` | the class's teachers, leaders, the school admin | `cls` | `asks`: the taught lessons the teacher still has to answer for, each with `lesson`, `title`, `taughtAt`, `due` and the `students` who never opened it (none for a lesson with only a "Mark as taught" tap); `may`: whether they can mark |
-| `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
+| `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `paper` (it was done on paper), `undo` (the tap is the only sign it was taught), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
 | `POST /api/taught/absent` | the class's teachers, the school admin | `cls`, `lesson`, `marks`: `{ <student id>: "absent" or "here" }` | as `/taught/lesson` |
-| `POST /api/taught/button` ("Mark as taught") | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back) | as `/taught/lesson` |
+| `POST /api/taught/button` ("Mark as taught") | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back), `paper` (true for "Done on paper"; false, or left out, for "Hand in online") | as `/taught/lesson` |
 
 - **`noticeTaught` runs once a minute.** It asks the database which schools have students in lessons today, then looks at one school at a time. It reads who's there from the live database, never from what a page tells the server.
 - **`how`** is `live` (noticed), `button` or `handed`. A lesson can have more than one, and is due from the first. Where `button` is the only one, the teacher isn't asked about anybody. Only `live` and `button` count for the Do Now, as today's live lessons do.
+- **On paper** (J, 31 Dec 2026; migration `0027`) is the teacher's word, so it wins over the other signs. `classDates` in `src/due.js` gives the lesson no date for that class, so everything that reads a date follows: nobody is missing it, asked about or checked. Changed back to online, it has its date again, or 8am the next Monday if that passed in between.
 - **A live screen** is `screen/<staff id>/<page>` in the live database. The rules let only the class's own teachers write it, and `public/live.js` does it for them. **So a teacher's page must join only to show a live screen,** or with `view: false` for the lesson's own buttons, which doesn't say one is open.
 - **Nobody is checked for a lesson they never opened, except** (`countNeverOpened`): marked Here for a taught lesson; or homework past its due date, if they aren't marked absent and were in the class when it was set. It's done when the work is next read, like every due-date check, so no job runs.
 - "Never opened" also means no saved work, no hand-in and no "Opened lesson", so imported work counts as opened.
@@ -738,6 +741,20 @@ Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 202
 - **Don't publish source maps,** because they give the readable code back.
 - **Keep the licence texts** of anything that asks for it, such as Lucide's. Minifiers often strip comments.
 - **Show the copyright notice and a link to the terms of use.** J hasn't agreed the wording yet.
+
+## The staff site's Home (step 6b)
+Three requests, staff only. The page is in `platform/sites/`.
+
+| Request | Gives |
+|---|---|
+| `/api/home/teacher` | For each class they teach: how many students, the last taught lesson, the next lesson, the last work set (its deadline, and how many have finished), whether it was done on paper, how many lessons set before it are overdue, and how many students to support. Then three replies to notes in those classes, new ones first, and how many are new. Read only |
+| `/api/home/find` | The students, classes and lessons the search box looks through: a teacher's own classes, or the whole school for leaders and the school admin. Students who have left aren't in it. Read only |
+| `/api/notes/reply-opened` | Records that this member of staff has opened a reply (`{ reply }`, its id), so it isn't new to them any more. Only for staff who teach the class, and the school admin |
+
+- **"Students to support"** is J's rule of 30 and 31 Dec 2026, written out in `platform/sites/INVENTORY.md`. `countsFrom` in `src/support.js` says when a lesson starts to count as missing. `test/support.test.js` tests the rule by itself, and checks the two parts that didn't change against today's `src/analysis.js`. `test/home.test.js` tests it through the server.
+- **A reply is new** until this member of staff has opened it since the student last answered (`note_replies_opened`, migration `0026`). One the import brought over counts as opened (`opened_before`, migration `0028`).
+- **"Next lesson"** follows `taught`: the newest lesson that counted as taught, then the next published one in the same subject and year.
+- **The testing site has no server yet,** so it shows this server's answers, recorded for made-up teachers. **If you change either request, run `npm run record` in `platform/sites`.** `npm run test:server` there fails until you do.
 
 ## For later steps
 - **Staff pages must send the browser's device id with every request, as `X-Device`** (made once and kept by the browser, as for code sign-in). Without it a shared account can't be noticed.

@@ -70,7 +70,8 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "tags", { ...s, class_id: cls.id, lesson_id: "MA-Y8-U1-L1", question: "p1-3", answer: "45", misconception: "Counted the first term twice", why: "Started from term 0", status: "open", by_staff_id: teacher.id, at: day(8) });
   await ins(c, "stuck", { ...s, class_id: cls.id, lesson_id: "MA-Y8-U1-L2", question: "Tracking question 2", question_key: "p2-2", wrong_in_a_row: 3, status: "open", flagged_at: day(8) });
   const own = await ins(c, "notes", { school_id: sc, class_id: cls.id, student_id: st.id, lesson_id: "MA-Y8-U1-L1", text: "Well done on today's lesson.", needs_answer: true, sent_by_staff_id: teacher.id, sent_at: day(9) });
-  await ins(c, "note_replies", { ...s, note_id: own.id, answer: "Thank you", answered_at: day(9, 12), seen_at: day(9, 11) });
+  const reply = await ins(c, "note_replies", { ...s, note_id: own.id, answer: "Thank you", answered_at: day(9, 12), seen_at: day(9, 11) });
+  await ins(c, "note_replies_opened", { ...s, reply_id: reply.id, staff_id: teacher.id, opened_at: day(9, 13) });
   await ins(c, "note_replies", { ...s, note_id: classNote.id, seen_at: day(9, 11) });
   await ins(c, "book_questions", { ...s, class_id: cls.id, lesson_id: "MA-Y8-U1-L1", attempt: 1, question_id: "bq1", question: "Write the rule.", model_answer: "4n + 3", final_answer: "4n + 3", auto_check: "right", handwriting_path: `${sc}/handwriting/${st.id}/bq1.png`, status: "correct", feedback: "Good", marked_at: day(10), submitted_at: day(9) });
   await ins(c, "mastery_evidence", { ...s, class_id: cls.id, objective: "MA-Y8-U1-L1#1", source: "exit", got_right: 1, out_of: 1, ref: "E:MA-Y8-U1-L1:exA1", detail: "Exit ticket A", by_label: "computer", at: day(10) });

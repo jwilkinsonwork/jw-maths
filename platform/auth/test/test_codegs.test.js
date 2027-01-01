@@ -14,7 +14,7 @@ const plain = (x) => JSON.parse(JSON.stringify(x)), T = Date.parse("2026-12-14T1
 const today = codeGs(), kept = {};
 Object.assign(today, {
   canRead: () => true, utRows: () => [], LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {}, hasLock: () => false }) },
-  sheetOf: () => ({ appendRow: (r) => { kept.row = r; } }), mastAdd: (cls, name, evs) => { kept.evidence = evs; }, gapOn: (o) => /^U\d+-L\d+#[1-9]\d*$/.test(o), // every unit, not only the ones on trial
+  sheetOf: () => ({ appendRow: (r) => { kept.row = r; } }), mastAdd: (cls, name, evs) => { kept.evidence = evs; }, gapOn: (o) => /^(Y\d+-)?U\d+-L\d+#[1-9]\d*$/.test(o), // every unit, not only the ones on trial
   gapEdit: (cls, name, fn) => { const rows = {}; fn((o) => (rows[o] ||= today.gapNew())); kept.gap = rows; },
 });
 today.Utilities.getUuid = () => "t1";

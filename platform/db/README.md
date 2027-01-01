@@ -78,7 +78,9 @@ Everything from today's platform is maths. A class's key stage comes from its ye
 ## Lesson IDs
 Migration `0023`. Decisions: `platform/DECISIONS.md`, "Lesson IDs".
 - `lesson_ids.json` gives each of today's names its ID: `U5-L1` is `MA-Y8-U5-L1`, `Y7-U6-L1` is `MA-Y7-U6-L1`. The files in `dist/` and today's records keep today's names. An ID on the list never changes.
+- **Year 7 and Year 9 follow the Year 8 pattern** (J, 31 Dec 2026): `Y7-U2-L1` is `MA-Y7-U2-L1`, `Y9-U1-L1` is `MA-Y9-U1-L1`. Their pages are `y7-u2-l1` and `y9-u1-l1`.
 - **A new lesson needs a line here before its page is loaded or its records are imported,** and a new unit an entry in `units.json` too. `lesson_catalogue.js` lists a page with no ID and leaves it out. The three question loaders stop at one, and change nothing.
+- **`npm run lesson-ids` fails if a lesson in `dist/manifest.json` has no ID,** and says which line to add. It needs no database, and `npm test` runs it too.
 - `scripts/names.js` reads the list, for the four loaders and the import. It stops if two lessons share an ID, an ID is in the wrong form, or its unit isn't in `units.json`.
 - Every lesson on the list is in `lessons`, published or not, so work on one that was never published still has its unit and year. **A lesson is published when it has a `version`.**
 - The database refuses a unit, lesson, topic or question under one of today's names. Migration `0023` clears the company's lists that used them (the loaders put them back). It changes no school's rows: no real import had been run.
@@ -215,6 +217,14 @@ Migration `0025`. Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "
 - `keep_until`: 31 August. `clear_old_saved_boards()` deletes the ones past it, in every school, each night.
 - **`start_board_job(school, board)`** lets the once-a-minute job finish one saved board, with nobody signed in. Never from inside a request.
 - Deleting a student deletes their writing on every saved board. Deleting a member of staff leaves theirs, without a name.
+
+## Opened replies (step 6b)
+Migration `0026`: `note_replies_opened`, one row for each reply a member of staff has opened, with when. A reply with no row for someone, or an answer newer than the row, is new to them. It goes when the student, the reply or the member of staff goes.
+
+Migration `0028`: `note_replies.opened_before`. Only the import fills it in, so replies from today's system aren't new to anyone.
+
+## Lessons done on paper (step 6b)
+Migration `0027`: `taught.paper` and `taught.online_from`, on the row a teacher's "Mark as taught" makes. Rules: `platform/auth/README.md`, "Taught and absent".
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

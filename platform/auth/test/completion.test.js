@@ -200,6 +200,27 @@ test("excused is its own status; a teacher's pass or fail makes a question done"
   assert.equal((await save(2, M, work(PARTS, { ...JUST1, "practice green": 3 }))).need.status, "complete", "3 done themselves, and the 5th failed by the teacher");
 });
 
+test("a lesson the class did on paper reads \"on paper\", unless the student has completed it online or is excused", async () => {
+  const L = "MA-Y8-U9-L13", M = "MA-Y8-U9-L14";
+  for (const x of [L, M]) await publish(x, "v1", PARTS);
+  await save(2, L, work(PARTS, JUST1)); await save(3, L, work(PARTS, { donow: 1 }));
+  await t.admin.query("insert into excused (school_id, student_id, lesson_id) values ('testa', 'satest006', $1)", [L]);
+  await t.admin.query("insert into taught (school_id, class_id, lesson_id, how, paper) values ('testa', $1, $2, 'button', true)", [c8, L]);
+  const c = await ok(teacher, "/api/completion/class", { cls: c8, lessons: [L, M] });
+  assert.deepEqual(c.students.map((s) => [s.id, s.lessons[L].status, s.lessons[M].status]).sort(), [["satest001", "on-paper", "not-set"], ["satest002", "complete", "not-started"], ["satest003", "on-paper", "not-started"],
+    ["satest004", "on-paper", "not-started"], ["satest005", "on-paper", "not-set"], ["satest006", "excused", "not-started"]]);
+  assert.deepEqual(c.counts[L], { of: 4, complete: 1, incomplete: 0, "not-started": 0, excused: 1, "on-paper": 2, unknown: 0 });
+  // the student's own, their parent's, and what the lesson page is told as they open it. They can still do it online
+  assert.equal((await ok(who[3], "/api/completion/student", { lessons: [L] })).lessons[L].status, "on-paper");
+  const need = (await load(3, L)).need; assert.equal(need.status, "on-paper"); assert.ok(need.parts.length > 0);
+  assert.equal((await load(4, L)).need.status, "on-paper", "never opened before");
+  assert.equal((await save(3, L, work(PARTS, JUST2))).need.status, "complete");
+  await t.admin.query("delete from taught where lesson_id = $1", [L]);
+  assert.equal((await statusOf(4, L)).status, "not-started");
+  await t.admin.query("insert into taught (school_id, class_id, lesson_id, how, paper) values ('testa', $1, $2, 'button', true)", [c7, L]);
+  assert.equal((await statusOf(4, L)).status, "not-started", "another class did it on paper");
+});
+
 test("the class: every student's status, hand-ins shown separately, and counts without students who have no level set", async () => {
   const L = "MA-Y8-U9-L11";
   await save(2, L, work(PARTS, JUST1));
@@ -210,7 +231,7 @@ test("the class: every student's status, hand-ins shown separately, and counts w
   assert.deepEqual(c.students.map((s) => [s.id, s.level, s.lessons[L].status, s.lessons["MA-Y8-U9-L12"].status]).sort(), [
     ["satest001", 0, "not-set", "not-set"], ["satest002", 1, "complete", "not-started"], ["satest003", 2, "incomplete", "not-started"],
     ["satest004", 3, "not-started", "not-started"], ["satest005", 0, "not-set", "not-set"], ["satest006", 1, "excused", "not-started"]]);
-  assert.deepEqual(c.counts[L], { of: 4, complete: 1, incomplete: 1, "not-started": 1, excused: 1, unknown: 0 });
+  assert.deepEqual(c.counts[L], { of: 4, complete: 1, incomplete: 1, "not-started": 1, excused: 1, "on-paper": 0, unknown: 0 });
   const by = Object.fromEntries(c.students.map((s) => [s.id, s.lessons[L].handedInAt]));
   assert.ok(by.satest003 && !by.satest002, "handed in but incomplete; complete but not handed in");
   await t.admin.query("update students set left_at = now() where id = 'satest004'");

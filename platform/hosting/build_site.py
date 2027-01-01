@@ -11,13 +11,16 @@ difference from dist/, and dist/ itself isn't changed.
 A page that isn't on those lists yet keeps today's address and gets no id, so
 a new lesson can still be checked here. The index and the run both say so.
 
-The design system's sample page goes in too, at /design/ (platform/design).
+The design system's sample page goes in too, at /design/ (platform/design), and
+the staff site at /staff/ (platform/sites), which has to be built first:
+npm ci && npm run build, in platform/sites. The workflow does that.
 """
 import json, os, re, shutil, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIST, SITE, DB = os.path.join(ROOT, "dist"), os.path.join(ROOT, "_site"), os.path.join(ROOT, "platform", "db")
 DESIGN = os.path.join(ROOT, "platform", "design")
+STAFF = os.path.join(ROOT, "platform", "sites", "build", "testing", "staff")
 
 def load(*path):
     with open(os.path.join(*path), encoding="utf-8") as f:
@@ -56,10 +59,19 @@ def design():
     # the sample's maths is already drawn, so it needs KaTeX's styles and fonts but not its script
     shutil.copytree(os.path.join(DESIGN, "katex"), os.path.join(to, "katex"), ignore=shutil.ignore_patterns("*.js"))
 
+def staff():
+    """The staff site, if it's been built. -> the front page's link to it."""
+    if not os.path.exists(os.path.join(STAFF, "index.html")):
+        print("::warning::The staff site isn't built, so it's left out: run npm ci && npm run build in platform/sites first.")
+        return ""
+    shutil.copytree(STAFF, os.path.join(SITE, "staff"))
+    return '\n<p><a href="/staff/">Staff site</a></p>'
+
 def main():
     shutil.rmtree(SITE, ignore_errors=True)
     os.makedirs(os.path.join(SITE, "lessons"))
     design()
+    staff_link = staff()
     rows, unlisted = [], []
     for page, f in files.items():
         src = os.path.join(DIST, f["file"])
@@ -93,7 +105,7 @@ def main():
 li{{margin:.2rem 0}}a{{font-weight:700;color:#0F6E5C}}p{{color:#4B5563}}</style></head>
 <body><h1>Lessons (testing site)</h1>
 <p>Testing copy of the published lessons on ks-learn-dev. Saving and sign-in still use today's system.</p>
-<p><a href="/design/">Design system sample</a></p>
+<p><a href="/design/">Design system sample</a></p>{staff_link}
 <ul>
 {items}
 </ul></body></html>""")

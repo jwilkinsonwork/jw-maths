@@ -150,7 +150,8 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     },
 
     // a shared board, all of it, or null. x: { school, day, lesson, board }
-    board: async (x) => (await read(boardAt(x))) ?? (await read(keptBoardAt(x))),
+    // after midnight a page can still say it's gone, on a board that has been cleared: without its "about" it isn't the board
+    board: async (x) => { const is = await read(boardAt(x)); return is?.about ? is : (await read(keptBoardAt(x))) ?? is; },
     // whether a teacher has it open: their page says so all the time (public/liveBoards.js)
     boardStaffed: async (x, now) => Object.values((await read(`${boardAt(x)}/on`)) || {}).some((v) => now - v.at < 60_000),
     // it's still open, but the teacher has gone, and what was on it then has been saved

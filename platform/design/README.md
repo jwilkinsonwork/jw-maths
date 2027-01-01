@@ -84,6 +84,14 @@ Dark mode follows the person's own setting, not the device's, and is off when pr
 - **When KaTeX can't draw something,** show the text in `class="ds-maths"`, which is STIX Two Text.
 - Turning a question's words into maths is the lessons' formatter. How the sites share it is settled in step 6b.
 
+**The staff menu on a full page:** put `ds-shell--page` on the shell, and everything under the name in `ds-side-items`, after the `ds-side-toggle` button. The menu then stays in view as the page scrolls. On a phone it becomes a bar across the top, and the Menu button opens the rest: the page only has to switch the button's `aria-expanded`. (Step 6b. How it looks on a phone is Open.)
+
+**Something still loading** (J, 30 Dec 2026): a small circle that turns. It has no words you can see, so screen readers get "Loading":
+```html
+<div class="ds-loading" role="status">…the loader-circle icon…<span class="ds-sr">Loading</span></div>
+```
+It keeps still for anyone whose device asks for less movement. No progress bars and no "nearly there" messages.
+
 **A unit's colour:** only the student band and its picture use it. Set `--ds-band` on the band. Until J chooses the unit colours it's the menu colour. When they're chosen, add them to `UNIT_BANDS` in `scripts/pairs.js`, light and dark, and the check covers them.
 
 ## Copying it into a lesson page (the lesson build)
@@ -106,4 +114,4 @@ Lessons are single files, so `design.css` goes inside each page.
 A test for the lesson build: a built page asks no other server for anything, and has the same `design.css` as this folder.
 
 ## Not here yet
-Built with their screens in step 6, from these colours and parts, because they aren't designed yet or belong to one screen: the live class's student tiles, answer bars and board tools; charts, the results grid and the results colours (open); the sign-in page; the staff menu on a phone; and the class, student, leader, school admin, parent and company screens.
+Built with their screens in step 6, from these colours and parts, because they aren't designed yet or belong to one screen: the live class's student tiles, answer bars and board tools; charts, the results grid and the results colours (open); the sign-in page; and the class, student, leader, school admin, parent and company screens.

@@ -669,7 +669,8 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (!nid) { reject(rec, "its note isn't in the Notes tab (deleted in today's app)"); continue; }
     const s = studentRowsCommon(rec, v, "Name", null); if (!s) continue;
     rec.at = opt(rec, v, "Answered") || opt(rec, v, "Seen");
-    put(rec, "note_replies", [nid, s.id], { note_id: nid, student_id: s.id, answer: txt(v.Answer), answered_at: opt(rec, v, "Answered"), seen_at: opt(rec, v, "Seen") });
+    put(rec, "note_replies", [nid, s.id], { note_id: nid, student_id: s.id, answer: txt(v.Answer), answered_at: opt(rec, v, "Answered"), seen_at: opt(rec, v, "Seen"),
+      opened_before: opt(rec, v, "Answered") }); // it counts as already opened (J, 31 Dec 2026)
   }
   for (const { rec, v } of rowsOf("Book questions")) {
     const at = need(rec, v, "Submitted"); if (!at) continue; rec.at = at;

@@ -120,7 +120,7 @@ Today's pages use about 450 different colour codes, most of them small variation
 | `.note`, `.note.bad`, `.warnline`, `.err`, `.okline` | Messages in the page | **Kept:** `ds-msg`. The error's colour: the small red (**Q1**) |
 | `.bk-toast`, `.cc-toast`, `.jw-newer` | A short message at the foot of the screen; "A newer version of this page is ready" | **Kept:** `ds-toast` |
 | `.kb-warn` | A warning across the page | **Kept:** `ds-msg--due` |
-| `.wait`, `.ldg`, `.ld-*`, `.lesson-wait` | Loading: a spinner with words | **Kept:** `ds-loading` |
+| `.wait`, `.ldg`, `.ld-*`, `.lesson-wait` | Loading: a spinner with words | **Kept:** `ds-loading`, without the words: a small turning circle, and "Loading" for screen readers (J, 30 Dec 2026) |
 | `.bq-ov`, `.mg-pop`, `.qt-ov`, `.kb-ov` | Pop-ups | **Kept:** `ds-popup` |
 | `.bk-pop` | Choosing a class or student from a list, with search | **Kept:** `ds-popover` |
 | `.wcf-ov`, `.bk-ov` | Windows that fill the screen: whole-class feedback, books | Built with those screens (step 6), from `ds-side`, `ds-card` and `ds-btn` |
@@ -210,4 +210,4 @@ Agreed 28 Dec 2026: no emojis in the new platform. "✓ Correct" and "✗ Not ye
 | 🏠 Home | `house` | ✨ newer version | `refresh-cw` |
 | 👋 hello | none: the words are enough | | |
 
-Today's side menus already use line icons, drawn by hand. They're replaced by Lucide's: `house`, `list`, `book-open`, `book-a`, `target`, `clipboard-check`, `calendar`, `building-2`, `school`, `activity`, `log-out`, `moon`, `languages`, `type` and `info`. From the canvas: `flame`, `award`, `clock`, `search`, `arrow-right`, `menu`, `save`, `app-window`, `wifi-off`, `sliders-horizontal` and `circle-question-mark`.
+Today's side menus already use line icons, drawn by hand. They're replaced by Lucide's: `house`, `list`, `book-open`, `book-a`, `target`, `clipboard-check`, `calendar`, `building-2`, `school`, `activity`, `log-out`, `moon`, `languages`, `type` and `info`. From the canvas: `flame`, `award`, `clock`, `search`, `arrow-right`, `menu`, `save`, `app-window`, `wifi-off`, `sliders-horizontal` and `circle-question-mark`. For something still loading: `loader-circle` (J, 30 Dec 2026).

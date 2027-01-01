@@ -1,7 +1,8 @@
 // When a lesson counts as taught (build step 5, part 2). Decisions: platform/DECISIONS.md, "How part 2 works" under build step 5.
 //   noticed   in school hours, once a minute: more than half the class has the lesson open at that moment, whether or not a
 //             teacher has anything open; or 3 or more, while one of the class's own teachers has a live screen open for it
-//   said so   a teacher taps "Mark as taught", for a lesson done on paper or on shared devices
+//   said so   a teacher taps "Mark as taught", for a lesson done on paper or on shared devices. They say whether the work is
+//             handed in online, or was done on paper: then it has no deadline (J, 31 Dec 2026)
 //   (handed   more than half the class has handed it in: due.js)
 // It then has an automatic due date, unless it was set or the class has no deadline (due.js). The teacher is asked about
 // students who never opened it, unless their own tap is the only thing that says it was taught (attendance.js). So each of
@@ -80,22 +81,26 @@ async function noteLive(q, { cls, lesson }, at) {
 
 // ---------- "Mark as taught" ----------
 
-// Staff who teach the class, and the school admin: { cls, lesson, taught: true } says it's been taught, from now; false takes
-// that back, but never what was noticed or handed in. -> as attendance.js's lessonView. At any time of day.
+// Staff who teach the class, and the school admin: { cls, lesson, taught: true, paper: true or false (as it is without it) } says
+// it's been taught, from now, and that it was done on paper, or is handed in online. Said again, it changes that choice, and
+// never when it was taught. taught: false takes it all back, but never what was noticed or handed in: the lesson is then
+// handed in online. -> as attendance.js's lessonView. At any time of day.
 export async function button(t) {
   const { ctx, db, input } = t;
-  const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson);
-  if (typeof input.taught !== "boolean") throw new Refused(400, "taught");
+  const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson), { taught, paper = false } = input;
+  if (typeof taught !== "boolean") throw new Refused(400, "taught");
+  if (typeof paper !== "boolean") throw new Refused(400, "paper");
   if (!(await db.query("select 1 from lessons where id = lower($1) and version is not null", [lesson])).rows.length) throw new Refused(404, "no-lesson");
-  if (input.taught) {
-    await lockTaught(db, cls.id, lesson);
-    await db.query(
-      `insert into taught (school_id, class_id, lesson_id, at, how, by_staff_id) select app_school_id(), $1, $2, $3, 'button', $4
-        where not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how in ('live', 'button'))`, [cls.id, lesson, date(t.now()), ctx.personId]);
-  } else {
-    await settleChecks(t, (await namesIn(db, cls.id)).map((p) => p.id)); // anything its date made due already was checked then, and stays checked
-    await lockTaught(db, cls.id, lesson);
-    await db.query("delete from taught where class_id = $1 and upper(lesson_id) = $2 and how = 'button'", [cls.id, lesson]);
-  }
+  if (!taught || paper) await settleChecks(t, (await namesIn(db, cls.id)).map((p) => p.id)); // anything its date made due already was checked then, and stays checked
+  await lockTaught(db, cls.id, lesson);
+  const signs = (await db.query("select id, how, paper, online_from from taught where class_id = $1 and upper(lesson_id) = $2", [cls.id, lesson])).rows;
+  const tap = signs.find((x) => x.how === "button"), seen = signs.some((x) => x.how !== "button"), now = date(t.now());
+  const choose = () => db.query("update taught set paper = $2, online_from = $3, by_staff_id = $4 where id = $1", [tap.id, paper && taught, paper && taught ? null : now, ctx.personId]);
+  if (tap && taught) { if (tap.paper !== paper) await choose(); }
+  // noticed already, so a tap adds nothing, unless it was on paper: only the teacher can say that
+  else if (taught && (paper || !signs.some((x) => x.how === "live"))) {
+    await db.query("insert into taught (school_id, class_id, lesson_id, at, how, paper, by_staff_id) values (app_school_id(), $1, $2, $3, 'button', $4, $5)", [cls.id, lesson, now, paper, ctx.personId]);
+  } else if (tap && seen && tap.paper) await choose(); // still taught, and handed in online from now
+  else if (tap && !(seen && tap.online_from)) await db.query("delete from taught where id = $1", [tap.id]);
   return lessonOf(t, cls, lesson);
 }

@@ -16,6 +16,9 @@
 .ds-muted { margin: 0; color: var(--ds-muted); font-size: var(--ds-size-detail); }
 .ds-link { padding: 0; border: 0; background: none; color: var(--ds-button); font: inherit; font-weight: var(--ds-weight-strong); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .ds-link--small { font-size: var(--ds-size-label); }
+/* The first thing Tab reaches: skips past the menu. Hidden until then */
+.ds-skip { position: absolute; top: var(--ds-space-4); left: var(--ds-space-4); z-index: 9500; padding: var(--ds-space-4) var(--ds-space-6); border-radius: var(--ds-radius-button); background: var(--ds-button); color: var(--ds-on-button); font-weight: var(--ds-weight-strong); }
+.ds-skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-row { display: flex; flex-wrap: wrap; gap: var(--ds-space-4); align-items: center; }
 .ds-row--apart { justify-content: space-between; }
@@ -171,6 +174,13 @@
 .ds-side-link[aria-current="page"] { background: var(--ds-subtle); color: var(--ds-button); font-weight: var(--ds-weight-strong); }
 .ds-side-link--under { min-height: 2.375rem; padding-left: 2.875rem; font-size: var(--ds-size-label); }
 .ds-side-foot { display: flex; gap: var(--ds-space-4); align-items: center; margin-top: auto; padding: var(--ds-space-7) var(--ds-space-3) 0; border-top: 1px solid var(--ds-border); font-size: var(--ds-size-label); line-height: 1.35; }
+/* What's inside it can be in .ds-side-items, so that on a phone it folds away under the Menu button */
+.ds-side-items { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.ds-side-toggle { display: none; }
+/* When the shell is the whole page, the menu stays in view as the page scrolls */
+.ds-shell--page { flex-wrap: nowrap; }
+.ds-shell--page > main { flex: 1; }
+.ds-shell--page > .ds-side { box-sizing: border-box; position: sticky; top: 0; flex: none; align-self: flex-start; width: 15.5rem; height: 100vh; overflow-y: auto; }
 .ds-softband { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); align-items: flex-end; justify-content: space-between; padding: var(--ds-space-10) var(--ds-pad-page) calc(3.75rem + var(--ds-space-10)); background: var(--ds-subtle); color: var(--ds-text); }
 .ds-softband + * { margin-top: -3.75rem; padding: 0 var(--ds-pad-page) var(--ds-space-11); }
 /* Class cards two by two, with a column beside them */
@@ -198,7 +208,15 @@
 textarea.ds-input { min-height: 6rem; resize: vertical; }
 .ds-search { display: flex; gap: var(--ds-space-4); align-items: center; min-height: 3rem; padding: 0 var(--ds-space-7); border: 1px solid var(--ds-edge); border-radius: var(--ds-radius-panel); background: var(--ds-card); color: var(--ds-muted); }
 .ds-search input { box-sizing: border-box; flex: 1; min-width: 0; min-height: 2.75rem; border: 0; background: none; color: var(--ds-text); font: inherit; font-size: var(--ds-size-base); outline: 0; }
+.ds-search input:focus-visible { outline: 0; }
 .ds-search:focus-within { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+/* What a search finds, under its box: links in groups */
+.ds-find { position: relative; }
+.ds-results { box-sizing: border-box; position: absolute; top: calc(100% + var(--ds-space-2)); right: 0; left: 0; z-index: 6000; max-height: 26rem; padding: var(--ds-space-4); overflow-y: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-panel); background: var(--ds-card); color: var(--ds-text); box-shadow: var(--ds-shadow-pop); }
+.ds-results-title { margin: 0; padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-1); color: var(--ds-muted); font-size: var(--ds-size-small); font-weight: var(--ds-weight-strong); }
+.ds-results-list { margin: 0; padding: 0; list-style: none; }
+.ds-results-list a { display: flex; flex-wrap: wrap; gap: 0 var(--ds-space-4); align-items: center; justify-content: space-between; min-height: 2.5rem; padding: var(--ds-space-2) var(--ds-space-4); border-radius: var(--ds-radius-small); color: var(--ds-text); font-size: var(--ds-size-base); text-decoration: none; }
+.ds-results-list a:hover, .ds-results-list a:focus-visible { background: var(--ds-subtle); }
 .ds-check { display: flex; gap: var(--ds-space-4); align-items: center; min-height: var(--ds-touch); cursor: pointer; }
 .ds-check input:not(.ds-switch) { box-sizing: border-box; flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ds-button); }
 .ds-switch { position: relative; flex: none; width: 2.75rem; height: 1.625rem; margin: 0; border: 2px solid var(--ds-edge); border-radius: var(--ds-radius-round); background: var(--ds-card); appearance: none; cursor: pointer; }
@@ -239,8 +257,9 @@ textarea.ds-input { min-height: 6rem; resize: vertical; }
 .ds-msg--problem { border: 2px solid var(--ds-problem); background: var(--ds-card); }
 .ds-msg--problem > .ds-icon { color: var(--ds-problem); }
 .ds-toast { position: fixed; bottom: 5.5rem; left: 50%; z-index: 8000; display: flex; gap: var(--ds-space-4); align-items: center; width: max-content; max-width: calc(100vw - 2rem); padding: var(--ds-space-5) var(--ds-space-8); border-radius: var(--ds-radius-panel); background: var(--ds-text); color: var(--ds-card); font-size: var(--ds-size-base); font-weight: var(--ds-weight-medium); box-shadow: var(--ds-shadow-pop); transform: translateX(-50%); }
-.ds-loading { display: flex; gap: var(--ds-space-5); align-items: center; color: var(--ds-muted); }
-.ds-loading::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 3px solid var(--ds-subtle); border-top-color: var(--ds-button); border-radius: 50%; animation: ds-turn .9s linear infinite; }
+/* Something is still loading: Lucide's loader-circle, turning, with "Loading" in a ds-sr for screen readers. It keeps still for anyone who has asked for less movement (below) */
+.ds-loading { display: flex; justify-content: center; }
+.ds-loading > .ds-icon { color: var(--ds-button); animation: ds-turn .9s linear infinite; }
 @keyframes ds-turn { to { transform: rotate(1turn); } }
 
 /* ---------- Marks and clocks ---------- */
@@ -278,6 +297,14 @@ textarea.ds-input { min-height: 6rem; resize: vertical; }
   .ds-iconbox { width: 2.375rem; height: 2.375rem; border-radius: var(--ds-radius-button); }
   .ds-ring { width: 2.75rem; height: 2.75rem; }
   .ds-bottombar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 7000; display: grid; }
+  /* Staff: the side menu becomes a bar across the top, and its Menu button opens the rest */
+  .ds-shell--page { flex-direction: column; }
+  .ds-shell--page > main { flex: 1 0 auto; width: 100%; }
+  .ds-shell--page > .ds-side { position: static; flex-flow: row wrap; gap: var(--ds-space-4); align-items: center; justify-content: space-between; width: 100%; max-width: none; height: auto; padding: var(--ds-space-4) var(--ds-pad-page); border-right: 0; border-bottom: 1px solid var(--ds-border); }
+  .ds-shell--page .ds-side-brand { padding: 0; }
+  .ds-shell--page .ds-side-toggle { display: inline-flex; }
+  .ds-shell--page .ds-side-items { flex: 1 0 100%; }
+  .ds-shell--page .ds-side-toggle[aria-expanded="false"] + .ds-side-items { display: none; }
 }
 
 /* ---------- Less movement, Windows high contrast, and printing ---------- */

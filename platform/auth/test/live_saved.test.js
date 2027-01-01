@@ -250,7 +250,9 @@ test("until 31 August. A student who moves class sees the new class's boards and
   try { same([(await list("ada")).boards, await opened("ada", x.id), (await list("ben")).boards.length], [[], [404, "gone"], 1]); } finally { await move(s.c8); }
   // deleted: from the saved copy, and from one that's kept aside after midnight
   await t.live.clearBefore("2999-01-01"); assert.ok(JSON.stringify(await value("keptboards")).includes(ada.id)); await t.live.deleteStudentLive("testa", ada.id); assert.ok(!JSON.stringify(await value("keptboards")).includes(ada.id));
-  await finish(() => real() + 864e5); same(strokes(await opened("ben", x.id)), [[his]]);
+  // her page says it has gone only after the clearing, so there's a board there again with nothing else on it: the one kept aside is still the one that's saved
+  await liveDb.ref(on(B.id, `here/${ada.id}`)).set({ gone: real() });
+  assert.equal(await finish(() => real() + 864e5), 1); same(strokes(await opened("ben", x.id)), [[his]]);
   // the last day, and the day after
   await t.admin.query("update saved_boards set keep_until = $1", [dayOf(real())]); assert.equal(await clearOld({ db: t.db }), 0); assert.equal((await list("ben")).boards.length, 1);
   await t.admin.query("update saved_boards set keep_until = $1", [dayOf(real() - 864e5)]); same([(await list("ben")).boards, await opened("ben", x.id)], [[], [404, "gone"]], "even before the job has run");

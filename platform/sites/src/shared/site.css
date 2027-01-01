@@ -1,0 +1,23 @@
+/* Where things go on the sites' own pages. Colours, type and parts come from the design system, never from here. */
+.site-narrow { box-sizing: border-box; max-width: 32rem; margin: 0 auto; padding: 12vh 1.25rem 2rem; }
+.site-page { box-sizing: border-box; max-width: 52rem; padding: var(--ds-space-10) var(--ds-pad-page); }
+.site-page h1:focus { outline: 0; }
+.site-list { margin: 0; padding-left: 1.25rem; }
+.site-list li + li { margin-top: var(--ds-space-3); }
+.site-column { display: flex; flex-direction: column; gap: var(--ds-space-8); }
+.site-way { justify-content: space-between; text-align: left; }
+.site-way > span { display: flex; flex-direction: column; }
+[role="status"]:empty { position: absolute; } /* so it takes no room, or gap, in a row until it says something */
+.site-choice { padding: var(--ds-space-3) 0; }
+.site-choice > span { display: flex; flex-direction: column; }
+.site-search { flex: 0 1 27rem; min-width: 0; }
+.site-reply { display: block; box-sizing: border-box; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.site-reply-when { display: flex; gap: var(--ds-space-2); align-items: center; }
+.site-reply .ds-icon { transition: transform var(--ds-speed); }
+.site-reply[aria-expanded="true"] .ds-icon { transform: rotate(180deg); }
+.site-reply-words { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-reply[aria-expanded="true"] .site-reply-words { overflow-wrap: anywhere; white-space: pre-line; }
+.site-reply-note { overflow-wrap: anywhere; }
+@media (max-width: 47.99em) {
+  .site-search { flex-basis: 100%; }
+}
