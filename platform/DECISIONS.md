@@ -1107,6 +1107,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **D4 covers every kind of question:** last lesson, last week, last month, Our mistakes, misconceptions and the 2-week checks.
 - **Tested beside today's code:** the made-up classes that are compared with today's `Code.gs` still have no dismissed lessons, because the two are now meant to differ there. Two tests cover the difference directly (D4, and the third round's date from the press). Each compares our class with today's, and with what today's would do had the mistake never happened.
 - **There's no "Don't count it" button on the new platform yet,** so nothing can be dismissed there until its place is decided (under Open).
+- **A small fault from PR 14, found by the site tests and fixed:** putting away the "Mark as taught" box and pressing the button again straight after could leave it shut, so the button needed another press.
 
 **Placeholders, and what fills them**
 
