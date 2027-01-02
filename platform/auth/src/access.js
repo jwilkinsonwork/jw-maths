@@ -4,12 +4,13 @@ import { Refused } from "./requests.js";
 import { CLASS_IS } from "./classes.js";
 
 // Permissions a school admin can switch per role or per person (J, 21 Dec 2026). The school admin always has them.
-// on: whether staff have it until the admin says otherwise. (At J's own school the import switches set:completion on for teachers.)
+// on: whether staff have it until the admin says otherwise. settings: the group of settings it opens (settings.js). Once the company
+// has locked all of those, it can't be given (permissions.js). (At J's own school the import switches set:completion on for teachers.)
 export const PERMISSIONS = {
   "hand-in-for": { what: "Hand in a student's saved work for them", on: true },
   "bring-back": { what: "Bring back a student's backup copy", on: true },
-  "set:completion": { what: "Change what counts as complete", on: false },
-  "set:gap": { what: "Change the Mind the Gap settings", on: false }, // today's permission; J's school's teachers have it
+  "set:completion": { what: "Change what counts as complete", on: false, settings: "completion" },
+  "set:gap": { what: "Change the Mind the Gap settings", on: false, settings: "gap" }, // today's permission; J's school's teachers have it
 };
 
 const teaches = `exists (select 1 from enrolments e join class_staff cs on cs.school_id = e.school_id and cs.class_id = e.class_id

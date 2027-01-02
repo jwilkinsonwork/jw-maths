@@ -36,6 +36,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/boards.js`: saving, opening and deleting shared boards (step 5, part 4d; below).
 - `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
 - `src/home.js`: what the staff site's Home shows, and what its search looks through; `src/support.js`: "Students to support"; `src/notes.js`: which replies are new, and opening one (step 6b; below).
+- `src/permissions.js`: who the school admin lets do what; `src/levels.js`: a class's level and each student's own (step 6c; below). The school's own settings are in `src/settings.js`.
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/liveBoards.js`: shared boards on a page, and `public/board.js`: their tools, layers and words (part 4c; below). `public/savedBoards.js`: boards that are kept, and drawing them; `public/showWork.js`: students' work on the board; `public/classAnswers.js`: the We do answers and multiple-choice votes (part 4d; below). `public/leaving.js`: noticing that a student has left.
@@ -146,7 +147,7 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 
 - `need` (from loading and saving): `{ status, level, parts, passMark, completedAt }`, or null for a student with no level set. `parts` lists only what their level needs, as `{ type, colour, need, done, of }` with both L.O.s together; it's empty once complete. **Lesson pages show this and hold no rules of their own.**
 - `status`: `not-started`, `incomplete`, `complete`, `excused`, `on-paper` (the class did it on paper, and this student hasn't completed it online), `not-set` (staff only), or `unknown`. `unknown` means the work can't be judged: its lesson version isn't in the catalogue yet, or it was imported from today's platform without the saved work.
-- Settings: `doneGreen`, `doneYellow`, `doneRed` (the set numbers, 10 to 100), `doneExpectedRed` (true or false), `donePassMark` (0 to 100; 0 is off). `doneDoNow` and `level` are shown but can't be changed here.
+- Settings: `doneGreen`, `doneYellow`, `doneRed` (the set numbers, 10 to 100), `doneExpectedRed` (true or false), `donePassMark` (0 to 100; 0 is off). `doneDoNow` and `level` are shown but can't be changed here (`level`: "The school admin", below).
 - Every save counts the work section by section into `lesson_completion`, and judges it by the settings of each class the student does that lesson in. Each class's answer is kept (`lesson_completed`). A problem with the counting never stops a save: the company gets one error a day, and the lesson is counted again when its status is next read.
 - **Code that changes a student's or class's level, or one of these settings, must call `settle`** for the students it affects. It judges their unfinished lessons by the new rules. Reading statuses also does it.
 - **Code that saves a teacher's mark (step 9) must count the lesson again** (`whatsNeeded`), because a mark makes a question done.
@@ -684,6 +685,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
 - **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page. In real browsers with the real rules: a student joins, the teacher sees them, a blocked page makes exactly one call, a check-in, a request for help and a notepad reach the teacher, every control reaches the student, a control pressed offline shows its message and isn't sent later, a blocked student gets a shown answer with their save, a shared board opens on the student's screen, each sees the other's line as it's drawn, and it closes, a leader is shown as viewing until the walk is turned off, and so is the school admin in a class they don't teach.
+- **The school admin (`school_admin.test.js`, step 6c):** who may see and change school hours, parent access, permissions and levels; what's refused; that one school's changes never reach another; that locked settings can't be changed or given. Each change is followed to what it does: a lesson told when school starts and ends, a signed-in parent stopped, a teacher able or unable to change a setting, and lessons judged again.
 
 ## What the emulators can't prove: try once on ks-learn-dev
 These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on the agreed timing). Test Google first.
@@ -764,6 +766,24 @@ Three requests, staff only. The page is in `platform/sites/`.
 - **A reply is new** until this member of staff has opened it since the student last answered (`note_replies_opened`, migration `0026`). One the import brought over counts as opened (`opened_before`, migration `0028`).
 - **"Next lesson"** follows `taught`: the newest lesson that counted as taught, then the next published one in the same subject and year.
 - **The testing site has no server yet,** so it shows this server's answers, recorded for made-up teachers. **If you change either request, run `npm run record` in `platform/sites`.** `npm run test:server` there fails until you do.
+
+## The school admin (step 6c)
+Inventory and questions: `platform/sites/INVENTORY_ADMIN.md`. Only what J had already agreed, and that works as today, is built. Class lists, codes, staff accounts, holidays and groups wait for J's answers.
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `/api/school/settings`, `POST /api/school/settings/change` | any staff look; the school admin changes | `values: { hours, parentOn }` (null to clear) | as the completion settings |
+| `/api/permissions` | the school admin | | `permissions`: `{ key, what, on, locked, roles: { teacher, leader } }`, and `staff`: every active teacher and leader, with what's set for them (`own`) and what that comes to (`has`) |
+| `POST /api/permissions/change` | the school admin | `permission`, then `role` (`teacher` or `leader`) or `staff` (an id), and `allowed`: true, false, or null for "as it comes" (for a person, "as their role") | as `/permissions` |
+| `POST /api/levels` | the class's teachers, leaders, the school admin | `cls` | the class's `level`, and each student's: what applies (`level`) and their own (`own`, or null); `may` |
+| `POST /api/levels/class` | the class's teachers, the school admin | `cls`, `level` (0 to 3, or null for the company's) | as `/levels` |
+| `POST /api/levels/students` | the same | `cls`, `students` (ids, all in the class), `level` (null for the class's) | as `/levels` |
+
+- **`hours`** is every weekday, `{ 1: ["08:30", "15:30"], … 5: [] }`: 1 is Monday, and `[]` is "No school".
+- **`parentOn`** is off unless the school turns it on. The sign-in functions in the database read it, so turning it off stops a signed-in parent at their next request. It has no company default or lock yet: adding them (step 7) must change `sign_in_parent_access` too.
+- **A permission can't be given once the company has locked every setting it's for.** It can still be taken away.
+- **A new permission** is a line in `PERMISSIONS` (`src/access.js`). One that isn't there can't be given, even if the import brought it.
+- **A level changing** checks what was already due first, at the level they had. Then it judges unfinished lessons again.
 
 ## For later steps
 - **Staff pages must send the browser's device id with every request, as `X-Device`** (made once and kept by the browser, as for code sign-in). Without it a shared account can't be noticed.
