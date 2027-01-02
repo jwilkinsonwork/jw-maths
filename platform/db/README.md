@@ -229,7 +229,9 @@ Migration `0028`: `note_replies.opened_before`. Only the import fills it in, so 
 Migration `0027`: `taught.paper` and `taught.online_from`, on the row a teacher's "Mark as taught" makes. Rules: `platform/auth/README.md`, "Taught and absent".
 
 ## "Don't count it" and its Undo (step 6b)
-Migration `0029`: what a dismissal changed, kept so that Undo can put it back. `not_counted_kept` has one row for each student it changed something for: when they'd opened the lesson, when they were checked, and their row of `gap` for each topic that came off. `not_counted.do_now` is the lesson's Do Now from before, if a new one has been made since. They go with the dismissal, and a student's rows with the student. Rules: `platform/auth/README.md`, "Taught and absent".
+Migration `0029`: what a dismissal changed, kept so that Undo can put it back. `not_counted_kept` has one row for each student it changed something for: when they'd opened the lesson, when they were checked, and their row of `gap` for each topic that came off. `not_counted.do_now` is the lesson's Do Now from before, if a new one has been made since. They go with the dismissal, and a student's rows with the student.
+
+Migration `0030` (J, 2 Jan 2027): `next_school_day(school, time)`, the midnight that starts the next day the school is open, which is when opening a dismissed lesson counts again; and `not_counted_kept.absence`, what the teacher had said about the student before saying something else since. Rules: `platform/auth/README.md`, "Taught and absent".
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

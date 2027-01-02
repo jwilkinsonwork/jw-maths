@@ -184,9 +184,9 @@ export function takeOffUnfinished(g, lesson, t, gapLevel) {
 const started = (g) => g.s.n > (g.s.from ?? 0);
 // The lesson was marked "Don't count it": what it put on the list before then comes off, whatever the reason and the clearing
 // setting. A topic they've started stays exactly as it is, so no work disappears; one that something else put on too stays for
-// that (J, 1 Jan 2027, D3). own: the topic is one of the lesson's own. -> whether anything changed
-export function takeOffDismissed(g, lesson, { before, own, t, gapLevel }) {
-  const was = JSON.stringify(g), keep = (list) => Object.fromEntries(Object.entries(list).filter(([, r]) => r?.lesson !== lesson || r.at >= before));
+// that (J, 1 Jan 2027, D3). goes: whether what it put there at this time does. own: the topic is one of the lesson's own. -> whether anything changed
+export function takeOffDismissed(g, lesson, { goes, own, t, gapLevel }) {
+  const was = JSON.stringify(g), keep = (list) => Object.fromEntries(Object.entries(list).filter(([, r]) => r?.lesson !== lesson || !goes(r.at)));
   g.held = keep(g.held);
   const reasons = keep(g.reasons);
   if (g.listed && !isCleared(g, gapLevel) && !started(g) && Object.keys(reasons).length < Object.keys(g.reasons).length) {

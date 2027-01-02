@@ -7,6 +7,7 @@ import { topicsOf, did, EXPECTED } from "./gap_fixture.js";
 import { readBank, saveBank } from "../../db/scripts/do_now_bank.js";
 import { newRow, bringUpToDate, markChanged, takeOffDismissed, putBackDismissed, step } from "../src/gapRules.js";
 import { noticeTaught } from "../src/taught.js";
+import { nextMidnight, schoolDay } from "../src/london.js";
 
 let s;
 const ONE = "MA-Y8-U9-L1", TWO = "MA-Y8-U9-L2", FIVE = "MA-Y8-U5-L5", SIX = "MA-Y8-U5-L6", ALL = [FIVE, SIX, ONE, TWO];
@@ -89,10 +90,11 @@ test("D2. Sam opened it by mistake and then missed the real lesson: the same as 
 
   const view = async () => (await s.ok("teacher", "/taught/lesson", { cls: s.c8, lesson: ONE })).students.map((x) => [x.id, x.mark, x.openedAt, x.ask]);
   const never = (n) => [s.id(n), null, null, false];
-  assert.deepEqual((await view()).sort(), [AVA, SAM, MIA, LEO].map(never), "these four haven't opened it. What was said about the mistake isn't about this lesson, and nobody is asked");
+  assert.deepEqual((await view()).sort(), [AVA, SAM, LEO].map(never), "these three haven't opened it. What was said about the mistake isn't about this lesson, and nobody is asked. Mia had handed hers in, so she counts as there");
   on("02-09");
   for (const n of [BEN, CAL]) assert.deepEqual(await s.list(n), { [`${ONE}#1`]: BLANK, [`${ONE}#2`]: BLANK }, "there, and didn't finish");
-  for (const n of [AVA, SAM, MIA, LEO]) assert.deepEqual(await s.list(n), {}, "not there, so not sent");
+  assert.deepEqual(await s.list(MIA), { [`${ONE}#1`]: "wrong-yellow" }, "what Mia had handed in is checked like anyone's who was there");
+  for (const n of [AVA, SAM, LEO]) assert.deepEqual(await s.list(n), {}, "not there, so not sent");
   for (const n of [AVA, SAM]) assert.deepEqual(await due(n), own("2027-02-15T08:00:00.000Z"), "their own deadline, from opening it late");
   assert.deepEqual(await due(BEN), automatic("2027-02-08T08:00:00.000Z"));
   on("02-10"); for (const n of [AVA, SAM]) assert.deepEqual(await s.list(n), {}, "not before it");
@@ -107,7 +109,7 @@ test("D2. What counts as opening it since, and what doesn't", async () => {
   for (const n of CLASS) assert.equal(await seen(n), false);
   const handedIn = await s.ok("admin", "/lesson/hand-in-for", { student: s.id(AVA), lesson: ONE, no: s.saves[`${AVA} ${ONE}`], version: "v1", id: crypto.randomUUID(), chapter: { unit: "MA-Y8-U9", title: ONE, html: "<p>page</p>" } });
   assert.equal(handedIn.handedIn, true);
-  assert.equal(await seen(AVA), false, "a member of staff handing in what Ava did by mistake isn't her opening it");
+  assert.equal(await seen(AVA), true, "a member of staff has handed it in for Ava, now that it counts: that's handed in, as for any lesson");
   await s.save(BEN, ONE, { donow: "11" }); assert.equal(await seen(BEN), true, "working in a page that's been open all along, now that it counts");
   await s.handIn(CAL, ONE, EXPECTED); assert.equal(await seen(CAL), true, "handing it in");
   await s.ok("teacher", "/taught/absent", { cls: s.c8, lesson: ONE, marks: { [s.id(SAM)]: "here" } });
@@ -211,7 +213,7 @@ test("D3. Marked as taught later: the usual rules add topics at the new deadline
   assert.deepEqual(await s.list(LEO), { [`${ONE}#2`]: "wrong-yellow" }, "Leo had handed it in since it was dismissed: that counts as soon as the lesson does");
   on("02-09");
   const after = async () => Promise.all(CLASS.map((n) => s.list(n)));
-  const taught = [both, both, { [`${FIVE}#1`]: `donow:${ONE}`, [`${ONE}#1`]: "wrong-yellow" }, {}, {}, { [`${ONE}#2`]: "wrong-yellow" }];
+  const taught = [both, both, { [`${FIVE}#1`]: `donow:${ONE}`, [`${ONE}#1`]: "wrong-yellow" }, {}, { [`${ONE}#1`]: "wrong-yellow" }, { [`${ONE}#2`]: "wrong-yellow" }]; // all but Sam, who didn't come back to it
   assert.deepEqual(await after(), taught);
   await press(false); assert.deepEqual(await after(), [{}, {}, {}, {}, {}, {}], "undone: dismissed again");
   on("02-10"); assert.deepEqual((await press()).due, automatic("2027-02-15T08:00:00.000Z")); assert.deepEqual(await s.list(AVA), {});
@@ -231,7 +233,7 @@ test("D3. A teacher's mark changed later doesn't bring a topic back for what cam
   bringUpToDate(g, { found: [missing] }, x);
   markChanged(g, r(3, true), { question: "exA0", was: null }, x, () => bringUpToDate(g, { found: [wrong, missing] }, { ...x, t: 2 }));
   assert.deepEqual([g.listed, Object.keys(g.reasons).sort()], [true, ["exit-missing", "exit-wrong"]]);
-  assert.equal(takeOffDismissed(g, ONE, { before: Infinity, own: true, t: 3, gapLevel: 2 }), true);
+  assert.equal(takeOffDismissed(g, ONE, { goes: () => true, own: true, t: 3, gapLevel: 2 }), true);
   markChanged(g, r(0, false), { question: "exA0", was: 0 }, x, () => bringUpToDate(g, { found: [], markedWrong: false }, { ...x, t: 4 }));
   assert.deepEqual([g.listed, g.reasons], [false, {}]);
 });
@@ -299,7 +301,7 @@ const notYet = async () => {
 const taughtNow = async (how, at) => {
   const c = await card();
   assert.deepEqual([c.last.id, c.last.at, c.next.id], [ONE, at, TWO]);
-  const x = await about(); assert.deepEqual([x.taught, x.due, x.dismissedAt], [{ at, how }, MON, null]);
+  const x = await about(); assert.deepEqual([x.taught, x.due, x.dismissedAt], [{ at, how }, MON, how === "button" ? null : "2027-01-12T15:00:00.000Z"], "it can be undone until \"Mark as taught\" is pressed");
   on("02-04"); assert.deepEqual(await asked(), [ONE, FIVE], "yesterday's lesson, and one from last month");
   on("02-09"); assert.equal((await card()).support.unit, "Unit 9", "its deadline has passed");
 };
@@ -327,6 +329,14 @@ test("Dismissed, then set: taught when more than half the class have handed it i
   await notYet(); // four had handed it in by mistake, and three have since
   on("02-03", "10:20"); await handsIn(BEN);
   await taughtNow("handed", "2027-02-03T10:20:00.000Z");
+});
+
+test("Dismissed, then set: what the class handed in later that same day, from the mistaken lesson, doesn't make it count", async () => {
+  on("01-12"); await s.taughtLive(s.c8, ONE); for (const n of CLASS) await s.open(n, ONE);
+  on("01-12", "10:20"); await dismiss(); on("01-12", "10:40"); for (const n of [AVA, BEN, CAL, SAM]) await handsIn(n); // four of the six
+  on("02-01"); await s.ok("teacher", "/due/change", { cls: s.c8, lesson: ONE, due: MON }); assert.deepEqual((await about()).taught, null);
+  on("02-03"); for (const n of [AVA, BEN, MIA]) await handsIn(n); assert.deepEqual((await about()).taught, null);
+  await handsIn(LEO); assert.deepEqual((await about()).taught, { at: "2027-02-03T10:00:00.000Z", how: "handed" }, "four have since");
 });
 
 test("Dismissed and not set: being handed in doesn't make it count. Setting it does, if enough have handed it in since", async () => {
@@ -361,7 +371,7 @@ test("C. Dismissed on Monday with 8A still in it: not noticed that day, even if 
   assert.deepEqual(await notice(AVA, BEN, CAL), [], "three of the six: not more than half"); assert.deepEqual(await about(), NOT_TAUGHT);
   on("02-03", "10:05"); await visits(MIA); assert.deepEqual(await notice(AVA, BEN, CAL, MIA), [ONE]); assert.deepEqual(await notice(AVA, BEN, CAL, MIA), [], "only once");
   const at = "2027-02-03T10:05:00.000Z", now = await card();
-  assert.deepEqual(await about(), { taught: { at, how: "live" }, undo: false, due: MON, dismissedAt: null }, "its date, and a deadline of the next Monday after it");
+  assert.deepEqual(await about(), { taught: { at, how: "live" }, undo: false, due: MON, dismissedAt: NOT_TAUGHT.dismissedAt }, "its date, and a deadline of the next Monday after it");
   assert.deepEqual([now.last.id, now.last.at, now.next.id], [ONE, at, TWO]);
   assert.deepEqual(await asks(), [[ONE, at, MON, [SAM, LEO].map(s.id)]], "who was absent that day? They'd both opened it, by mistake");
   for (const n of [BEN, CAL, MIA]) await handsIn(n);
@@ -369,12 +379,47 @@ test("C. Dismissed on Monday with 8A still in it: not noticed that day, even if 
   on("02-09"); assert.deepEqual([(await card()).support.unit, Object.keys(await s.list(AVA)), await s.list(LEO)], ["Unit 9", [`${ONE}#1`, `${ONE}#2`], {}], "its deadline has passed, for the ones who were there");
 });
 
-// As D2 is worded: opening it since it was dismissed is being there, and this is since. To confirm with J
-test("C. A student who opens it again on the day it was dismissed counts as there from then, so they aren't asked about later", async () => {
-  await mondaysMistake(); on("01-11", "10:50"); await visits(SAM); // Leo's page stays as it was
+// Seventh round, 2 (J, 2 Jan 2027): openings count from the next school day, or from when it's set or marked as taught that same day
+test("2. Opening it again on the day it was dismissed isn't being there. From the next school day, it is", async () => {
+  await mondaysMistake(); on("01-11", "10:50"); await visits(SAM); // he reloads the page
+  on("01-12", "07:00"); await s.open(LEO, ONE); // Tuesday, before school: the next school day
   on("02-03"); for (const n of [AVA, BEN, CAL, MIA]) await visits(n); assert.deepEqual(await notice(AVA, BEN, CAL, MIA), [ONE]);
-  assert.deepEqual((await asks()).map((x) => x[3]), [[s.id(LEO)]]);
-  on("02-09"); assert.deepEqual([Object.keys(await s.list(SAM)).length, await s.list(LEO)], [2, {}], "and Sam's unfinished work goes to Mind the Gap at the new deadline");
+  assert.deepEqual((await asks()).map((x) => x[3]), [[s.id(SAM)]], "was Sam absent? Leo opened it on a later day");
+  on("02-09"); assert.deepEqual([await s.list(SAM), Object.keys(await s.list(LEO)).length], [{}, 2], "so Sam's unfinished work isn't sent to Mind the Gap");
+  assert.deepEqual(await due(SAM), own("2027-02-15T08:00:00.000Z"), "he opens it late, and has his own deadline");
+});
+
+test("2. Dismissed on a Friday before a holiday: the next school day is the one school opens again", async () => {
+  await s.t.admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'holidays', '[{\"from\":\"2027-01-18\",\"to\":\"2027-01-19\"}]')");
+  on("01-15"); for (const n of CLASS) await s.open(n, ONE); await s.taughtLive(s.c8, ONE); on("01-15", "11:00"); await dismiss();
+  const opens = async () => (await s.rows("select next_school_day('testa', $1) as at", [new Date("2027-01-15T11:00:00Z")]))[0].at.toISOString(); assert.equal(await opens(), "2027-01-20T00:00:00.000Z");
+  for (const [n, day] of [[AVA, "01-16"], [BEN, "01-18"], [CAL, "01-19"], [SAM, "01-20"]]) { on(day); await s.open(n, ONE); }
+  on("02-03"); await press();
+  const never = async () => (await s.ok("teacher", "/taught/lesson", { cls: s.c8, lesson: ONE })).students.map((x) => x.id).sort();
+  assert.deepEqual(await never(), [AVA, BEN, CAL, MIA, LEO].map(s.id), "a Saturday and two days of the holiday don't count. Wednesday does");
+});
+
+test("2. The next school day is the same one school hours go by", async () => {
+  const hours = { 1: ["08:30", "15:30"], 2: ["08:30", "15:30"], 3: ["08:30", "15:30"], 4: [], 5: ["08:30", "12:00"] }, holidays = [{ from: "2026-12-21", to: "2027-01-03" }, { from: "2027-03-25", to: "2027-04-09" }, { from: "not a day", to: "2027-06-30" }];
+  for (const [key, value] of [["hours", hours], ["holidays", holidays]]) await s.t.admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', $1, $2)", [key, JSON.stringify(value)]);
+  const days = Array.from({ length: 130 }, (_, i) => Date.UTC(2026, 11, 14 + i, 9 + (i % 14), 50)); // mid-December to April, when the clocks change
+  const said = (await s.rows("select next_school_day('testa', t) as at from unnest($1::timestamptz[]) with ordinality as x (t, n) order by n", [days.map((d) => new Date(d))])).map((r) => r.at.toISOString());
+  const real = holidays.slice(0, 2), next = (ms) => { let d = nextMidnight(ms); while (!schoolDay(d, hours, real)) d = nextMidnight(d); return new Date(d).toISOString(); };
+  assert.deepEqual(said, days.map(next));
+  await s.t.admin.query("delete from settings where key = 'hours'");
+});
+
+test("2. The exception: set, or marked as taught, that same day. Openings count from that moment, and not before it", async () => {
+  for (const [how, say] of [["marked as taught", () => press()], ["set", () => s.ok("teacher", "/due/change", { cls: s.c8, lesson: ONE, due: "2027-01-18T08:00:00Z" })]]) {
+    for (const x of ["lesson_checks", "lesson_visits", "taught", "not_counted", "set_lessons", "sign_ins", "gap", "handins", "lesson_progress"]) await s.t.admin.query(`delete from ${x}`);
+    s.saves = {}; await mondaysMistake();
+    on("01-11", "10:50"); await visits(SAM); // before the teacher says so
+    on("01-11", "11:30"); await say();
+    on("01-11", "11:40"); for (const n of [AVA, BEN, CAL, MIA]) await visits(n); // after it
+    assert.deepEqual(await notice(...CLASS), [ONE], how);
+    assert.deepEqual((await asks()).map((x) => x[3]), [[SAM, LEO].map(s.id)], `${how}: who was absent?`);
+    on("01-19"); assert.deepEqual([Object.keys(await s.list(AVA)).length, await s.list(SAM)], [2, {}], how);
+  }
 });
 
 test("C. Only opening it since the dismissal counts, and only from the next school day: not at a weekend, in a holiday or out of school hours", async () => {
@@ -391,16 +436,16 @@ test("C. Only opening it since the dismissal counts, and only from the next scho
   for (const n of [AVA, BEN, CAL, MIA]) await visits(n); assert.deepEqual(await notice(...CLASS), [ONE]);
 });
 
-test("C. Noticed again, \"Don't count it\" can be pressed again, and its Undo only undoes that one", async () => {
-  await mondaysMistake();
-  on("01-12"); for (const n of CLASS) await visits(n); assert.deepEqual(await notice(...CLASS), [ONE]);
-  const taught = { at: "2027-01-12T10:00:00.000Z", how: "live" }; assert.deepEqual((await about()).taught, taught);
-  await s.no("teacher", "/taught/dont-count", { cls: s.c8, lesson: ONE, dismissed: false }, 409, "taught-since");
+test("C. Noticed again, \"Don't count it\" can be pressed again. Each Undo undoes the last one", async () => {
+  await mondaysMistake(); const first = { at: "2027-01-11T10:00:00.000Z", how: "live" }, second = { at: "2027-01-12T10:00:00.000Z", how: "live" };
+  on("01-12"); for (const n of CLASS) await visits(n); assert.deepEqual(await notice(...CLASS), [ONE]); assert.deepEqual((await about()).taught, second);
   on("01-12", "11:00"); await dismiss(); assert.deepEqual([(await about()).taught, (await card()).last.id], [null, FIVE]);
   on("01-12", "12:00"); for (const n of CLASS) await visits(n); assert.deepEqual(await notice(...CLASS), [], "not again that day");
-  await count(false); assert.deepEqual([(await about()).taught, (await s.rows("select at from not_counted")).map((x) => x.at.toISOString())], [taught, ["2027-01-11T10:20:00.000Z"]]);
-  await dismiss(); on("01-13"); for (const n of CLASS) await visits(n); assert.deepEqual(await notice(...CLASS), [ONE]);
+  on("01-13"); for (const n of CLASS) await visits(n); assert.deepEqual(await notice(...CLASS), [ONE]);
   assert.deepEqual((await about()).taught, { at: "2027-01-13T10:00:00.000Z", how: "live" });
+  await count(false); assert.deepEqual([(await about()).taught, (await about()).dismissedAt], [second, NOT_TAUGHT.dismissedAt], "the second one's gone, and what came after it. The first can still be undone");
+  await count(false); assert.deepEqual([(await about()).taught, (await about()).dismissedAt], [first, null], "and now it was Monday's lesson all along");
+  assert.deepEqual([(await s.rows("select 1 from taught where lesson_id = $1", [ONE])).length, (await s.rows("select 1 from not_counted")).length], [1, 0]);
 });
 
 test("Marked as taught after it was dismissed, it can be noticed live as well, that day too: the teacher is then asked who was absent", async () => {
@@ -435,18 +480,41 @@ test("Work handed in before the dismissal, once the lesson counts again: finishe
   assert.deepEqual([set.id, set.finished, set.of], [ONE, 1, 6], "set as homework too, Home counts Cal as finished");
 });
 
-test("and it isn't missing, but it only reaches Mind the Gap if they open the lesson again. The teacher is asked about them", async () => {
+// Seventh round, 1 (J, 2 Jan 2027): they count as there
+test("1. Work handed in before the dismissal: they count as there once the lesson counts again. Nobody asks if they were absent, and it's checked at the deadline", async () => {
   on("01-11"); await lessonDone(FIVE); on("01-12"); for (const n of CLASS) await visits(n); await notice(...CLASS);
-  await s.handIn(CAL, ONE, { ...EXPECTED, yellow1: "333" }); await s.handIn(SAM, ONE, { green1: "111" });
-  on("01-12", "15:00"); await dismiss();
-  on("02-03"); for (const n of [AVA, BEN, MIA, LEO]) await visits(n); await notice(AVA, BEN, MIA, LEO);
-  assert.deepEqual((await asks()).map((x) => x[3]), [[CAL, SAM].map(s.id)], "D2: they haven't opened it since. Cal has finished it");
+  await s.handIn(CAL, ONE, { ...EXPECTED, yellow1: "333" }); await s.handIn(SAM, ONE, { green1: "111" }); // Sam's isn't finished
+  on("01-12", "15:00"); await dismiss(); on("01-20"); assert.deepEqual([await s.list(CAL), await s.list(SAM)], [{}, {}], "while it's dismissed");
+  on("02-03"); for (const n of [AVA, BEN, MIA]) await visits(n); assert.deepEqual(await notice(AVA, BEN, MIA), [], "three of the six are in it now: what Cal and Sam did then isn't being in it");
+  await visits(LEO); assert.deepEqual(await notice(AVA, BEN, MIA, LEO), [ONE]);
+  assert.deepEqual([await asks(), (await s.ok("teacher", "/taught/lesson", { cls: s.c8, lesson: ONE })).students], [[], []], "the teacher isn't asked about either of them");
+  for (const n of [CAL, SAM]) assert.deepEqual(await s.list(n), {}, "not before the deadline");
   on("02-09"); assert.deepEqual((await card()).support, { unit: "Unit 9", count: 4 }, "missing: the four who were there and haven't handed it in. Not Cal or Sam");
-  assert.deepEqual([await s.list(CAL), await s.list(SAM)], [{}, {}], "the deadline has passed, and what they got wrong or left isn't on their lists");
-  assert.equal(Object.keys(await s.list(AVA)).length, 2);
-  await s.open(CAL, ONE); await s.ok("teacher", "/taught/absent", { cls: s.c8, lesson: ONE, marks: { [s.id(SAM)]: "here" } });
-  assert.deepEqual(await s.list(SAM), { [`${ONE}#1`]: "exit-missing unfinished-yellow", [`${ONE}#2`]: BLANK }, "marked as there: his work is checked as it stands");
-  on("02-16"); assert.deepEqual(await s.list(CAL), { [`${ONE}#1`]: "wrong-yellow" }, "he opened it again, so his is too, at his own deadline");
+  const wrong = { [`${ONE}#1`]: "wrong-yellow" }, left = { [`${ONE}#1`]: "exit-missing unfinished-yellow", [`${ONE}#2`]: BLANK };
+  assert.deepEqual([await s.list(CAL), await s.list(SAM)], [wrong, left], "what Cal got wrong, and what Sam left");
+  const [k] = await s.rows("select checked_at, checked_why from lesson_checks where student_id = $1 and lesson_id = $2", [s.id(CAL), ONE]); assert.deepEqual([k.checked_at.toISOString(), k.checked_why], [MON, "due"]);
+  on("02-10"); await s.open(CAL, ONE); assert.deepEqual([await s.list(CAL), await due(CAL)], [wrong, automatic(MON)], "opening it again later doesn't move that, or take it off");
+  on("02-16"); assert.deepEqual(await s.list(CAL), wrong);
+});
+
+test("1. Opening it again before the deadline, the student who'd handed it in still has the class's deadline, and being in it helps it to be noticed", async () => {
+  await mondaysMistake(); on("01-11", "10:15"); await s.handIn(CAL, ONE, { ...EXPECTED, yellow1: "333" });
+  await s.t.admin.query("update handins set handed_in_at = $1 where lesson_id = $2", [new Date("2027-01-11T10:15:00Z"), ONE]);
+  on("02-03"); for (const n of [AVA, BEN, MIA, CAL]) await visits(n); assert.deepEqual(await notice(AVA, BEN, MIA, CAL), [ONE]);
+  assert.deepEqual([await due(CAL), await s.list(CAL)], [automatic(MON), {}]);
+  on("02-09"); assert.deepEqual(await s.list(CAL), { [`${ONE}#1`]: "wrong-yellow" });
+});
+
+test("1. Finished but never handed in, handed in later on the day of the dismissal, or with no deadline: none of it is lost", async () => {
+  on("01-12"); for (const n of [AVA, BEN, CAL]) await s.open(n, ONE); await s.taughtLive(s.c8, ONE);
+  await s.save(AVA, ONE, { ...EXPECTED, yellow1: "333" }); // finished, and she didn't press hand in
+  on("01-12", "10:20"); await dismiss(); on("01-12", "10:40"); await s.handIn(BEN, ONE, { ...EXPECTED, yellow1: "333" }); // his page was still open
+  on("02-03"); await press(); const wrong = { [`${ONE}#1`]: "wrong-yellow" };
+  assert.deepEqual((await s.ok("teacher", "/taught/lesson", { cls: s.c8, lesson: ONE })).students.map((x) => x.id).sort(), [CAL, SAM, MIA, LEO].map(s.id), "Cal only opened it");
+  for (const n of [AVA, BEN]) assert.deepEqual(await s.list(n), {}, "at the deadline");
+  on("02-09"); assert.deepEqual([await s.list(AVA), await s.list(BEN), await s.list(CAL)], [wrong, wrong, {}]);
+  await press(false); assert.deepEqual(await s.list(BEN), {}); await s.ok("teacher", "/taught/button", { cls: s.c8, lesson: ONE, taught: true, paper: true });
+  assert.deepEqual([await s.list(AVA), await s.list(BEN)], [{}, wrong], "on paper, so with no deadline: a hand-in is checked as soon as the lesson counts, as any is");
 });
 
 // ---------- its own Undo (fifth round, 4) ----------
@@ -560,6 +628,94 @@ test("Undo, when the lesson has been marked as taught since: that's taken back f
   assert.deepEqual((await about()).taught, { at: "2027-01-12T10:00:00.000Z", how: "live" });
 });
 
+const MON1 = "2027-02-01T08:00:00.000Z";
+// Seventh round, 3 (J, 2 Jan 2027). 8A did Unit 9, Lesson 1 on 12 January, its deadline passed on the 18th, and "Don't count it" was pressed by
+// accident on the 19th. They were noticed in it again on the 26th, and that date's deadline, 1 February, has passed too
+async function noticedAgain() {
+  await mix(); on("01-11"); await lessonDone(FIVE);
+  on("01-12"); await doNow(AVA, ONE); for (const n of [AVA, BEN, CAL, MIA]) await visits(n); assert.deepEqual(await notice(AVA, BEN, CAL, MIA), [ONE]);
+  await s.handIn(CAL, ONE, { ...EXPECTED, yellow1: "333" }); await s.handIn(MIA, ONE, EXPECTED); // Cal got one wrong, and Mia got it all right
+  const say = (marks) => s.ok("teacher", "/taught/absent", { cls: s.c8, lesson: ONE, marks }); await say({ [s.id(SAM)]: "here", [s.id(LEO)]: "absent" });
+  on("01-19"); const look = async () => ({ lists: await Promise.all(CLASS.map((n) => s.list(n))), card: await card(), about: await about(), asks: await asks(), due: await Promise.all([AVA, CAL].map((n) => due(n))) });
+  const seen = await look(), before = await everything();
+  assert.deepEqual(seen.about, { taught: { at: "2027-01-12T10:00:00.000Z", how: "live" }, undo: false, due: "2027-01-18T08:00:00.000Z", dismissedAt: null });
+  assert.deepEqual(seen.lists, [{ [`${ONE}#1`]: BLANK, [`${ONE}#2`]: BLANK }, { [`${ONE}#1`]: BLANK, [`${ONE}#2`]: BLANK }, { [`${ONE}#1`]: "wrong-yellow" }, { [`${ONE}#1`]: BLANK, [`${ONE}#2`]: BLANK }, {}, {}]);
+  on("01-19", "11:00"); await dismiss();
+  on("01-26"); for (const n of [AVA, BEN, SAM, LEO]) await visits(n); assert.deepEqual(await notice(AVA, BEN, SAM, LEO), [ONE]);
+  return { look, seen, before, say };
+}
+
+test("3. Undo after 8A have been noticed in it again on a later day: everything's back as if it had never been pressed, with its original date", async () => {
+  const { look, seen, before } = await noticedAgain();
+  const now = await about(); assert.deepEqual([now.taught, now.due, now.dismissedAt], [{ at: "2027-01-26T10:00:00.000Z", how: "live" }, "2027-02-01T08:00:00.000Z", "2027-01-19T11:00:00.000Z"], "it can still be undone");
+  on("02-03"); assert.deepEqual((await Promise.all([AVA, CAL, LEO].map((n) => s.list(n)))).map((x) => Object.keys(x).length), [2, 1, 2], "checked at the later deadline. Leo was there this time");
+  const back = await count(false); assert.deepEqual([back.taught, back.dismissedAt], [seen.about.taught, null]);
+  const after = await everything(), not = (rows, who) => rows.filter((r) => !who.some((n) => r.includes(`"${s.id(n)}"`)));
+  // Sam ("here") and Leo ("absent") opened it for the first time on the 26th, which is theirs and stays
+  for (const x of Object.keys(before)) { const who = x === "lesson_checks" ? [SAM, LEO] : x === "gap" ? [LEO] : []; assert.deepEqual(not(after[x], who), not(before[x], who), `${x}, row by row`); }
+  const is = await look(); assert.deepEqual([is.about, is.card, is.asks, is.due], [seen.about, seen.card, seen.asks, seen.due]);
+  assert.deepEqual(is.lists.slice(0, 5), seen.lists.slice(0, 5)); assert.deepEqual([await due(SAM), await due(LEO)], [automatic("2027-01-18T08:00:00.000Z"), own(MON1)]);
+  assert.deepEqual(is.lists[5], { [`${ONE}#1`]: BLANK, [`${ONE}#2`]: BLANK }, "Leo's own deadline, from opening it late, is 1 February, as if it had never been pressed. So he's checked then");
+  await count(false); assert.deepEqual(await everything(), after, "pressing Undo again changes nothing");
+});
+
+test("3. Undo after they were noticed again, pressed before the lesson's own deadline: the same as in a class where it never was, row by row", async () => {
+  const run = async (pressed) => {
+    for (const x of ["do_now_sets", "do_now_cycle", "taught", "absences", "lesson_checks", "gap", "not_counted", "handins", "lesson_progress", "lesson_completion", "lesson_completed", "sign_ins", "lesson_visits", "mastery", "mastery_evidence"]) await s.t.admin.query(`delete from ${x}`);
+    s.saves = {}; const here = [AVA, BEN, CAL, MIA];
+    await mix(); on("01-11"); await lessonDone(FIVE); on("01-12"); await doNow(AVA, ONE); for (const n of here) await visits(n); assert.deepEqual(await notice(...here), [ONE]);
+    await s.handIn(CAL, ONE, { ...EXPECTED, yellow1: "333" }); await s.save(BEN, ONE, { green1: "111" });
+    if (pressed) {
+      on("01-13"); await dismiss();
+      on("01-26"); for (const n of here) await visits(n); assert.deepEqual(await notice(...here), [ONE]);
+      on("02-02"); assert.equal(Object.keys(await s.list(AVA)).length, 2, "checked at the later deadline");
+    }
+    on("02-03"); if (pressed) await count(false);
+    const lists = await Promise.all(CLASS.map((n) => s.list(n))); await s.t.admin.query("delete from settings where key = 'dnMode'");
+    const all = await everything(); for (const x of ["handins", "lesson_progress"]) all[x] = all[x].map((r) => r.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "-")).sort(); // files' names are made up each time
+    return { lists, about: await about(), asks: await asks(), card: await card(), all };
+  };
+  const never = await run(false), undone = await run(true);
+  for (const x of Object.keys(never.all)) assert.deepEqual(undone.all[x], never.all[x], x);
+  assert.deepEqual(undone, never);
+});
+
+test("3. Undo, and what the teacher has said about who was there since: what they'd said before is back", async () => {
+  const { say, before } = await noticedAgain();
+  on("01-27"); for (const n of [CAL, MIA]) await s.t.admin.query("delete from handins where student_id = $1 and lesson_id = $2", [s.id(n), ONE]); // (so that they can be asked about)
+  await s.t.admin.query("delete from lesson_completed where lesson_id = $1", [ONE]);
+  await say({ [s.id(CAL)]: "absent", [s.id(MIA)]: "here" }); assert.equal((await s.rows("select 1 from absences")).length, 4);
+  on("02-03"); await count(false); assert.deepEqual((await everything()).absences, before.absences);
+});
+
+test("3. Undo after it was noticed again, and work done since: it stays done", async () => {
+  await noticedAgain(); const T = `${ONE}#1`;
+  on("01-27"); await s.handIn(BEN, ONE, { ...EXPECTED, yellow2: "333" }); // Ben does the lesson, with one wrong
+  on("02-03"); await s.answer(LEO, T); // Leo has started a topic he was sent at the later deadline
+  await count(false);
+  assert.deepEqual([await s.list(BEN), Object.keys(await s.list(LEO)), (await s.row(LEO, T)).run], [{ [`${ONE}#2`]: "wrong-yellow" }, [T, `${ONE}#2`], 1]);
+  assert.equal((await s.rows("select 1 from handins where student_id = $1 and lesson_id = $2", [s.id(BEN), ONE])).length, 1);
+});
+
+test("3. Until \"Mark as taught\" is pressed: not once it has been, even if they're noticed in it after that. Changing how it's handed in isn't pressing it", async () => {
+  const no = () => s.no("teacher", "/taught/dont-count", { cls: s.c8, lesson: ONE, dismissed: false }, 409, "taught-since");
+  await mondaysMistake(); on("02-03"); await press(); assert.equal((await about()).dismissedAt, null); await no();
+  on("02-03", "10:05"); for (const n of [AVA, BEN, CAL, MIA]) await visits(n); assert.deepEqual(await notice(...CLASS), [ONE]); assert.equal((await about()).dismissedAt, null); await no();
+
+  for (const x of ["lesson_checks", "lesson_visits", "taught", "not_counted", "sign_ins"]) await s.t.admin.query(`delete from ${x}`);
+  await mondaysMistake(); on("02-03"); for (const n of [AVA, BEN, CAL, MIA]) await visits(n); await notice(...CLASS);
+  for (const paper of [true, false]) assert.equal((await s.ok("teacher", "/taught/button", { cls: s.c8, lesson: ONE, taught: true, paper })).paper, paper); // "Change", on a lesson that says "Taught"
+  assert.equal((await about()).dismissedAt, NOT_TAUGHT.dismissedAt); await count(false);
+  assert.deepEqual([await about(), (await s.rows("select how from taught where lesson_id = $1", [ONE])).map((x) => x.how)], [{ taught: { at: "2027-01-11T10:00:00.000Z", how: "live" }, undo: false, due: "2027-01-18T08:00:00.000Z", dismissedAt: null }, ["live"]]);
+});
+
+test("3. Undo after it was set and noticed, or handed in by more than half the class: it's still set, and has its original date", async () => {
+  await dismissedThenSet(); on("02-03"); for (const n of [AVA, MIA, LEO, BEN]) await handsIn(n); // most of them hand it in again
+  assert.deepEqual((await about()).taught, { at: "2027-02-03T10:00:00.000Z", how: "handed" });
+  await count(false); const x = await about();
+  assert.deepEqual([x.taught, x.due, x.dismissedAt, (await card()).last.at], [{ at: "2027-01-12T10:00:00.000Z", how: "live" }, MON, null, "2027-01-12T10:00:00.000Z"]);
+});
+
 test("\"Don't count it\": only for a lesson that counted by itself, by the class's teachers and the school admin", async () => {
   const ask = { cls: s.c8, lesson: ONE, dismissed: true }, P = "/taught/dont-count";
   on("01-12"); await s.no("teacher", P, ask, 409, "not-taught");
@@ -575,7 +731,7 @@ test("\"Don't count it\": only for a lesson that counted by itself, by the class
 test("a topic put back: merged with what's happened to it since", () => {
   const reason = (why, lesson = ONE) => ({ [why]: { lesson, at: 1 } }), x = { t: 9, gapLevel: 2, hasQuestions: true };
   const listed = (level, reasons, more = {}) => { const g = newRow(); Object.assign(g, { listed: true, level, reasons, addedAt: 1 }); Object.assign(g.s, { from: 0, ...more }); return g; };
-  const off = (row) => { const g = structuredClone(row); takeOffDismissed(g, ONE, { before: Infinity, own: true, t: 2, gapLevel: 2 }); return g; };
+  const off = (row) => { const g = structuredClone(row); takeOffDismissed(g, ONE, { goes: () => true, own: true, t: 2, gapLevel: 2 }); return g; };
   const was = listed(1, reason("wrong-green"), { marks: { exA0: {} } });
   let g = off(was); assert.equal(g.listed, false); putBackDismissed(g, was, x); assert.deepEqual(g, was, "nothing since: exactly as it was");
   // put on again by something else, and not started: the lowest of its reasons

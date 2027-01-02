@@ -52,6 +52,14 @@ export const COUNTS = (x, { press = true } = {}) => `not exists (select 1 from n
 const LATEST = (what, cls, lesson) => `(select ${what} from not_counted gone where gone.class_id = ${cls} and upper(gone.lesson_id) = ${lesson} and not ${ALREADY_SET("gone")} order by gone.at desc limit 1)`;
 export const DISMISSED_AT = (cls, lesson) => LATEST("gone.at", cls, lesson);
 export const DISMISSED_BY = (cls, lesson) => LATEST("gone.id", cls, lesson); // the row itself
+// From when does opening it count as being there? From the next school day after it was dismissed; or from when a teacher set it or
+// marked it as taught, if that was sooner (J, 2 Jan 2027, seventh round, 2)
+export const OPENS_FROM = (cls, lesson) => LATEST(`least(next_school_day(gone.school_id, gone.at), (select min(said.at) from (
+  select later.set_at as at from set_lessons later where ${SAME("later", "gone")} and later.set_at > gone.at
+  union all select tap.at from taught tap where ${SAME("tap", "gone")} and tap.how = 'button' and tap.at > gone.at) said))`, cls, lesson);
+// When did this student first hand it in, or finish it? Whenever that was, they count as there once the lesson counts again (J, 2 Jan
+// 2027, seventh round, 1): their work isn't lost, and nobody has to say whether they were absent
+export const DONE_AT = (student, lesson, cls) => `least((select min(had.handed_in_at) from handins had where had.student_id = ${student} and upper(had.lesson_id) = ${lesson} and not had.draft), completed_for(${student}, ${lesson}, ${cls}))`;
 // Is it still dismissed: not marked as taught or noticed since, and not set at all?
 const STILL = (cls, lesson, too = "") => `exists (select 1 from not_counted gone where gone.class_id = ${cls} and upper(gone.lesson_id) = ${lesson} ${too} and not ${ALREADY_SET("gone")} and not ${OVERTAKEN("gone")})`;
 export const IS_DISMISSED = (cls, lesson) => STILL(cls, lesson);
@@ -60,19 +68,27 @@ export const DISMISSED_TODAY = (cls, lesson, now) => STILL(cls, lesson, `and ${D
 // Has nothing said it was taught since? So it's still dismissed, or it's been set and not taught yet
 export const NOT_TAUGHT_SINCE = (cls, lesson) => `(${DISMISSED_AT(cls, lesson)} is not null and not exists (select 1 from taught sign where sign.class_id = ${cls} and upper(sign.lesson_id) = ${lesson} and ${COUNTS("sign")}))`;
 
+// Was "Mark as taught" pressed to make it count again? Then that's taken back before "Don't count it" can be (J, 2 Jan 2027, seventh round,
+// 3). Not if it had been noticed already, and the teacher only changed how it's handed in. taught: from classDates
+export const pressedSince = (taught) => { const tap = taught.find((x) => x.how === "button"); return !!tap && !taught.some((x) => x !== tap && x.at <= tap.at); };
+
 // The same for students: what happened in a lesson before it was dismissed was the mistake, so opening it then isn't being there, and
 // nothing that came of it lasts (J, 1 Jan 2027, D2 and D3). Only the lesson's own class counts, for a student in two in one subject.
-// lessons: null for all. -> Map("student lesson" -> { id, at: when it was last dismissed, still: it is now }), empty for nearly everyone
+// lessons: null for all. -> Map("student lesson" -> { id, at: when it was last dismissed, still: it is now, from: OPENS_FROM, done:
+// DONE_AT, if it counts again }), empty for nearly everyone
 export async function dismissals(db, students, lessons = null) {
   const rows = (await db.query(
-    `select x.student_id, x.lesson, x.id, x.at, ${IS_DISMISSED("x.class_id", "x.lesson")} as still from (
+    `select x.student_id, x.lesson, x.id, x.at, ${IS_DISMISSED("x.class_id", "x.lesson")} as still, ${OPENS_FROM("x.class_id", "x.lesson")} as opens, ${DONE_AT("x.student_id", "x.lesson", "x.class_id")} as done from (
        select distinct on (m.student_id, n.class_id, upper(n.lesson_id)) m.student_id, n.class_id, upper(n.lesson_id) as lesson, n.id, n.at
          from not_counted n join class_students m on m.class_id = n.class_id
         where m.student_id = any($1) and ($2::text[] is null or upper(n.lesson_id) = any($2)) and not ${ALREADY_SET("n")}
           and (not exists (select 1 from class_students o where o.student_id = m.student_id and o.class_id <> m.class_id) or n.class_id = ${LESSON_CLASS("m.student_id", "upper(n.lesson_id)")})
         order by m.student_id, n.class_id, upper(n.lesson_id), n.at desc) x`, [students, lessons])).rows;
-  return new Map(rows.map((r) => [`${r.student_id} ${r.lesson}`, { id: r.id, at: r.at.getTime(), still: r.still }]));
+  return new Map(rows.map((r) => [`${r.student_id} ${r.lesson}`, { id: r.id, at: r.at.getTime(), still: r.still, from: r.opens.getTime(), done: r.still ? undefined : r.done?.getTime() }]));
 }
+// Since when have they been there, if this is when they opened it? gone: from that, or undefined. -> a time, or undefined: they weren't.
+// Work they'd done by mistake counts from before the lesson was taught, so it has the class's own deadline, even if they open it again later
+export const thereSince = (gone, openedAt) => (!gone ? openedAt.getTime() : gone.done < gone.from ? gone.at : openedAt.getTime() >= gone.from ? openedAt.getTime() : gone.done);
 
 // The dates these classes' lessons are due, and when each was set and taught.
 // -> of(class id, lesson): { at, kind: "set" | "automatic" } or null (no date)
@@ -130,11 +146,11 @@ export async function dueDates(db, classes, lessons, opened) {
   }).sort((a, b) => a.at - b.at);
 }
 export const OPENED = "least(opened_at, counted_at)"; // either can be empty (attendance.js)
-// not by mistake, before the lesson was dismissed: that isn't opening it (dismissals, above)
+// not by mistake: that isn't opening it (dismissals, above)
 export async function openedBy(db, students, lessons) {
   const gone = await dismissals(db, students, lessons);
   return (await db.query(`select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and lesson_id = any($2)`, [students, lessons])).rows
-    .filter((r) => !(r.opened_at < gone.get(`${r.student_id} ${r.lesson_id}`)?.at));
+    .flatMap((r) => { const at = r.opened_at && thereSince(gone.get(`${r.student_id} ${r.lesson_id}`), r.opened_at); return at ? [{ ...r, opened_at: new Date(at) }] : []; });
 }
 // one student's. classes: as classesOf gives them
 export async function dueFor(db, classes, lesson) {
@@ -147,17 +163,18 @@ export const lockTaught = (db, classId, lesson) => db.query("select pg_advisory_
 
 // more than half the class has handed the lesson in (for this class, not another they're in too): it counts as taught, from the moment that hand-in arrived. Recorded even
 // if the teacher has already tapped "Mark as taught", because it's more than their word (attendance.js). For a lesson that was marked
-// "Don't count it": not while it still is, and only what's been handed in since. From when it was set again, if that was later
+// "Don't count it": not while it still is, and only what's been handed in since. That's from when opening it counts again, so not what the
+// class handed in from the same mistaken lesson, later that day (J's rules, 2 Jan 2027). From when it was set again, if that was later
 export async function noteTaught(db, classId, lesson) {
   if (!classId) return;
   await lockTaught(db, classId, lesson); // two hand-ins at once each count the other
   await db.query(
     `with now_in as (select m.student_id from class_students m join students st on st.id = m.student_id where m.class_id = $1 and not ${HAS_LEFT}),
-          off as (select ${DISMISSED_AT("$1", "$2")} as at),
+          off as (select ${DISMISSED_AT("$1", "$2")} as at, ${OPENS_FROM("$1", "$2")} as opens),
           back as (select min(y.at) as at from (select set_at as at from set_lessons where class_id = $1 and upper(lesson_id) = $2
                      union all select at from taught where class_id = $1 and upper(lesson_id) = $2 and how = 'button') y where y.at > (select at from off)),
           firsts as (select min(h.handed_in_at) as at from handins h join now_in n on n.student_id = h.student_id
-                      where upper(h.lesson_id) = $2 and not h.draft and ${FOR_CLASS("h", "$1")} and h.handed_in_at >= coalesce((select at from off), '-infinity') group by h.student_id)
+                      where upper(h.lesson_id) = $2 and not h.draft and ${FOR_CLASS("h", "$1")} and h.handed_in_at >= coalesce((select opens from off), '-infinity') group by h.student_id)
      insert into taught (school_id, class_id, lesson_id, at, how)
      select app_school_id(), $1, $2, greatest(x.at, (select at from back)), 'handed' from (select at, row_number() over (order by at) as n from firsts) x
       where x.n = (select count(*) / 2 + 1 from now_in) and not ${IS_DISMISSED("$1", "$2")}
