@@ -361,6 +361,8 @@ Where each goes was agreed on 29–30 Dec 2026 ("Outstanding work (retired)" in 
 | "Auto-set unfinished work", "Ask now" | Retired 21 Dec 2026 |
 
 ## Set-up and Company (Admin, company)
+**Classes, students, codes, staff, permissions, settings, holidays, class rules and groups have their own full inventory,** with the questions for J: `INVENTORY_ADMIN.md` (step 6c, 2 Jan 2027).
+
 | Feature | Goes to |
 |---|---|
 | **Lessons:** show or hide each lesson or unit, for which classes, drag to reorder, new lessons start hidden | Design: school admin, with a permission to grant it (Q8) |
@@ -376,7 +378,7 @@ Where each goes was agreed on 29–30 Dec 2026 ("Outstanding work (retired)" in 
 | **Company, Schools:** list, add, rename, go inside, end or renew, defaults and locks | Design: company console (step 7) |
 
 ## Reached from the staff area, in `src/books.js`
-Not a full inventory: see the top.
+Not a full inventory: see the top. Class lists and book codes now have one, in `INVENTORY_ADMIN.md`.
 - Class lists: a name on each line, add or delete a class, match students to earlier work, copy the name-picker lists.
 - Book codes: print slips, rename or move a class, change one code or a class's, add emails.
 - A student's book: choose the class and student, next and previous, versions of each hand-in, what stands out, class comparisons, "Set a redo".

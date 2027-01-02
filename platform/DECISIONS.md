@@ -1193,6 +1193,17 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 | Leaders and school admins see the teacher Home, for the classes they teach, with a line saying theirs isn't designed | Leader Home and school admin |
 | "[Name]" | The product name |
 
+## Step 6c: the school admin's work, server side (started 2 Jan 2027)
+**J's instruction** (2 Jan 2027): the inventory and questions go to J before anything that isn't a plain "kept" is built. The inventory is `platform/sites/INVENTORY_ADMIN.md`. Its 15 questions and 4 proposed retirements are under Open.
+
+**Built** (facts, not new decisions: each of these was already agreed, and works as today)
+- **School hours and parent access:** any staff can see them, and only the school admin changes them (16 Dec 2026). Every change is recorded with who and when.
+- **Permissions:** given by role or by person, and the person's own wins (16 Dec 2026). The admin always has them all. One can't be given once the company has locked every setting it's for.
+- **A class's level, and each student's own:** changed by the class's teachers and the school admin. Leaders can look. A student's is for the subject, so it goes with them to their other classes in it (27 Dec 2026). What was already due is checked at the level they had, finished lessons stay finished, and unfinished ones are judged again.
+- **No screens yet,** and no database migration.
+
+**For step 7:** the company can lock any setting (16 Dec 2026), but not parent access yet, because signing in doesn't look for a lock. The console's part adds it.
+
 ## Outstanding work (retired): where each part goes (J, 29–30 Dec 2026)
 Today's `src/outstanding.js` holds all of these:
 - Set work (lesson, deadline as a date, "Next Monday" or none, unset): the Set work button and the class page's Set work tab.
@@ -1264,6 +1275,12 @@ Open questions for J:
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. The server side of "Don't count it" and its Undo is ready (1 and 2 Jan 2027). See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
+- **Step 6c, the school admin's work** (2 Jan 2027). Fifteen questions, each with a recommendation, in `platform/sites/INVENTORY_ADMIN.md`:
+  - *Classes and students:* S1 saving one student at a time; S2 "Take out of this class" and "Left the school"; S3 two students with the same name; S4 who can add a student who's already in the school; S5 closing a class; S6 a new school year.
+  - *Codes:* S7 made-up codes only; S8 the words on the slips.
+  - *Staff:* S9 retiring usernames and keys; S10 switching someone off; S11 safeguards for admins; S12 a teacher who becomes a leader or an admin.
+  - *Settings, deadlines and groups:* S13 deadlines that have already passed; S14 teachers' own groups; S15 the names for the group permissions and the school's switch.
+  - *Proposed for retirement:* T1 the book question days; T2 the public list of names at sign-in; T3 "Copy my name-picker lists"; T4 the limits of 80 accounts and 40 holidays.
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
