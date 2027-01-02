@@ -1157,7 +1157,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **2. After a dismissal, openings count as being there only from the next school day.** The exception: if the teacher sets the lesson or presses "Mark as taught" that same day, openings count from that moment. Reloading the page on the day of the dismissal, before either, doesn't count. This replaces "since the dismissal" in D2 and C.
 - **3. Undo for "Don't count it" stays available until "Mark as taught" is pressed,** even after the class has been noticed in the lesson on a later day. It puts everything back as if the button had never been pressed: the lesson keeps its original date, and the later noticing adds nothing of its own.
 
-**Cases settled with the standing rules** (2 Jan 2027, seventh round). J can overrule any of them.
+**Cases settled with the standing rules** (2 Jan 2027, seventh round). J can overrule any of them. **J agreed case f as built** (2 Jan 2027): hand-ins made later on the day of a dismissal, before the lesson is set, don't count towards "more than half the class". It matches point 2, because openings that day don't count either. The students' finished work still counts as complete (case b).
 
 | | Case | What happens | Rule |
 |---|---|---|---|
@@ -1166,7 +1166,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 | c | They'd handed it in, and open it again after the new deadline | The check at the class's deadline stands. They get no later deadline of their own | 1 and 2 |
 | d | The lesson counts again with no deadline (on paper, or a class with no due dates) | What they'd handed in is checked as soon as the lesson counts, as a hand-in is in any lesson | 2 |
 | e | Once the lesson counts again, a member of staff hands in for a student what they did by mistake | It counts as handed in, and the student as there, as in any lesson | 2 |
-| f | The class hands it in on the day of the dismissal, after it, and the teacher sets it later | Those don't count towards "more than half the class". Hand-ins count from when openings do | 1 |
+| f | The class hands it in on the day of the dismissal, after it, and the teacher sets it later | Those don't count towards "more than half the class". Hand-ins count from when openings do. **Agreed** (J, 2 Jan 2027) | 1 |
 | g | The lesson was handed in again by more than half the class, not noticed live | Undo is still available, and takes that away too | 3 |
 | h | The teacher says "Here" or "Absent" about the later lesson, then presses Undo | What they'd said about the first one comes back | 3 |
 | i | The class is noticed again, and the teacher changes the lesson to "Done on paper" or back | That isn't pressing "Mark as taught", so Undo is still available, and the change goes | 3 |
@@ -1192,6 +1192,17 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 | Sign-in page | The front door (step 7) |
 | Leaders and school admins see the teacher Home, for the classes they teach, with a line saying theirs isn't designed | Leader Home and school admin |
 | "[Name]" | The product name |
+
+## Step 6c: the school admin's work, server side (started 2 Jan 2027)
+**J's instruction** (2 Jan 2027): the inventory and questions go to J before anything that isn't a plain "kept" is built. The inventory is `platform/sites/INVENTORY_ADMIN.md`. Its 15 questions and 4 proposed retirements are under Open.
+
+**Built** (facts, not new decisions: each of these was already agreed, and works as today)
+- **School hours and parent access:** any staff can see them, and only the school admin changes them (16 Dec 2026). Every change is recorded with who and when.
+- **Permissions:** given by role or by person, and the person's own wins (16 Dec 2026). The admin always has them all. One can't be given once the company has locked every setting it's for.
+- **A class's level, and each student's own:** changed by the class's teachers and the school admin. Leaders can look. A student's is for the subject, so it goes with them to their other classes in it (27 Dec 2026). What was already due is checked at the level they had, finished lessons stay finished, and unfinished ones are judged again.
+- **No screens yet,** and no database migration.
+
+**For step 7:** the company can lock any setting (16 Dec 2026), but not parent access yet, because signing in doesn't look for a lock. The console's part adds it.
 
 ## Outstanding work (retired): where each part goes (J, 29–30 Dec 2026)
 Today's `src/outstanding.js` holds all of these:
@@ -1264,6 +1275,12 @@ Open questions for J:
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. The server side of "Don't count it" and its Undo is ready (1 and 2 Jan 2027). See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
+- **Step 6c, the school admin's work** (2 Jan 2027). Fifteen questions, each with a recommendation, in `platform/sites/INVENTORY_ADMIN.md`:
+  - *Classes and students:* S1 saving one student at a time; S2 "Take out of this class" and "Left the school"; S3 two students with the same name; S4 who can add a student who's already in the school; S5 closing a class; S6 a new school year.
+  - *Codes:* S7 made-up codes only; S8 the words on the slips.
+  - *Staff:* S9 retiring usernames and keys; S10 switching someone off; S11 safeguards for admins; S12 a teacher who becomes a leader or an admin.
+  - *Settings, deadlines and groups:* S13 deadlines that have already passed; S14 teachers' own groups; S15 the names for the group permissions and the school's switch.
+  - *Proposed for retirement:* T1 the book question days; T2 the public list of names at sign-in; T3 "Copy my name-picker lists"; T4 the limits of 80 accounts and 40 holidays.
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".

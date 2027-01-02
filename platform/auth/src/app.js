@@ -24,6 +24,8 @@ import * as boards from "./boards.js";
 import * as leaving from "./leaving.js";
 import * as home from "./home.js";
 import * as notes from "./notes.js";
+import * as levels from "./levels.js";
+import * as permissions from "./permissions.js";
 
 export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
   const school = { db, auth, files, live, now };
@@ -71,6 +73,13 @@ export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
     "/do-now/retaught": schoolRequest(school, doNow.retaught, { post: true }),
     "/do-now/settings": schoolRequest(school, settings.doNowView),
     "/do-now/settings/change": schoolRequest(school, settings.doNowChange, { post: true }),
+    "/school/settings": schoolRequest(school, settings.schoolView),
+    "/school/settings/change": schoolRequest(school, settings.schoolChange, { post: true }),
+    "/permissions": schoolRequest(school, permissions.view),
+    "/permissions/change": schoolRequest(school, permissions.change, { post: true }),
+    "/levels": schoolRequest(school, levels.view),
+    "/levels/class": schoolRequest(school, levels.changeClass, { post: true }),
+    "/levels/students": schoolRequest(school, levels.changeStudents, { post: true }),
     "/test/units": schoolRequest(school, tests.units),
     "/test/start": schoolRequest(school, tests.start, { post: true }),
     "/test/save": schoolRequest(school, tests.save, { post: true }),

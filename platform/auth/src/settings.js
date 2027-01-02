@@ -10,6 +10,7 @@ const percent = (lowest) => (v) => (Number.isInteger(v) && v >= lowest && v <= 1
 
 // scopes: who can change it besides the company: the school admin ("school"), and staff for a class ("class")
 // read: the value if it's a good one, otherwise undefined
+// good: what a new value must be too, where read puts right an old one. none: the value with no company default
 // permission: what the class's teachers need. Every key of one group is viewed and changed together.
 const yesNo = (v) => (typeof v === "boolean" ? v : undefined);
 // School hours, day by day, as today's setting keeps them: { 1 (Monday) to 5: ["08:30", "15:30"], or [] for closed }. A day
@@ -17,8 +18,9 @@ const yesNo = (v) => (typeof v === "boolean" ? v : undefined);
 const DAY_HOURS = ["08:30", "15:30"], time = (v) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const dayHours = (d) => (!Array.isArray(d) ? DAY_HOURS : !d.length ? [] : d.length === 2 && d.every(time) && d[0] < d[1] ? d : DAY_HOURS);
 const schoolHours = (v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, dayHours(v[d])])) : undefined);
+const goodHours = (v) => !!v && typeof v === "object" && Object.keys(v).join() === "1,2,3,4,5" && Object.values(v).every((d) => Array.isArray(d) && (!d.length || (d.length === 2 && d.every(time) && d[0] < d[1])));
 const SETTINGS = {
-  level: { scopes: [], read: (v) => (["0", "1", "2", "3"].includes(String(v)) ? Number(v) : undefined) }, // a class's level: changed on the class's own screen (step 6)
+  level: { scopes: [], read: (v) => (["0", "1", "2", "3"].includes(String(v)) ? Number(v) : undefined) }, // a class's level: changed in levels.js
   doneGreen: { scopes: ["school", "class"], read: percent(10) },
   doneYellow: { scopes: ["school", "class"], read: percent(10) },
   doneRed: { scopes: ["school", "class"], read: percent(10) },
@@ -31,8 +33,10 @@ const SETTINGS = {
   gapStays: { group: "gap", scopes: ["school", "class"], read: yesNo },
   // a class's automatic due dates: changed on the class's own screen (step 6), like its level
   due: { group: "due", scopes: [], read: (v) => (v === "monday" || v === "none" ? v : undefined) },
-  // the school's hours: changed on the school's own settings screen (step 6)
-  hours: { group: "hours", scopes: ["school"], read: schoolHours },
+  // the school's own (step 6c). parentOn: whether parents can sign in. The sign-in functions in the database read it too, and
+  // stop a parent at their next request once it's off. It has no company default or lock yet: the console (step 7) brings them
+  hours: { group: "school", scopes: ["school"], read: schoolHours, good: goodHours },
+  parentOn: { group: "school", scopes: ["school"], read: yesNo, none: false },
   // a class's Do Now (part 6). dnMode: the one it usually has. dnThr: the percent wrong first time that makes a class mistake
   dnMode: { group: "donow", scopes: ["class"], read: (v) => (MODES.includes(v) ? v : undefined) },
   dnThr: { group: "donow", scopes: ["class"], read: percent(5) },
@@ -46,9 +50,11 @@ const GROUPS = {
   completion: { permission: "set:completion", after: (t, cls) => settle(t, { cls: cls?.id }) },
   gap: { permission: "set:gap" }, // it applies the next time work is checked (J, 25 Dec 2026)
   live: { permission: null }, // the school admin only: it has no class scope
+  school: { permission: null }, // the same
   donow: { permission: null }, // any of the class's teachers, as today. It applies to the next Do Now that's made
 };
 const keysOf = (group) => Object.keys(SETTINGS).filter((k) => (SETTINGS[k].group || "completion") === group);
+export const changeableIn = (group) => keysOf(group).filter((k) => SETTINGS[k].scopes.length);
 export const COMPLETION = keysOf("completion");
 const ALL = Object.keys(SETTINGS);
 
@@ -62,13 +68,13 @@ function chain({ company, own }, key, classId) {
   const read = (row) => (row ? SETTINGS[key].read(row.value) : undefined);
   const co = company.find((r) => r.key === key);
   const from = {
-    company: read(co),
+    company: read(co) ?? SETTINGS[key].none,
     school: read(own.find((r) => r.key === key && r.scope === "school")),
     class: classId ? read(own.find((r) => r.key === key && r.scope === "class" && r.class_id === classId)) : undefined,
   };
   if (from.company === undefined) throw new Error(`company_settings has no good default for ${key}`);
-  const which = co.locked ? "company" : ["class", "school", "company"].find((w) => from[w] !== undefined);
-  return { value: from[which], from: which, locked: co.locked, at: from };
+  const which = co?.locked ? "company" : ["class", "school", "company"].find((w) => from[w] !== undefined);
+  return { value: from[which], from: which, locked: !!co?.locked, at: from };
 }
 
 // (class id or null) -> the settings that apply there: { level, doneGreen, ... gapF, gapStays, due }
@@ -122,6 +128,18 @@ export const view = (t) => viewGroup(t, "completion");
 export const gapView = (t) => viewGroup(t, "gap");
 export const doNowView = (t) => viewGroup(t, "donow");
 export const liveView = (t) => viewGroup(t, "live");
+export const schoolView = (t) => viewGroup(t, "school");
+
+// puts one value in the school's settings (classId null) or a class's, or takes it out (null). The database records it
+export async function store(db, classId, key, value) {
+  const scope = classId ? "class" : "school";
+  if (value === null) return db.query("delete from settings where scope = $1 and class_id is not distinct from $2 and key = $3", [scope, classId, key]);
+  return db.query(
+    `insert into settings (school_id, scope, class_id, key, value) values (app_school_id(), $1, $2, $3, $4)
+     on conflict (school_id, scope, class_id, staff_id, key) do update set value = excluded.value`, [scope, classId, key, JSON.stringify(value)]);
+}
+// which of these settings the company has locked
+export const lockedIn = async (db, keys) => (await db.query("select key from company_settings where key = any($1) and locked", [keys])).rows.map((r) => r.key);
 
 // The school admin for the school; for a class, the school admin or the class's teachers with the group's permission
 // ("set:completion", or "set:gap" for Mind the Gap; Do Now needs none, and is set class by class).
@@ -130,27 +148,21 @@ export const liveView = (t) => viewGroup(t, "live");
 // Mind the Gap setting applies the next time work is checked.
 async function changeGroup(t, group) {
   const { ctx, db, input } = t;
-  const keys = keysOf(group), changeable = keys.filter((k) => SETTINGS[k].scopes.length);
+  const keys = keysOf(group), changeable = changeableIn(group);
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
   const cls = input.cls === undefined || input.cls === null ? null : await classTaughtBy(t, input.cls);
   if (cls) { if (GROUPS[group].permission) await mayFor(t, GROUPS[group].permission); } else if (ctx.role !== "admin") throw new Refused(403, "not-allowed");
   const scope = cls ? "class" : "school";
   const values = input.values && typeof input.values === "object" && !Array.isArray(input.values) ? Object.entries(input.values) : [];
   if (!values.length) throw new Refused(400, "values");
-  const locked = (await db.query("select key from company_settings where key = any($1) and locked", [changeable])).rows.map((r) => r.key);
+  const locked = await lockedIn(db, changeable);
   for (const [key, value] of values) {
     if (!keys.includes(key)) throw new Refused(400, "setting");
     if (!changeable.includes(key)) throw new Refused(403, "company-only");
     if (!SETTINGS[key].scopes.includes(scope)) throw new Refused(403, `${SETTINGS[key].scopes[0]}-only`);
     if (locked.includes(key)) throw new Refused(403, "locked");
-    if (value === null) {
-      await db.query("delete from settings where scope = $1 and class_id is not distinct from $2 and key = $3", [scope, cls?.id ?? null, key]);
-      continue;
-    }
-    if (SETTINGS[key].read(value) === undefined) throw new Refused(400, "value");
-    await db.query(
-      `insert into settings (school_id, scope, class_id, key, value) values (app_school_id(), $1, $2, $3, $4)
-       on conflict (school_id, scope, class_id, staff_id, key) do update set value = excluded.value`, [scope, cls?.id ?? null, key, JSON.stringify(value)]);
+    if (value !== null && (SETTINGS[key].read(value) === undefined || SETTINGS[key].good?.(value) === false)) throw new Refused(400, "value");
+    await store(db, cls?.id ?? null, key, value);
   }
   await GROUPS[group].after?.(t, cls);
   return viewGroup(t, group);
@@ -159,3 +171,4 @@ export const change = (t) => changeGroup(t, "completion");
 export const gapChange = (t) => changeGroup(t, "gap");
 export const doNowChange = (t) => changeGroup(t, "donow");
 export const liveChange = (t) => changeGroup(t, "live");
+export const schoolChange = (t) => changeGroup(t, "school");
