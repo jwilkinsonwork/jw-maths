@@ -1157,7 +1157,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **2. After a dismissal, openings count as being there only from the next school day.** The exception: if the teacher sets the lesson or presses "Mark as taught" that same day, openings count from that moment. Reloading the page on the day of the dismissal, before either, doesn't count. This replaces "since the dismissal" in D2 and C.
 - **3. Undo for "Don't count it" stays available until "Mark as taught" is pressed,** even after the class has been noticed in the lesson on a later day. It puts everything back as if the button had never been pressed: the lesson keeps its original date, and the later noticing adds nothing of its own.
 
-**Cases settled with the standing rules** (2 Jan 2027, seventh round). J can overrule any of them.
+**Cases settled with the standing rules** (2 Jan 2027, seventh round). J can overrule any of them. **J agreed case f as built** (2 Jan 2027): hand-ins made later on the day of a dismissal, before the lesson is set, don't count towards "more than half the class". It matches point 2, because openings that day don't count either. The students' finished work still counts as complete (case b).
 
 | | Case | What happens | Rule |
 |---|---|---|---|
@@ -1166,7 +1166,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 | c | They'd handed it in, and open it again after the new deadline | The check at the class's deadline stands. They get no later deadline of their own | 1 and 2 |
 | d | The lesson counts again with no deadline (on paper, or a class with no due dates) | What they'd handed in is checked as soon as the lesson counts, as a hand-in is in any lesson | 2 |
 | e | Once the lesson counts again, a member of staff hands in for a student what they did by mistake | It counts as handed in, and the student as there, as in any lesson | 2 |
-| f | The class hands it in on the day of the dismissal, after it, and the teacher sets it later | Those don't count towards "more than half the class". Hand-ins count from when openings do | 1 |
+| f | The class hands it in on the day of the dismissal, after it, and the teacher sets it later | Those don't count towards "more than half the class". Hand-ins count from when openings do. **Agreed** (J, 2 Jan 2027) | 1 |
 | g | The lesson was handed in again by more than half the class, not noticed live | Undo is still available, and takes that away too | 3 |
 | h | The teacher says "Here" or "Absent" about the later lesson, then presses Undo | What they'd said about the first one comes back | 3 |
 | i | The class is noticed again, and the teacher changes the lesson to "Done on paper" or back | That isn't pressing "Mark as taught", so Undo is still available, and the change goes | 3 |
