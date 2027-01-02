@@ -285,7 +285,7 @@ test("the Do Now dates that lesson from the press, whatever work was left by mis
 
 test("\"Next lesson\": a class whose only lesson was dismissed hasn't been taught anything yet", async () => {
   await sql("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, 'MA-Y7-U9-L1', $2, 'live')", [made.classes["7B"], day(1)]);
-  await sql("insert into not_counted (school_id, class_id, lesson_id) values ('testa', $1, 'MA-Y7-U9-L1')", [made.classes["7B"]]);
+  await sql("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, 'MA-Y7-U9-L1', $2)", [made.classes["7B"], day(1, 1)]);
   const c = await card("five", "7B"); assert.deepEqual([c.last, c.next], [null, null]);
   await sql("delete from taught where class_id = $1", [made.classes["7B"]]); await sql("delete from not_counted");
 });
@@ -302,7 +302,7 @@ test("work missing, with no deadline: a dismissed lesson isn't the next lesson t
 test("a dismissed lesson isn't gone by when nothing is due yet, or nothing else has been taught, unless there's nothing else at all", async () => {
   const cls = made.classes["7B"], [one] = made.students["7B"], on = async () => (await card("five", "7B")).support.unit;
   const taughtTo = (lesson, at) => sql("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, 'live')", [cls, lesson, at]);
-  await taughtTo("MA-Y7-U9-L1", day(1)); await sql("insert into not_counted (school_id, class_id, lesson_id) values ('testa', $1, 'MA-Y7-U9-L1')", [cls]);
+  await taughtTo("MA-Y7-U9-L1", day(1)); await sql("insert into not_counted (school_id, class_id, lesson_id, at) values ('testa', $1, 'MA-Y7-U9-L1', $2)", [cls, day(1, 1)]);
   assert.equal(await on(), "Unit 9", "there's nothing else");
   await sql("insert into handins (school_id, student_id, class_id, lesson_id, unit, draft, handed_in_at) values ('testa', $1, $2, 'MA-Y7-U1-L1', 'MA-Y7-U1', true, $3)", [one.id, cls, day(1)]);
   assert.equal(await on(), "Unit 1", "work in another unit");

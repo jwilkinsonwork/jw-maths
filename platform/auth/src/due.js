@@ -30,8 +30,9 @@ const isDay = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 // ---------- a lesson marked "Don't count it" (J, 1 Jan 2027) ----------
 // Whatever said it was taught before that was the mistake, so it's passed over. It counts as taught again, from then, when:
 //   a teacher marks it as taught; or
-//   a teacher has set it since (so it's like any set lesson that hasn't been taught yet), and it's then noticed live or handed in
-//     by more than half the class.
+//   it's noticed live on a later day than it was dismissed. Never that day, when the class may still be in it by mistake; or
+//   a teacher has set it since (so it's like any set lesson that hasn't been taught yet), and it's then noticed live, that day too,
+//     or handed in by more than half the class.
 // The "Don't count it" is kept, so taking "Mark as taught" back is all that its Undo has to do. For a lesson a teacher had already
 // set it does nothing: that counts whatever is pressed (step 4).
 // These go in queries. Each x, y... is a row's name there, with a class_id, a lesson_id and a time (at): a row of taught, or any other
@@ -40,17 +41,22 @@ const SAME = (a, b) => `${a}.class_id = ${b}.class_id and upper(${a}.lesson_id) 
 const ALREADY_SET = (n) => `exists (select 1 from set_lessons had where ${SAME("had", n)} and had.set_at <= ${n}.at)`;
 const SET_SINCE = (n, by = "") => `exists (select 1 from set_lessons later where ${SAME("later", n)} and later.set_at > ${n}.at ${by && `and later.set_at <= ${by}`})`;
 const PRESSED_SINCE = (n, by = "") => `exists (select 1 from taught tap where ${SAME("tap", n)} and tap.how = 'button' and tap.at > ${n}.at ${by && `and tap.at <= ${by}`})`;
+const DAY_OF = (at) => `(${at} at time zone 'Europe/London')::date`;
+const NOTICED_SINCE = (n, by = "") => `exists (select 1 from taught seen where ${SAME("seen", n)} and seen.how = 'live' and ${DAY_OF("seen.at")} > ${DAY_OF(`${n}.at`)} ${by && `and seen.at <= ${by}`})`;
+// Has this "Don't count it" been overtaken, by this time? n: its row
+export const OVERTAKEN = (n, by = "", { press = true } = {}) => `(${SET_SINCE(n, by)} or ${NOTICED_SINCE(n, by)} ${press ? `or ${PRESSED_SINCE(n, by)}` : ""})`;
 // Does this count, as the lesson stands? press: false leaves out "Mark as taught": would it still count if that was taken back?
-export const COUNTS = (x, { press = true } = {}) => `not exists (select 1 from not_counted gone where ${SAME("gone", x)} and not ${ALREADY_SET("gone")}
-  and not ${SET_SINCE("gone", `${x}.at`)} ${press ? `and not ${PRESSED_SINCE("gone", `${x}.at`)}` : ""})`;
+export const COUNTS = (x, { press = true } = {}) => `not exists (select 1 from not_counted gone where ${SAME("gone", x)} and not ${ALREADY_SET("gone")} and not ${OVERTAKEN("gone", `${x}.at`, { press })})`;
 
 // The last time a class marked this lesson "Don't count it", if it did anything. cls and lesson: as the query has them
 const LATEST = (what, cls, lesson) => `(select ${what} from not_counted gone where gone.class_id = ${cls} and upper(gone.lesson_id) = ${lesson} and not ${ALREADY_SET("gone")} order by gone.at desc limit 1)`;
 export const DISMISSED_AT = (cls, lesson) => LATEST("gone.at", cls, lesson);
 export const DISMISSED_BY = (cls, lesson) => LATEST("gone.id", cls, lesson); // the row itself
-// Is it still dismissed: not marked as taught since, and not set at all?
-export const IS_DISMISSED = (cls, lesson) => `exists (select 1 from not_counted gone where gone.class_id = ${cls} and upper(gone.lesson_id) = ${lesson}
-  and not ${PRESSED_SINCE("gone")} and not ${ALREADY_SET("gone")} and not ${SET_SINCE("gone")})`;
+// Is it still dismissed: not marked as taught or noticed since, and not set at all?
+const STILL = (cls, lesson, too = "") => `exists (select 1 from not_counted gone where gone.class_id = ${cls} and upper(gone.lesson_id) = ${lesson} ${too} and not ${ALREADY_SET("gone")} and not ${OVERTAKEN("gone")})`;
+export const IS_DISMISSED = (cls, lesson) => STILL(cls, lesson);
+// and was that today? Then it can't be noticed yet (J, 1 Jan 2027, sixth round). now: this moment
+export const DISMISSED_TODAY = (cls, lesson, now) => STILL(cls, lesson, `and ${DAY_OF("gone.at")} >= ${DAY_OF(`${now}::timestamptz`)}`);
 // Has nothing said it was taught since? So it's still dismissed, or it's been set and not taught yet
 export const NOT_TAUGHT_SINCE = (cls, lesson) => `(${DISMISSED_AT(cls, lesson)} is not null and not exists (select 1 from taught sign where sign.class_id = ${cls} and upper(sign.lesson_id) = ${lesson} and ${COUNTS("sign")}))`;
 

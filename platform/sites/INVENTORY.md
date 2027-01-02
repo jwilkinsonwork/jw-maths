@@ -74,7 +74,7 @@ A student who's excused from that lesson is left out for it.
 
 **Left out of work missing** (J, 31 Dec 2026):
 - a lesson done on paper, for the whole class;
-- a lesson marked "Don't count it", for the whole class. It counts again once a teacher presses "Mark as taught". If a teacher sets it instead, it counts once it's been noticed live or handed in by more than half the class since (J, 1 Jan 2027);
+- a lesson marked "Don't count it", for the whole class. It counts again once a teacher presses "Mark as taught", or once it's noticed live from the next school day on. If a teacher sets it instead, it counts once it's been noticed live or handed in by more than half the class since (J, 1 Jan 2027);
 - a lesson taught before the student joined the class, for that student.
 
 **Which lessons:** one unit's. The count stays on the old unit until the new unit's first lesson is due (J, 31 Dec 2026). In full:
@@ -172,9 +172,11 @@ J added the rest on 1 Jan 2027. Where each one shows:
 | **D3. Mind the Gap** | The topics it added come off, unless the student has started them or another lesson added them too. Totals go down, and no message says why | Design: student page; class page, Mind the Gap tab |
 | **D4. Other Do Nows** | It's left out. Deliberately different from today, where it's still recapped | The lesson page; Class analysis |
 | **"Mark as taught" later** | It counts again, from the press. Undo dismisses it again | The live lesson, once built |
+| **Noticed live later** | From the school day after it was dismissed, in school hours, it can be noticed again by itself. Its date, its deadline and the question about who was absent come from that day. Never on the day it was dismissed, unless it's been set or marked as taught | Home; the lesson page; the live lesson, once built |
+| **Work handed in before it was dismissed** | Kept, and still complete if it was finished. It isn't missing. It reaches Mind the Gap only if the student opens the lesson again or is marked "Here" (to confirm) | Home; Design: student page; class page |
 | **Set by a teacher later** | It's like any set lesson that hasn't been taught yet. It counts as taught from when it's noticed live again, marked as taught, or handed in by more than half the class | Home; the lesson page; Design: class page, Set work tab |
-| **Its own Undo** (new: today's button has none) | Everything goes back as if it had never been pressed: who had opened it, the Mind the Gap topics and their progress, and the Do Now. What's been done since is kept. It's there until the lesson has been taught since | Wherever "Don't count it" goes (open) |
-| **Dismissed on today's site, before the switch-over** | It comes over as dismissed. The import report lists each one for J to check | The import report |
+| **Its own Undo** (new: today's button has none) | Everything goes back as if it had never been pressed: who had opened it, the Mind the Gap topics and their progress, and the Do Now, unless somebody has answered the newer one. What's been done since is kept. It's there until the lesson has been taught since | Wherever "Don't count it" goes (open) |
+| **Dismissed on today's site, before the switch-over** | It comes over as dismissed. The import report lists each one for J to check, and says if it was noticed again on a later day, so that it counts | The import report |
 
 **Checked by** `platform/auth/test/dismissed.test.js`, `taught.test.js`, `home.test.js`, `do_now_codegs.test.js` beside today's code, and `platform/db/test/import_settings.test.js`.
 

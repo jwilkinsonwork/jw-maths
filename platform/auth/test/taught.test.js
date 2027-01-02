@@ -432,6 +432,21 @@ test("a dismissed lesson that a teacher has set is noticed again, but not from p
   await t.admin.query("delete from not_counted"); await t.admin.query("delete from lesson_checks");
 });
 
+// and once the day it was dismissed is over, with nothing set (sixth round)
+test("a dismissed lesson that nobody has set is noticed again the next day, not the same day", async () => {
+  await t.admin.query("delete from lesson_checks");
+  const loads = (...who) => Promise.all(who.map((i) => pupils[i].api("/lesson/load", { lesson: L })));
+  const view = async () => (await p.teacher.api("/taught/lesson", { cls: c8, lesson: L })).json;
+  await loads(1, 2, 3, 4); await opens(1, 2, 3, 4); assert.deepEqual(await notice(), yes());
+  at("2027-01-12T10:10:00Z"); assert.equal((await p.teacher.api("/taught/dont-count", { cls: c8, lesson: L, dismissed: true })).status, 200);
+  await loads(1, 2, 3, 4, 5, 6); await opens(1, 2, 3, 4, 5, 6); await screen("teacher", c8); assert.deepEqual(await notice(), [], "all six have opened it again, and their teacher is showing it");
+  at("2027-01-13T10:00:00Z"); await loads(1, 2); await opens(1, 2); assert.deepEqual(await notice(), [], "two of the six");
+  await loads(3); await opens(3); await screen("teacher", c8); assert.deepEqual(await notice(), yes(), "three, with their teacher's live screen open");
+  const r = await view(); assert.deepEqual([r.taught, r.due], [{ at: "2027-01-13T10:00:00.000Z", how: "live" }, { at: "2027-01-18T08:00:00.000Z", kind: "automatic" }]);
+  assert.deepEqual([await notice(), (await taught()).length], [[], 2], "only once");
+  await t.admin.query("delete from not_counted"); await t.admin.query("delete from lesson_checks");
+});
+
 test("the button: the class's teachers and the school admin only, for a real lesson", async () => {
   const no = async (who, body, status, error) => { const r = await tap(who, true, body); assert.deepEqual([r.status, r.json.error], [status, error], `${who} ${JSON.stringify(body)}`); };
   await no("leader", {}, 403, "not-your-class");
