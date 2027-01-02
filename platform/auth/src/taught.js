@@ -8,12 +8,12 @@
 // students who never opened it, unless their own tap is the only thing that says it was taught (attendance.js). So each of
 // the three is recorded even when the teacher has already tapped.
 // A lesson marked "Don't count it" can be noticed again from the next school day, or as soon as it's been set or marked as taught.
-// Only opening it since it was dismissed counts (J, 1 Jan 2027; due.js says what counts).
+// Only opening it since then counts (J, 1 and 2 Jan 2027; due.js says what counts, and from when).
 import { Refused } from "./requests.js";
 import { classTaughtBy, HAS_LEFT } from "./access.js";
 import { lessonId } from "./lessons.js";
 import { settingsFor } from "./settings.js";
-import { holidaysOf, lockTaught, COUNTS, DISMISSED_AT, DISMISSED_TODAY } from "./due.js";
+import { holidaysOf, lockTaught, COUNTS, DISMISSED_TODAY, OPENS_FROM } from "./due.js";
 import { settleChecks } from "./checks.js";
 import { namesIn } from "./classes.js";
 import { lessonOf } from "./attendance.js";
@@ -62,11 +62,11 @@ async function noticeIn({ db, live, now }, school) {
 async function openLessons(q, at) {
   if (!inSchoolHours(at, (await settingsFor(q, []))(null).hours, await holidaysOf(q))) return [];
   const rows = (await q.query(
-    `select v.class_id as cls, upper(v.lesson_id) as lesson, o.off is not null as again, array_agg(distinct v.student_id) as opened, coalesce(array_agg(distinct v.student_id) filter (where v.cant_connect_at is not null), '{}') as cant
-       from lesson_visits v cross join lateral (select ${DISMISSED_AT("v.class_id", "upper(v.lesson_id)")} as off) o
+    `select v.class_id as cls, upper(v.lesson_id) as lesson, o.opens is not null as again, array_agg(distinct v.student_id) as opened, coalesce(array_agg(distinct v.student_id) filter (where v.cant_connect_at is not null), '{}') as cant
+       from lesson_visits v cross join lateral (select ${OPENS_FROM("v.class_id", "upper(v.lesson_id)")} as opens) o
       where v.class_id is not null and v.left_at is null and v.seen_at >= $1 and not ${DISMISSED_TODAY("v.class_id", "upper(v.lesson_id)", "$2")}
         and not exists (select 1 from taught y where y.class_id = v.class_id and upper(y.lesson_id) = upper(v.lesson_id) and y.how = 'live' and ${COUNTS("y")})
-        and (o.off is null or v.started_at >= o.off or exists (select 1 from lesson_checks k where k.student_id = v.student_id and k.lesson_id = upper(v.lesson_id) and k.opened_at >= o.off))
+        and (o.opens is null or v.started_at >= o.opens or exists (select 1 from lesson_checks k where k.student_id = v.student_id and k.lesson_id = upper(v.lesson_id) and k.opened_at >= o.opens))
       group by 1, 2, 3`,
     [date(lastMidnight(at)), date(at)])).rows;
   if (!rows.length) return [];

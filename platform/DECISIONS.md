@@ -1111,7 +1111,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 
 **J's decisions of 1 Jan 2027, fifth round: setting a dismissed lesson, its Undo, and old dismissals**
 - **Lessons marked "Don't count it" before the switch-over are imported as dismissed,** not archived. This changes the 21 Dec mapping for those rows only. The import report lists every one it brings over, with its class, lesson, the date it was pressed and who pressed it, so J can check each. *Reason:* today's button takes a lesson the site noticed by itself out of the set-work list, so it does the same job as the new one. Some may have been pressed for a lesson that really was taught.
-- **A dismissed lesson that a teacher then sets is like any set lesson that hasn't been taught yet.** It counts as taught, and is dated from that moment, when it's noticed live again (only openings since the dismissal count, as D2), marked as taught, or handed in by more than half the class. Until then it doesn't count for "Last taught", "Next lesson", the Do Now or "Students to support". So a dismissed lesson can be noticed live again.
+- **A dismissed lesson that a teacher then sets is like any set lesson that hasn't been taught yet.** It counts as taught, and is dated from that moment, when it's noticed live again (only openings since the dismissal count, as D2; from when exactly was settled in the seventh round), marked as taught, or handed in by more than half the class. Until then it doesn't count for "Last taught", "Next lesson", the Do Now or "Students to support". So a dismissed lesson can be noticed live again.
 - **Three details of D1 to D4 are agreed as built:** a topic is "started" once the student has answered a question on it; work handed in while a lesson is dismissed adds nothing to Mind the Gap unless the lesson counts again; nobody is told when a topic comes off.
 - **"Don't count it" has its own Undo.** It puts everything back as if the button had never been pressed, including who had opened the lesson, any Mind the Gap topics it took off (and their progress), and the Do Now. The server side is built now. The button and its screen wait for the open decision on where "Don't count it" goes.
 - **D1 follows the same rule as any lesson's Do Now.** J asked for this to be checked. It already did, so nothing changed: a class's Do Now is made the first time one of its students or its teacher opens the lesson, at any time of day and at home too, and it's the same for the whole class (step 4, part 6).
@@ -1121,14 +1121,14 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 - **Set and not taught yet.** In the made-up school, 8A's card goes on saying "Last taught: Unit 5, Lesson 5", and offers Unit 5, Lesson 6 next, until one of the three happens. Undoing "Mark as taught" puts the lesson back to set, and not taught yet.
 - **Handed in by more than half the class:** only hand-ins since the dismissal count. If there were enough before the lesson was set, it counts from when it was set.
 - **A dismissed lesson nobody has set or marked as taught isn't noticed live.** Otherwise a class still in the lesson opened by mistake would undo the dismissal within a minute. (Changed in the sixth round: from the next school day it can be.)
-- **Undo is there until the lesson has been taught since** (see Open for one noticed live). If the teacher has pressed "Mark as taught", they undo that first. So each Undo only undoes its own button.
+- **Undo is there until the lesson has been taught since.** (Changed in the seventh round: until "Mark as taught" is pressed.) If the teacher has pressed "Mark as taught", they undo that first. So each Undo only undoes its own button.
 - **Undo keeps what's been done since.** A student who has carried on with a topic stays where they've got to, and work handed in since counts. A deadline that passed while the lesson was dismissed counts too.
 - **Undo and the Do Now.** The old one comes back, and any new one made since goes, with the answers to it, as when a teacher switches the Do Now. (Changed in the sixth round: if anybody has answered the new one, it stays.) If the teacher has switched it since, their choice stays. Other lessons' Do Nows that were made in the meantime stay as they are.
 - **Who can press it, and Undo it:** the class's teachers and the school admin, as with "Mark as taught". As today, it's only for a lesson that counted by itself, not for one a teacher set.
 - **A fault from PR 17, found by these tests and fixed.** While any lesson in the school was still dismissed, a different one that had been marked as taught again sent nobody to Mind the Gap at its deadline.
 
 **J's decisions of 1 Jan 2027, sixth round: a dismissed lesson noticed live again, and Undo's Do Now**
-- **Agreed as built (A and B):** "Here" and "Absent" marks from the mistaken opening don't count for the real lesson. Only hand-ins made after the dismissal count towards "more than half the class".
+- **Agreed as built (A and B):** "Here" and "Absent" marks from the mistaken opening don't count for the real lesson. Only hand-ins made after the dismissal count towards "more than half the class" (since the seventh round, not the ones from later that same day: case f there).
 - **C. A dismissed lesson that nobody has set or marked as taught can be noticed live again from the school day after the day it was dismissed:** in school hours, not in a holiday, and only openings since the dismissal count (D2). On the day of the dismissal it's never noticed, so a class still sitting in the mistaken lesson can't undo it. This replaces the fifth round's "isn't noticed live".
   - For example, 8A are still in Unit 9, Lesson 1 when it's dismissed on a Monday, and it isn't noticed that day. When they're taught it on a later day it's noticed, and its date, its deadline and the question about who was absent all come from that day.
 - **D. Undo on "Don't count it" brings the old Do Now back only if nobody has answered the newer one.** If anyone has, the newer one stays, with its answers, and the old one doesn't come back. A Do Now the teacher chose always stays.
@@ -1136,7 +1136,7 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 **How it was built** (facts, not new decisions; what J hasn't confirmed is under Open)
 - **Set or marked as taught on the day it was dismissed,** the lesson can still be noticed live that day (fifth round). Only one that nobody has set or marked waits for the next school day.
 - **Handed in by more than half the class** still doesn't bring back a dismissed lesson that nobody has set, marked as taught or been noticed in. J's rule is only about being noticed.
-- **Noticed live on a later day, the lesson is taught whatever else is pressed,** as any lesson is. So if the teacher had also pressed "Mark as taught", undoing that no longer dismisses it. "Don't count it" can be pressed again, and its Undo then goes back to the lesson as it was noticed.
+- **Noticed live on a later day, the lesson is taught whatever else is pressed,** as any lesson is. So if the teacher had also pressed "Mark as taught", undoing that no longer dismisses it. "Don't count it" can be pressed again, and its Undo then goes back to the lesson as it was noticed. (Since the seventh round, the first one can be undone after that too.)
 - **What counts as answering the newer Do Now:** an answer in a student's saved work, first saved after that Do Now was made. An answer to the old one doesn't count, nor does one the student has cleared. An answer that hasn't reached the server yet can't be seen.
 - **The rest of what Undo puts back** is the same whichever Do Now the lesson ends up with. The tests compare it row by row for the whole class, both ways.
 - **Import.** The report now also says if today's site noticed a dismissed lesson live on a later day, so that it counts as taught from then. And it asks J to check that each lesson wasn't taught "then or since", because today's site writes down only the first time it notices a lesson.
@@ -1144,7 +1144,41 @@ Built in `platform/sites/`. How to run, test and update it: `platform/sites/READ
 **J asked: what happens to work handed in before the lesson was dismissed, once it counts again?** (1 Jan 2027, answered with two tests)
 - **Nothing is lost, and finished work is complete.** The lesson's status is as the student left it, the hand-in and its date are kept, and Home counts them as finished.
 - **It isn't missing either.** "Students to support" doesn't list them for that lesson, finished or not.
-- **Two things don't count by themselves,** because by D2 they haven't opened the real lesson. What they got wrong or left out isn't sent to Mind the Gap, and if the lesson was noticed live, the teacher is asked whether they were absent. Both are settled if they open the lesson again or are marked "Here". It's under Open.
+- **Two things didn't count by themselves,** because by D2 they hadn't opened the real lesson. What they got wrong or left out wasn't sent to Mind the Gap, and if the lesson was noticed live, the teacher was asked whether they were absent. **Changed in the seventh round:** they count as there.
+
+**J's standing rules for "Don't count it"** (2 Jan 2027). Platform sessions settle any further case themselves with these three rules, and list each one in their report with the rule they used, so that J can overrule it. J is only asked when the rules don't decide.
+1. **A dismissed lesson is treated as if the mistaken opening never happened.**
+2. **Work a student finished is never lost.**
+3. **Undo puts back exactly what was there.**
+
+**J's decisions of 2 Jan 2027, seventh round: who was there, and Undo after the lesson is noticed again**
+- **1. A student who handed in the lesson before it was dismissed counts as there once it counts again.** The teacher isn't asked whether they were absent. At the deadline their work is checked like anyone's who was there, so it reaches Mind the Gap as usual.
+  - For example, one of 8A hands in Unit 9, Lesson 1 during the mistake, and the class is noticed in it on a later day. They aren't in the question about who was absent, and their results are checked at the new deadline.
+- **2. After a dismissal, openings count as being there only from the next school day.** The exception: if the teacher sets the lesson or presses "Mark as taught" that same day, openings count from that moment. Reloading the page on the day of the dismissal, before either, doesn't count. This replaces "since the dismissal" in D2 and C.
+- **3. Undo for "Don't count it" stays available until "Mark as taught" is pressed,** even after the class has been noticed in the lesson on a later day. It puts everything back as if the button had never been pressed: the lesson keeps its original date, and the later noticing adds nothing of its own.
+
+**Cases settled with the standing rules** (2 Jan 2027, seventh round). J can overrule any of them.
+
+| | Case | What happens | Rule |
+|---|---|---|---|
+| a | Finished before the dismissal, but never handed in | They count as there, and their work is checked at the new deadline | 2 |
+| b | Handed in or finished later on the day of the dismissal, from a page still open | The same | 2 |
+| c | They'd handed it in, and open it again after the new deadline | The check at the class's deadline stands. They get no later deadline of their own | 1 and 2 |
+| d | The lesson counts again with no deadline (on paper, or a class with no due dates) | What they'd handed in is checked as soon as the lesson counts, as a hand-in is in any lesson | 2 |
+| e | Once the lesson counts again, a member of staff hands in for a student what they did by mistake | It counts as handed in, and the student as there, as in any lesson | 2 |
+| f | The class hands it in on the day of the dismissal, after it, and the teacher sets it later | Those don't count towards "more than half the class". Hand-ins count from when openings do | 1 |
+| g | The lesson was handed in again by more than half the class, not noticed live | Undo is still available, and takes that away too | 3 |
+| h | The teacher says "Here" or "Absent" about the later lesson, then presses Undo | What they'd said about the first one comes back | 3 |
+| i | The class is noticed again, and the teacher changes the lesson to "Done on paper" or back | That isn't pressing "Mark as taught", so Undo is still available, and the change goes | 3 |
+| j | It's dismissed, noticed again, and dismissed again | Each Undo undoes the last one. Then the first can be undone too | 3 |
+| k | After Undo, a student has started a Mind the Gap topic that the later deadline gave them | It stays, with their progress. The rest come off | 2 |
+| l | After Undo, a student opened the lesson for the first time on the later day | That's kept: they opened it late, so they have their own later deadline, as in any lesson | 3 |
+
+**How it was built** (facts, not new decisions)
+- **"The next school day"** starts at midnight, London time, and passes over weekends, holidays and any weekday the school's hours say is closed. So opening it at home that day counts, before or after school.
+- **Opening it on a weekend or in a holiday before then** doesn't count, as J's rule is worded. If the student never opens it again, the teacher is asked about them, as for anyone who hadn't.
+- **Migration `0030`** has the rule for the next school day, and a place to keep what a teacher had said about who was there, for Undo.
+- **Undo is compared with a class where "Don't count it" was never pressed,** row by row, as well as with how everything was before.
 
 **Placeholders, and what fills them**
 
@@ -1228,13 +1262,9 @@ Open questions for J:
 - **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. The lessons chat is storing the fonts inside those pages (J, 30 Dec 2026). *A fact, 31 Dec 2026:* commit `c701487` on `main` says it has done this and re-released every lesson. This stays open until J says it's done.
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
-- **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. The server side of "Don't count it" and its Undo is ready (1 Jan 2027). See "Outstanding work (retired): where each part goes".
+- **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. The server side of "Don't count it" and its Undo is ready (1 and 2 Jan 2027). See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
 - **Decided in step 9: practice answers to mark** (Q1, 30 Dec 2026). Does To mark need a fourth line for them, beside exit tickets, stuck on practice and redos?
-- **A dismissed lesson that counts again: three details** (1 Jan 2027). All three are built as the first sentence says. J to confirm:
-  - *Work handed in before it was dismissed:* it's only checked for Mind the Gap if the student opens the lesson again or is marked "Here", and if the lesson was noticed live, the teacher is asked whether they were absent, even if it's finished. *Recommended:* count them as there, so that the work is checked at the new deadline and nobody is asked about them.
-  - *Opening it again on the day it was dismissed:* a student who reloads the page that day counts as there when the lesson is really taught, because that's since the dismissal (D2). So if they miss the real lesson, the teacher isn't asked about them, and their unfinished work goes to Mind the Gap. *Recommended:* only openings from the next day count, the same as for noticing it.
-  - *"Don't count it" pressed by accident:* once the class is noticed in the lesson again on a later day, its Undo isn't offered, so the lesson stays dated from that day. *Recommended:* offer Undo still, until "Mark as taught" is pressed.
 - **The name of the Lessons screen's permission** (30 Dec 2026), when its screen is designed.
 - **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
 - **Words on the staff site that J hasn't agreed** (30 Dec 2026):

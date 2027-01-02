@@ -20,8 +20,7 @@ import { lessonEvidence, takenAway, marksIn, doNowEvidence, testEvidence, addAll
 import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, markChanged, settleRow, arrive, takeOffDismissed, putBackDismissed } from "./gapRules.js";
 import { tickTags } from "./doNow.js";
 import { settingsFor } from "./settings.js";
-import { dueDates, dueFor, dismissals, noteTaught, showDues, OPENED } from "./due.js";
-import { lastMidnight } from "./london.js";
+import { dueDates, dueFor, dismissals, noteTaught, showDues, thereSince, OPENED } from "./due.js";
 import { countNeverOpened } from "./attendance.js";
 
 // Everything that changes one student's lists and records takes turns: this comes first, before any of their rows are locked.
@@ -105,8 +104,8 @@ async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = a
   const again = r.donow.filter((q) => q.src && q.went);
   await tickTags(db, studentId, again.filter((q) => q.went === 1).map((q) => ({ src: q.src, at: answered[q.key] })));
   const first = !c.checked_at;
-  if (!first || why || (dismissed && c.handed)) await judgeWork(t, studentId, lesson, r, { ...c, answered, marked, dismissed }, at);
-  else if (marked) await judgeWork(t, studentId, lesson, justThat(r, marked.question), { ...c, answered, marked, only: true, dismissed }, at);
+  if (!first || why || (dismissed && c.handed)) await judgeWork(t, studentId, lesson, r, { ...c, answered, marked, gone }, at);
+  else if (marked) await judgeWork(t, studentId, lesson, justThat(r, marked.question), { ...c, answered, marked, only: true, gone }, at);
   await db.query(
     "update lesson_checks set answered = $3, save_no = case when $5 then $4 else save_no end, checked_at = coalesce(checked_at, $6), checked_why = coalesce(checked_why, $7), do_now = coalesce($8, do_now) where student_id = $1 and lesson_id = $2",
     [studentId, lesson, JSON.stringify(answered), copy?.save_no ?? 0, !first || !!why, first && why && !dismissed ? date(at) : null, first && !dismissed ? why : null, // dismissed: it's still to be checked, if it counts again
@@ -122,8 +121,8 @@ async function practiceIn(db, srcs) {
     "select upper(l.id) as lesson, v.content -> 'topics' -> 'practice' as practice from lessons l join lesson_versions v on v.lesson_id = l.id and v.version = l.version where l.id = any($1)", [lessons])).rows.map((r) => [r.lesson, r.practice || {}]));
 }
 
-async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at, rubbed, marked = null, only = false, dismissed = false }, at) {
-  const { db } = t;
+async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at, rubbed, marked = null, only = false, gone }, at) {
+  const { db } = t, dismissed = !!gone?.still, had = {}; // had: each topic as it was, for the Undo of "Don't count it"
   const p = await lessonClass(db, studentId, lesson), person = { level: p.level, gapLevel: p.gap_level, settings: p.settings }; // what applies in the lesson's subject and class
   const about = only ? new Set([...r.exitA, ...r.exitB].filter((q) => !q.aside).map((q) => q.lo)) : null; // the L.O.s to look at, or all
   const own = topics.objectives.map((_, i) => `${lesson}#${i + 1}`).filter((_, i) => !about || about.has(i + 1)), loOf = (topic) => Number(topic.split("#")[1]);
@@ -137,7 +136,7 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
 
   const known = await topicsWithQuestions(db, all);
   for (const topic of all) {
-    const g = rows.get(topic) || newRow(), isOwn = own.includes(topic), lo = loOf(topic), says = [];
+    const g = rows.get(topic) || newRow(), was = rows.has(topic) ? structuredClone(g) : null, isOwn = own.includes(topic), lo = loOf(topic), says = [];
     const x = { t: at, lesson, gapLevel: person.gapLevel, stays: person.settings.gapStays, hasQuestions: known.has(topic) };
     if (isOwn) {
       // unfinished work it was sent for before (or could have been) doesn't bring back a topic they've since cleared
@@ -150,8 +149,9 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
     if (dismissed) for (const a of says) a.found = a.found.filter((f) => g.reasons[f.why] || g.held[f.why]); // nothing new. What they'd started can still be put right
     const update = () => says.reduce((changed, a) => bringUpToDate(g, a, x) || changed, false);
     const changed = marked && isOwn ? markChanged(g, r, marked, x, update) : update();
-    if (changed) await saveRow(db, studentId, topic, g, at);
+    if (changed) { await saveRow(db, studentId, topic, g, at); had[topic] = was; }
   }
+  if (gone && !dismissed && Object.keys(had).length) await keepFirst(db, studentId, lesson, gone, had);
 }
 
 // ---------- a unit test ----------
@@ -202,17 +202,23 @@ export async function opened(t, studentId, lesson, cls = null) {
 // classes: the student's, as classesOf gives them. loaded: the page has just asked for the work. If not, it's being saved or handed in
 async function noteOpened({ ctx, db, now }, classes, lesson, { at, loaded = false }) {
   const [{ id }] = classes, had = (await db.query(`select opened_at, ${OPENED} as since from lesson_checks where student_id = $1 and lesson_id = $2`, [id, lesson])).rows[0];
-  const gone = had && (await dismissals(db, [id], [lesson])).get(`${id} ${lesson}`), mistake = !!gone && ms(had.since) < gone.at;
-  if (had?.opened_at && !mistake) return;
-  if (mistake) {
-    // Opened before the lesson was marked "Don't count it" (D2). A page still open from then goes on saving for a while, which
-    // isn't opening it again. A student's own save is, once the lesson counts again or on a later day; a teacher's marking never is
-    if (!loaded && !(ctx.kind === "student" && (!gone.still || lastMidnight(now()) > gone.at))) return;
+  const gone = had && (await dismissals(db, [id], [lesson])).get(`${id} ${lesson}`);
+  // Opened by mistake, before the lesson was marked "Don't count it" (D2), or too soon after. This is opening it, from the next school
+  // day on (due.js, OPENS_FROM). So is a student's own save from a page that was open already; a teacher's marking never is
+  const again = !!gone && ms(had.since) < gone.from && now() >= gone.from;
+  if (had?.opened_at && !again) return;
+  if (again) {
+    if (!loaded && ctx.kind !== "student") return;
     at = now();
   }
-  if (!had || mistake) await countNeverOpened(db, classes, [lesson], at); // it was due before they opened it: opening it now doesn't move that
-  if (mistake) await keepFirst(db, id, lesson, gone);
-  if (mistake) await db.query(`update lesson_checks set opened_at = $3, counted_at = null, checked_at = null, checked_why = null, save_no = null where student_id = $1 and lesson_id = $2 and ${OPENED} < $4`, [id, lesson, date(at), date(gone.at)]);
+  if (!had || again) await countNeverOpened(db, classes, [lesson], at); // it was due before they opened it: opening it now doesn't move that
+  if (again) {
+    await keepFirst(db, id, lesson, gone);
+    // a check made since it was dismissed stands: they'd handed it in before, and its deadline has passed
+    await db.query(
+      `update lesson_checks set opened_at = $3, counted_at = null, checked_at = case when checked_at >= $5 then checked_at end, checked_why = case when checked_at >= $5 then checked_why end, save_no = case when checked_at >= $5 then save_no end
+        where student_id = $1 and lesson_id = $2 and ${OPENED} < $4`, [id, lesson, date(at), date(gone.from), date(gone.at)]);
+  }
   await db.query(
     `insert into lesson_checks (school_id, student_id, lesson_id, opened_at) values (app_school_id(), $1, $2, $3)
      on conflict (student_id, lesson_id) do update set opened_at = excluded.opened_at where lesson_checks.opened_at is null`, [id, lesson, date(at)]);
@@ -225,7 +231,10 @@ async function overdue(db, classes, lessons, now, known = null) {
   const from = (await db.query("select due_checks_from from schools")).rows[0]?.due_checks_from;
   const rows = (await db.query(
     `select student_id, lesson_id, ${OPENED} as opened_at, checked_at from lesson_checks where student_id = any($1) and (checked_at is null or student_id || ' ' || lesson_id = any($3)) and ($2::text[] is null or lesson_id = any($2))`, [ids, lessons, [...gone.keys()]])).rows
-    .filter((r) => { const g = gone.get(`${r.student_id} ${r.lesson_id}`); return !g || (!g.still && ms(r.opened_at) >= g.at && (!r.checked_at || isMistake(g, r.checked_at))); });
+    .flatMap((r) => {
+      const g = gone.get(`${r.student_id} ${r.lesson_id}`), since = !g?.still && (!r.checked_at || isMistake(g, r.checked_at)) && thereSince(g, r.opened_at);
+      return since ? [{ ...r, opened_at: date(since) }] : [];
+    });
   if (!from || !rows.length) return [];
   const due = await dueDates(db, classes, [...new Set(rows.map((r) => r.lesson_id))], rows);
   return rows.map((r) => ({ studentId: r.student_id, lesson: r.lesson_id, at: due(r.student_id, r.lesson_id)[0]?.at })).filter((r) => r.at >= from.getTime() && r.at <= now).sort((a, b) => a.at - b.at);
@@ -272,11 +281,16 @@ export async function settleChecks(t, studentIds) {
   const aside = await toSetAside(db, ids), late = await overdue(db, classes, null, now, aside.gone);
   // saved or handed in, but not checked: a problem at the time, a lesson version that wasn't in the catalogue yet, or a
   // mark or an excuse since (whatever saves one empties lesson_checks.save_no to ask for another check)
-  const again = (await db.query(
+  const unchecked = (await db.query(
     `select k.student_id, k.lesson_id, k.checked_at, ${OPENED} as opened_at, h.last, case when k.checked_at is null then h.at end as handed_in
        from lesson_checks k join lesson_progress p on p.student_id = k.student_id and p.lesson_id = k.lesson_id
        left join lateral (select min(h.handed_in_at) as at, max(h.handed_in_at) as last from handins h where h.student_id = k.student_id and h.lesson_id = k.lesson_id and h.handin_key is not null) h on true
-      where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no is distinct from k.save_no end`, [ids])).rows.filter((r) => notDismissed(r, aside.gone));
+      where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no is distinct from k.save_no end`, [ids])).rows;
+  const again = unchecked.filter((r) => notDismissed(r, aside.gone));
+  // handed in before the lesson was dismissed, or later that day: checked at the deadline, now that it counts again (J, 2 Jan 2027, seventh round, 1).
+  // That's overdue, above. With no deadline it's now, as a hand-in is checked straight away
+  const early = unchecked.filter((r) => { const g = aside.gone.get(`${r.student_id} ${r.lesson_id}`); return g?.done && !r.checked_at && ms(r.last) < g.from; });
+  if (early.length) { const due = await dueDates(db, classes, [...new Set(early.map((r) => r.lesson_id))], early); again.push(...early.filter((r) => !due(r.student_id, r.lesson_id).length).map((r) => ({ ...r, handed_in: date(now) }))); }
   const tests = (await db.query("select id, student_id from unit_tests where student_id = any($1) and outcome = 'finished' and arrived_at is not null and recorded_at is null order by ended_at, id", [ids])).rows;
   const moved = (await db.query(
     `select distinct g.student_id from gap g cross join lateral (select gap_level_for(g.student_id, g.objective) as gap_level offset 0) st where g.student_id = any($1) and g.in_list and st.gap_level > 0
@@ -296,18 +310,18 @@ export async function settleChecks(t, studentIds) {
 }
 
 // ---------- a lesson marked "Don't count it" (J, 1 Jan 2027, D2 and D3) ----------
-// gone: from due.js's dismissals, { at, still }
+// gone: from due.js's dismissals, { id, at, still, from, done }
 
 // was this check made before the lesson was dismissed? While it still is, every check goes: "Mark as taught" has been undone
 const isMistake = (gone, checkedAt) => !!gone && !!checkedAt && (gone.still || ms(checkedAt) < gone.at);
 const lessonsOf = (gone, id) => new Map([...gone].filter(([k]) => k.startsWith(`${id} `)).map(([k, g]) => [k.slice(id.length + 1), g]));
-// Work to check again (settleChecks): not in a lesson that's dismissed, nor if it was only handed in by mistake
+// Work to check again (settleChecks): not in a lesson that's dismissed, nor if it was only opened or handed in by mistake
 function notDismissed(r, gone) {
   const g = gone.get(`${r.student_id} ${r.lesson_id}`);
   if (!g) return true;
-  if (g.still || ms(r.opened_at) < g.at || isMistake(g, r.checked_at)) return false;
+  if (g.still || !thereSince(g, r.opened_at) || isMistake(g, r.checked_at)) return false;
   if (!r.checked_at) r.handed_in = r.last;
-  return !!r.checked_at || ms(r.last) >= g.at;
+  return !!r.checked_at || ms(r.last) >= g.from;
 }
 // -> { gone, students: who has a check to forget, or a topic to take off. Not a topic they've started, which stays }
 async function toSetAside(db, ids) {
@@ -330,7 +344,7 @@ async function setAside(t, studentId, lessons) {
     const before = gone.still ? Infinity : gone.at, which = "student_id = $1 and lesson_id = $2 and checked_at is not null and ($3 or checked_at < $4)", from = [studentId, lesson, gone.still, date(gone.at)], had = {};
     for (const [topic, g] of rows) {
       const was = structuredClone(g);
-      if (takeOffDismissed(g, lesson, { before, own: topic.startsWith(`${lesson}#`), t: now, gapLevel: levels.get(topic) })) { had[topic] = was; changed.add(topic); }
+      if (takeOffDismissed(g, lesson, { goes: (at) => at < before, own: topic.startsWith(`${lesson}#`), t: now, gapLevel: levels.get(topic) })) { had[topic] = was; changed.add(topic); }
     }
     if (Object.keys(had).length || (await db.query(`select 1 from lesson_checks where ${which}`, from)).rows.length) await keepFirst(db, studentId, lesson, gone, had);
     await db.query(`update lesson_checks set checked_at = null, checked_why = null, save_no = null where ${which}`, from);
@@ -338,41 +352,63 @@ async function setAside(t, studentId, lessons) {
   for (const topic of changed) await saveRow(db, studentId, topic, rows.get(topic), now);
 }
 
-// How it stood before a dismissal changes it, for that button's Undo. Only the first time: what's there after that is from since then.
-// gone: from due.js's dismissals. topics: { topic: its row }
-const keepFirst = (db, studentId, lesson, gone, topics = {}) => db.query(
-  `insert into not_counted_kept as kept (school_id, not_counted_id, student_id, opened_at, counted_at, checked_at, checked_why, save_no, topics)
-   select app_school_id(), $3, $1, k.opened_at, k.counted_at, k.checked_at, k.checked_why, k.save_no, $4 from (select 1) one left join lesson_checks k on k.student_id = $1 and k.lesson_id = $2
-   on conflict (not_counted_id, student_id) do update set topics = excluded.topics || kept.topics`, [studentId, lesson, gone.id, JSON.stringify(topics)]);
-// The same for students counted as there without opening it (attendance.js). off: when it was dismissed
+// How it stood before a dismissal changes it, or before the lesson counting again does, for that button's Undo. Only the first time:
+// what's there after that is from since then. Their row of lesson_checks only if it's from before then too: otherwise they had none.
+// gone: from due.js's dismissals (id and from are enough). topics: { topic: its row, or null if there isn't one }. absence: what the teacher had said, or {}
+const keepFirst = (db, studentId, lesson, gone, topics = {}, absence = null) => db.query(
+  `insert into not_counted_kept as kept (school_id, not_counted_id, student_id, opened_at, counted_at, checked_at, checked_why, save_no, topics, absence)
+   select app_school_id(), $3, $1, k.opened_at, k.counted_at, k.checked_at, k.checked_why, k.save_no, $4, $6
+     from (select 1) one left join lesson_checks k on k.student_id = $1 and k.lesson_id = $2 and ${OPENED} < $5
+   on conflict (not_counted_id, student_id) do update set topics = excluded.topics || kept.topics, absence = coalesce(kept.absence, excluded.absence)`,
+  [studentId, lesson, gone.id, JSON.stringify(topics), date(gone.from), absence && JSON.stringify(absence)]);
+// The same for students counted as there without opening it (attendance.js). opens: from when opening it counts again
 export const keepAll = (db, list) => db.query(
   `insert into not_counted_kept (school_id, not_counted_id, student_id, opened_at, counted_at, checked_at, checked_why, save_no)
    select distinct on (x.gone, k.student_id) app_school_id(), x.gone, k.student_id, k.opened_at, k.counted_at, k.checked_at, k.checked_why, k.save_no
-     from unnest($1::uuid[], $2::text[], $3::text[], $4::timestamptz[]) as x (gone, student_id, lesson, off) join lesson_checks k on k.student_id = x.student_id and k.lesson_id = x.lesson and ${OPENED} < x.off
+     from unnest($1::uuid[], $2::text[], $3::text[], $4::timestamptz[]) as x (gone, student_id, lesson, opens) join lesson_checks k on k.student_id = x.student_id and k.lesson_id = x.lesson and ${OPENED} < x.opens
    on conflict (not_counted_id, student_id) do nothing`, [0, 1, 2, 3].map((i) => list.map((x) => x[i])));
+// and for what the teacher is about to say about who was there
+export async function keepMark(db, studentId, cls, lesson, { id, opens }) {
+  const was = (await db.query("select mark, by_staff_id, at from absences where student_id = $1 and class_id = $2 and lesson_id = $3", [studentId, cls, lesson])).rows[0];
+  await keepFirst(db, studentId, lesson, { id, from: opens }, {}, was || {});
+}
 
-// "Don't count it" has been taken back (dontCount.js). kept: their row of not_counted_kept. at: when it was pressed. They opened the lesson
-// when they first did, and were checked when they were; what they've done since stands. The student must be locked
-export async function putBack(t, lesson, kept, at) {
-  const { db } = t, id = kept.student_id;
+// "Don't count it" has been taken back (dontCount.js): as if it had never been pressed. What the lesson did by counting again goes
+// first: when they were checked or counted as there, the topics it put on their list (unless they've started one), and what was said about
+// whether they were there. Then what was there before goes back: they opened it when they first did, and were checked when they were.
+// The work they've done since stands, and it's checked again by the lesson's own dates. kept: their row of not_counted_kept, or undefined
+// if nothing of theirs was changed. at: when it was pressed. The student must be locked
+export async function putBack(t, studentId, cls, lesson, kept, at) {
+  const { db } = t, id = studentId, now = t.now(), rows = await gapRows(db, id), levels = await gapLevels(db, id), changed = new Set();
+  for (const [topic, g] of rows) if (takeOffDismissed(g, lesson, { goes: (x) => x >= at, own: topic.startsWith(`${lesson}#`), t: now, gapLevel: levels.get(topic) })) changed.add(topic);
+  await db.query(
+    `update lesson_checks set checked_at = case when checked_at < $3 then checked_at end, checked_why = case when checked_at < $3 then checked_why end, save_no = case when checked_at < $3 then save_no end,
+        counted_at = case when counted_at < $3 then counted_at end where student_id = $1 and lesson_id = $2 and (checked_at >= $3 or counted_at >= $3)`, [id, lesson, date(at)]);
+  await db.query("delete from lesson_checks where student_id = $1 and lesson_id = $2 and opened_at is null and counted_at is null", [id, lesson]);
   await db.query(
     `insert into lesson_checks as k (school_id, student_id, lesson_id, opened_at, counted_at, checked_at, checked_why, save_no) select app_school_id(), $1, $2, $3, $4, $5, $6, $7 where $3::timestamptz is not null or $4::timestamptz is not null
      on conflict (student_id, lesson_id) do update set opened_at = least(excluded.opened_at, k.opened_at), counted_at = case when excluded.opened_at is null or excluded.counted_at is not null then coalesce(excluded.counted_at, k.counted_at) end,
        checked_at = coalesce(excluded.checked_at, k.checked_at), checked_why = coalesce(excluded.checked_why, k.checked_why), save_no = case when excluded.checked_at is null then k.save_no else excluded.save_no end`,
-    [id, lesson, kept.opened_at, kept.counted_at, kept.checked_at, kept.checked_why, kept.save_no]);
+    [id, lesson, kept?.opened_at, kept?.counted_at, kept?.checked_at, kept?.checked_why, kept?.save_no]);
   // a teacher's mark since then, given or rubbed out: their work is looked at again
   await db.query(
     `update lesson_checks set save_no = null where student_id = $1 and lesson_id = $2 and (exists (select 1 from marks m where m.student_id = $1 and upper(m.lesson_id) = $2 and m.at >= $3)
-       or exists (select 1 from notepad_marking m where m.student_id = $1 and upper(m.lesson_id) = $2 and m.verdict_at >= $3))`, [id, lesson, at]);
-  const topics = Object.entries(kept.topics), now = t.now();
-  if (!topics.length) return;
-  const rows = await gapRows(db, id, topics.map(([topic]) => topic)), levels = await gapLevels(db, id), known = await topicsWithQuestions(db, [...rows.keys()]);
+       or exists (select 1 from notepad_marking m where m.student_id = $1 and upper(m.lesson_id) = $2 and m.verdict_at >= $3))`, [id, lesson, date(at)]);
+  if (kept?.absence) {
+    await db.query("delete from absences where student_id = $1 and class_id = $2 and lesson_id = $3", [id, cls, lesson]);
+    if (kept.absence.mark) await db.query("insert into absences (school_id, student_id, class_id, lesson_id, mark, by_staff_id, at) values (app_school_id(), $1, $2, $3, $4, (select s.id from staff s where s.id = $5), $6)", [id, cls, lesson, kept.absence.mark, kept.absence.by_staff_id, kept.absence.at]);
+  }
+  const topics = Object.entries(kept?.topics || {}), known = await topicsWithQuestions(db, topics.map(([topic]) => topic));
   for (const [topic, was] of topics) {
     const g = rows.get(topic) || newRow();
-    putBackDismissed(g, was, { t: now, gapLevel: levels.get(topic), hasQuestions: known.has(topic) });
-    await saveRow(db, id, topic, g, now);
+    if (was) putBackDismissed(g, was, { t: now, gapLevel: levels.get(topic), hasQuestions: known.has(topic) });
+    else if (nothingLeft(g)) { await db.query("delete from gap where student_id = $1 and objective = $2", [id, topic]); changed.delete(topic); continue; }
+    rows.set(topic, g); changed.add(topic);
   }
+  for (const topic of changed) await saveRow(db, id, topic, rows.get(topic), now);
 }
+// a topic that only ever went on the list because of this, and has come off again: two lines in its history, and no answers
+const nothingLeft = (g) => !g.listed && !g.s.n && !g.clearedAt && !g.removedAt && !Object.keys(g.held).length && g.s.hist.length <= 2;
 
 // checked by somebody else while this waited for its turn: checking the same saved work again changes nothing
 const check = (t, studentId, lesson, how) => quietly(t, studentId, lesson, null, async () => {
